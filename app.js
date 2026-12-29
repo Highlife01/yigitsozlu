@@ -259,6 +259,13 @@
         checkRisk.className = 'risk-note';
         checkRisk.textContent = 'İlk kelime taramasında yaygın tanımlayıcı ifadeye rastlanmadı. Bu bir tescil garantisi değildir; resmî TÜRKPATENT sicilinde benzerlik taraması yapılmalıdır.';
       }
+      if (sendCheckBtn) {
+        const params = new URLSearchParams({ konu: 'marka', marka: brand, sektor: sectorKey });
+        const target = sendCheckBtn.getAttribute('href') || '#iletisim';
+        if (target.includes('iletisim')) {
+          sendCheckBtn.setAttribute('href', `./iletisim.html?${params.toString()}`);
+        }
+      }
     }
 
     checkResults.hidden = false;
@@ -280,7 +287,7 @@
   });
 
   if (sendCheckBtn) {
-    sendCheckBtn.addEventListener('click', () => {
+    sendCheckBtn.addEventListener('click', (e) => {
       const topicEl = document.getElementById('f-topic');
       const msgEl = document.getElementById('f-message');
       if (topicEl) topicEl.value = 'marka';
@@ -288,6 +295,11 @@
         const info = niceData[lastCheckedSector] || niceData.genel;
         const clsText = lastCheckedSector === 'genel' ? 'belirlenecek' : info.codes.join(', ');
         msgEl.value = `Marka adı: ${lastCheckedBrand}\nÖn sektör / Nice sınıfı: ${info.label} (${clsText})\nÖn araştırma ve tescil uygunluğu değerlendirmesi talep ediyorum.`;
+      }
+      if (!msgEl && lastCheckedBrand) {
+        e.preventDefault();
+        const params = new URLSearchParams({ konu: 'marka', marka: lastCheckedBrand, sektor: lastCheckedSector });
+        window.location.href = `./iletisim.html?${params.toString()}`;
       }
     });
   }
@@ -319,6 +331,11 @@
   };
   if (tabButtons.length) {
     const syncInitial = () => {
+      const qTab = new URLSearchParams(window.location.search).get('tab');
+      if (qTab && tabButtons.some((b) => b.dataset.tab === qTab)) {
+        activateTab(qTab, false);
+        return;
+      }
       const current = tabButtons.find((b) => b.getAttribute('aria-selected') === 'true') || tabButtons[0];
       moveIndicator(current);
     };
@@ -547,13 +564,28 @@
   document.querySelector('[data-phase-prev]')?.addEventListener('click', () => setPhase(currentPhase - 1));
   document.querySelector('[data-phase-next]')?.addEventListener('click', () => setPhase(currentPhase + 1));
 
-  // Pre-fill topic from CTAs
+  // Pre-fill topic from CTAs & cross-page query parameters (/iletisim?konu=...&marka=...&sektor=...)
   const topicSelect = document.getElementById('f-topic');
   document.querySelectorAll('[data-prefill-topic]').forEach((link) => {
     link.addEventListener('click', () => {
       if (topicSelect) topicSelect.value = link.dataset.prefillTopic;
     });
   });
+  {
+    const qs = new URLSearchParams(window.location.search);
+    const qTopic = qs.get('konu');
+    const qBrand = qs.get('marka');
+    const qSector = qs.get('sektor') || 'genel';
+    if (topicSelect && qTopic && Array.from(topicSelect.options).some((o) => o.value === qTopic)) {
+      topicSelect.value = qTopic;
+    }
+    const msgEl = document.getElementById('f-message');
+    if (msgEl && qBrand && !msgEl.value.trim()) {
+      const info = niceData[qSector] || niceData.genel;
+      const clsText = qSector === 'genel' ? 'belirlenecek' : info.codes.join(', ');
+      msgEl.value = `Marka adı: ${qBrand}\nÖn sektör / Nice sınıfı: ${info.label} (${clsText})\nÖn araştırma ve tescil uygunluğu değerlendirmesi talep ediyorum.`;
+    }
+  }
 
   // Render latest 3 published posts from BlogStore (+ optional Firestore cloud sync)
   const homeBlog = document.querySelector('[data-home-blog]');
@@ -629,6 +661,40 @@
       }
     })
     .catch(() => {});
+
+  // Sync published FAQs from Firestore onto /rehber (graceful static fallback)
+  const faqListEl = document.querySelector('.faq-list');
+  if (faqListEl) {
+    fetch(`https://firestore.googleapis.com/v1/projects/${PUBLIC_PROJECT_ID}/databases/(default)/documents:runQuery`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: 'faqs' }],
+          where: { fieldFilter: { field: { fieldPath: 'status' }, op: 'EQUAL', value: { stringValue: 'published' } } },
+          limit: 30
+        }
+      })
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((rows) => {
+        const docs = (Array.isArray(rows) ? rows : []).map((r) => r.document).filter(Boolean);
+        if (docs.length < 3) return;
+        faqListEl.replaceChildren(...docs.map((d, idx) => {
+          const det = document.createElement('details');
+          det.className = 'faq-item';
+          if (idx === 0) det.open = true;
+          const sum = document.createElement('summary');
+          sum.textContent = d.fields?.q?.stringValue || '';
+          const body = document.createElement('div');
+          body.className = 'faq-item__body';
+          body.textContent = d.fields?.a?.stringValue || '';
+          det.appendChild(sum); det.appendChild(body);
+          return det;
+        }));
+      })
+      .catch(() => {});
+  }
 
   // Inquiry form connected directly to Firestore REST commit (with REQUEST_TIME transform)
   const form = document.querySelector('form[data-endpoint]');
@@ -722,6 +788,23 @@
           );
           if (!res.ok) throw new Error('Firestore error');
           help.textContent = `Talebiniz alındı (Ref: ${refCode}). Menfaat çatışması kontrolü sonrasında sizinle iletişime geçilecektir.`;
+          const oldRef = form.querySelector('.enquiry__ref-box');
+          if (oldRef) oldRef.remove();
+          const refBox = document.createElement('div');
+          refBox.className = 'enquiry__ref-box';
+          const refInfo = document.createElement('span');
+          const strong = document.createElement('strong');
+          strong.className = 'mono';
+          strong.textContent = refCode;
+          refInfo.appendChild(document.createTextNode('Başvuru referans numaranız: '));
+          refInfo.appendChild(strong);
+          const cpBtn = document.createElement('button');
+          cpBtn.type = 'button';
+          cpBtn.className = 'icon-btn';
+          cpBtn.textContent = 'Referansı kopyala';
+          cpBtn.addEventListener('click', async () => { await copyText(refCode); showToast(`${refCode} kopyalandı.`); });
+          refBox.appendChild(refInfo); refBox.appendChild(cpBtn);
+          help.insertAdjacentElement('afterend', refBox);
           showToast(`Talebiniz alındı (${refCode}).`);
           form.reset();
         } else if (!form.dataset.endpoint) {

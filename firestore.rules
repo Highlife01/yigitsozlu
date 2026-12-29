@@ -84,6 +84,9 @@ service cloud.firestore {
     }
 
     // Private law firm dashboard collections
+    match /applications/{docId} {
+      allow read, write: if isAdmin();
+    }
     match /portfolio/{docId} {
       allow read, write: if isAdmin();
     }

@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./tokens.css?v=20261229c">
-  <link rel="stylesheet" href="./base.css?v=20261229c">
-  <link rel="stylesheet" href="./styles.css?v=20261229c">
+  <link rel="stylesheet" href="./tokens.css?v=20261229d">
+  <link rel="stylesheet" href="./base.css?v=20261229d">
+  <link rel="stylesheet" href="./styles.css?v=20261229d">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -20,13 +20,9 @@
   <header class="site-header" data-header>
     <nav class="nav" aria-label="Ana gezinme">
       <div class="container nav__inner">
-        <a class="brand" href="#ust" aria-label="Yiğitsözlü Marka Patent ana sayfa">
+        <a class="brand" href="./index.html" aria-label="Yiğitsözlü Marka Patent ana sayfa">
           <span class="brand__mark" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              <path d="m9 10 3 3 3-3"></path>
-              <path d="M12 13v4"></path>
-            </svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 10 3 3 3-3"></path><path d="M12 13v4"></path></svg>
           </span>
           <span class="brand__text">
             <span class="brand__name">Yiğitsözlü</span>
@@ -35,45 +31,37 @@
         </a>
 
         <div class="nav__links" data-nav-links>
-          <a class="nav__link" href="#sorgulama">Sorgulama</a>
-          <a class="nav__link" href="#alanlar">Alanlar</a>
-          <a class="nav__link" href="#nice-rehberi">Nice Rehberi</a>
-          <a class="nav__link" href="#surec">Süreç</a>
+          <a class="nav__link is-active" href="./index.html" aria-current="page">Ana Sayfa</a>
+          <a class="nav__link" href="./hakkimizda.html">Hakkımızda</a>
+          <a class="nav__link" href="./hizmetler.html">Hizmetler</a>
+          <a class="nav__link" href="./rehber.html">Nice &amp; Süreç</a>
           <a class="nav__link" href="./blog.html">Blog</a>
-          <a class="nav__link" href="#iletisim">İletişim</a>
+          <a class="nav__link" href="./iletisim.html">İletişim</a>
         </div>
 
         <div class="nav__actions">
           <a class="nav__phone" href="tel:+903223525545">0322 352 55 45</a>
-          <a class="btn btn--primary btn--compact" href="#iletisim">Ön görüşme</a>
+          <a class="btn btn--primary btn--compact" href="./iletisim.html">Ön görüşme</a>
         </div>
 
         <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menüyü aç" data-menu-toggle>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" data-menu-icon-open>
-            <line x1="4" y1="7" x2="20" y2="7"></line>
-            <line x1="4" y1="12" x2="20" y2="12"></line>
-            <line x1="4" y1="17" x2="20" y2="17"></line>
-          </svg>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden data-menu-icon-close>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-          </svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" data-menu-icon-open><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden data-menu-icon-close><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
         </button>
       </div>
 
       <div class="nav__drawer" id="mobile-menu" hidden data-menu-drawer>
         <div class="container">
           <ul class="nav__drawer-list">
-            <li><a class="nav__drawer-link" href="#sorgulama">Marka Sorgulama <span class="mono" aria-hidden="true">→</span></a></li>
-            <li><a class="nav__drawer-link" href="#buro">Büro ve Sicil <span class="mono" aria-hidden="true">→</span></a></li>
-            <li><a class="nav__drawer-link" href="#alanlar">Çalışma Alanları <span class="mono" aria-hidden="true">→</span></a></li>
-            <li><a class="nav__drawer-link" href="#nice-rehberi">Nice Rehberi <span class="mono" aria-hidden="true">→</span></a></li>
-            <li><a class="nav__drawer-link" href="#surec">Süreç <span class="mono" aria-hidden="true">→</span></a></li>
+            <li><a class="nav__drawer-link" href="./index.html">Ana Sayfa <span class="mono" aria-hidden="true">→</span></a></li>
+            <li><a class="nav__drawer-link" href="./hakkimizda.html">Hakkımızda <span class="mono" aria-hidden="true">→</span></a></li>
+            <li><a class="nav__drawer-link" href="./hizmetler.html">Hizmetler <span class="mono" aria-hidden="true">→</span></a></li>
+            <li><a class="nav__drawer-link" href="./rehber.html">Nice &amp; Süreç <span class="mono" aria-hidden="true">→</span></a></li>
             <li><a class="nav__drawer-link" href="./blog.html">Blog <span class="mono" aria-hidden="true">→</span></a></li>
-            <li><a class="nav__drawer-link" href="#iletisim">İletişim <span class="mono" aria-hidden="true">→</span></a></li>
+            <li><a class="nav__drawer-link" href="./iletisim.html">İletişim <span class="mono" aria-hidden="true">→</span></a></li>
           </ul>
           <div class="nav__drawer-foot">
-            <a class="btn btn--primary" href="#iletisim">Ön görüşme talebi</a>
+            <a class="btn btn--primary" href="./iletisim.html">Ön görüşme talebi</a>
             <a class="btn btn--secondary mono" href="tel:+903223525545">0322 352 55 45</a>
           </div>
         </div>
@@ -101,10 +89,7 @@
         <div class="search-box" role="search" aria-label="Marka ön araştırma ve benzerlik varyasyon aracı">
           <form class="search-box__form" data-brand-check novalidate>
             <div class="search-field">
-              <svg class="search-field__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
+              <svg class="search-field__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
               <label for="check-name" class="visually-hidden">Marka adınızı yazın</label>
               <input id="check-name" name="q" type="text" maxlength="100" placeholder="Araştırmak istediğiniz marka adını yazın (örn. Çukurova Roastery)" autocomplete="off">
             </div>
@@ -142,122 +127,72 @@
               <span class="search-results__title" data-check-title>Ön kontrol raporu</span>
               <span class="search-results__classes" data-check-classes>Nice Sınıfı</span>
             </div>
-
             <div class="search-results__grid">
               <div class="result-subcard">
                 <span class="result-subcard__label">Taranması önerilen yazım varyasyonları (tıkla ve kopyala)</span>
                 <div class="variant-list" data-check-variants></div>
               </div>
-
               <div class="result-subcard">
                 <span class="result-subcard__label">Ayırt edicilik ön notu (SMK m. 5/1-c)</span>
                 <div class="risk-note" data-check-risk></div>
               </div>
             </div>
-
             <div class="search-results__foot">
               <div class="registry-links">
                 <a class="registry-link" href="https://www.turkpatent.gov.tr/marka-arastirma" target="_blank" rel="noopener noreferrer">TÜRKPATENT’te ara ↗</a>
                 <a class="registry-link" href="https://branddb.wipo.int/" target="_blank" rel="noopener noreferrer">WIPO ↗</a>
                 <a class="registry-link" href="https://euipo.europa.eu/eSearch/" target="_blank" rel="noopener noreferrer">EUIPO ↗</a>
               </div>
-              <a class="btn btn--primary btn--compact btn--icon-arrow" href="#iletisim" data-send-check>
+              <a class="btn btn--primary btn--compact btn--icon-arrow" href="./iletisim.html" data-send-check>
                 <span>Bu marka için ön değerlendirme iste</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                  <polyline points="12 5 19 12 12 19"></polyline>
-                </svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
               </a>
             </div>
           </div>
         </div>
 
         <div class="hero-trust" aria-label="Temel güvenceler">
-          <span class="hero-trust__item">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            2003’ten beri Adana Barosu
-          </span>
-          <span class="hero-trust__item">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            TBB Sicil <span class="mono">60397</span>
-          </span>
-          <span class="hero-trust__item">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            Arabulucu Sicil <span class="mono">5110</span>
-          </span>
-          <span class="hero-trust__item">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            6769 s. SMK kapsamında danışmanlık
-          </span>
+          <span class="hero-trust__item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>2003’ten beri Adana Barosu</span>
+          <span class="hero-trust__item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>TBB Sicil <span class="mono">60397</span></span>
+          <span class="hero-trust__item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>Arabulucu Sicil <span class="mono">5110</span></span>
+          <span class="hero-trust__item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>6769 s. SMK kapsamında danışmanlık</span>
         </div>
       </div>
     </section>
 
-    <!-- Overlapping 4 Core Pillars -->
+    <!-- Overlapping 4 Core Pillars linking to dedicated /hizmetler tabs -->
     <div class="container pillars-wrap">
       <div class="pillars" aria-label="Temel hizmet başlıkları">
-        <a class="pillar-card" href="#alanlar" data-jump-tab="marka">
+        <a class="pillar-card" href="./hizmetler.html?tab=marka">
           <div class="pillar-card__top">
-            <span class="pillar-card__icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                <path d="m9 12 2 2 4-4"></path>
-              </svg>
-            </span>
+            <span class="pillar-card__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg></span>
             <span class="pillar-card__law">6769 s. SMK</span>
           </div>
           <span class="pillar-card__title">Marka Tescili</span>
           <span class="pillar-card__desc">Ön araştırma, başvuru, bülten takibi, itiraz ve yenileme.</span>
         </a>
 
-        <a class="pillar-card" href="#alanlar" data-jump-tab="patent">
+        <a class="pillar-card" href="./hizmetler.html?tab=patent">
           <div class="pillar-card__top">
-            <span class="pillar-card__icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 18h6"></path>
-                <path d="M10 22h4"></path>
-                <path d="M12 2a7 7 0 0 0-4 12.74V17h8v-2.26A7 7 0 0 0 12 2z"></path>
-              </svg>
-            </span>
+            <span class="pillar-card__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M12 2a7 7 0 0 0-4 12.74V17h8v-2.26A7 7 0 0 0 12 2z"></path></svg></span>
             <span class="pillar-card__law">SMK m. 82</span>
           </div>
           <span class="pillar-card__title">Patent &amp; Faydalı Model</span>
           <span class="pillar-card__desc">Tekniğin bilinen durumu taraması, tarifname ve hak takibi.</span>
         </a>
 
-        <a class="pillar-card" href="#alanlar" data-jump-tab="tasarim">
+        <a class="pillar-card" href="./hizmetler.html?tab=tasarim">
           <div class="pillar-card__top">
-            <span class="pillar-card__icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                <polyline points="2 17 12 22 22 17"></polyline>
-                <polyline points="2 12 12 17 22 12"></polyline>
-              </svg>
-            </span>
+            <span class="pillar-card__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></span>
             <span class="pillar-card__law">SMK m. 55</span>
           </div>
           <span class="pillar-card__title">Endüstriyel Tasarım</span>
           <span class="pillar-card__desc">Çoklu başvuru, Locarno sınıfı ve taklit uyuşmazlıkları.</span>
         </a>
 
-        <a class="pillar-card" href="#alanlar" data-jump-tab="arabuluculuk">
+        <a class="pillar-card" href="./hizmetler.html?tab=arabuluculuk">
           <div class="pillar-card__top">
-            <span class="pillar-card__icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3v18"></path>
-                <path d="M5 7h14"></path>
-                <path d="m3 14 3-7 3 7a3 3 0 0 1-6 0Z"></path>
-                <path d="m15 14 3-7 3 7a3 3 0 0 1-6 0Z"></path>
-              </svg>
-            </span>
+            <span class="pillar-card__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"></path><path d="M5 7h14"></path><path d="m3 14 3-7 3 7a3 3 0 0 1-6 0Z"></path><path d="m15 14 3-7 3 7a3 3 0 0 1-6 0Z"></path></svg></span>
             <span class="pillar-card__law">6325 s. HUAK</span>
           </div>
           <span class="pillar-card__title">Arabuluculuk &amp; Telif</span>
@@ -266,654 +201,67 @@
       </div>
     </div>
 
-    <!-- Büro ve Sicil -->
-    <section class="section section--tight" id="buro" aria-labelledby="office-title">
-      <div class="container">
-        <div class="section-header" data-reveal>
-          <div class="section-header__copy">
-            <span class="eyebrow">Büro ve sicil</span>
-            <h2 id="office-title">Seyhan’da hukuk ve vekillik bürosu.</h2>
+    <!-- Büro Özeti -> /hakkimizda -->
+    <section class="section" aria-labelledby="office-summary-title">
+      <div class="container home-split">
+        <div data-reveal>
+          <span class="eyebrow">Büro ve sicil</span>
+          <h2 id="office-summary-title" style="margin:10px 0 14px;">Seyhan’da hukuk ve sınai mülkiyet bürosu.</h2>
+          <p class="office-bio__text" style="margin-bottom:20px;">Marmara Üniversitesi Hukuk Fakültesi mezunu Av. Oğuz Yiğitsözlü; 2003 yılından bu yana TÜRKPATENT sicilli marka ve patent vekilliği ile uzman arabuluculuk hizmeti vermektedir. EPATS üzerinden Türkiye geneli ve uluslararası süreçler çevrimiçi takip edilir.</p>
+          <div class="cred-grid" style="margin-bottom:22px;">
+            <div class="cred-tile cred-tile--dark"><span class="cred-tile__val">2292</span><span class="cred-tile__label">Adana Barosu</span></div>
+            <div class="cred-tile"><span class="cred-tile__val">60397</span><span class="cred-tile__label">TBB Sicil</span></div>
+            <div class="cred-tile"><span class="cred-tile__val">5110</span><span class="cred-tile__label">Arabulucu Sicil</span></div>
+            <div class="cred-tile"><span class="cred-tile__val">2003</span><span class="cred-tile__label">Mesleğe Başlama</span></div>
           </div>
-          <p class="section-header__lead">Marmara Üniversitesi Hukuk Fakültesi mezunu Av. Oğuz Yiğitsözlü, 2003’ten beri Adana Barosu’na kayıtlıdır.</p>
-        </div>
-
-        <div class="bento-office">
-          <figure class="office-visual" data-reveal>
-            <div class="office-visual__frame office-visual__frame--portrait" data-slot="portrait" data-alt="Av. Oğuz Yiğitsözlü ofis masasında portre fotoğrafı">
-              <img src="./images/av-oguz-yigitsozlu.jpg" width="1080" height="1230" alt="Av. Oğuz Yiğitsözlü, Seyhan Adana ofisinde çalışma masasında" loading="lazy">
-              <div class="office-visual__overlay" data-keep>
-                <span class="office-visual__badge">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                    <circle cx="12" cy="10" r="3"></circle>
-                  </svg>
-                  Seyhan, Adana
-                </span>
-                <span class="office-visual__year">Av. Oğuz Yiğitsözlü</span>
-              </div>
-            </div>
-            <figcaption class="photo-caption">Av. Oğuz Yiğitsözlü — Adana Barosu 2292 · TBB 60397</figcaption>
-          </figure>
-
-          <div class="office-stack" data-reveal style="--reveal-delay: 80ms;">
-            <div class="cred-grid" aria-label="Resmi sicil numaraları">
-              <div class="cred-tile cred-tile--dark">
-                <span class="cred-tile__val">2292</span>
-                <span class="cred-tile__label">Adana Barosu sicil</span>
-              </div>
-              <div class="cred-tile">
-                <span class="cred-tile__val">60397</span>
-                <span class="cred-tile__label">TBB sicil numarası</span>
-              </div>
-              <div class="cred-tile">
-                <span class="cred-tile__val">5110</span>
-                <span class="cred-tile__label">Arabulucu sicil</span>
-              </div>
-              <div class="cred-tile">
-                <span class="cred-tile__val">2003</span>
-                <span class="cred-tile__label">Mesleğe başlama</span>
-              </div>
-            </div>
-
-            <div class="bento-card office-bio">
-              <h3>Yiğitsözlü Marka Patent</h3>
-              <p class="office-bio__text">Av. Oğuz Yiğitsözlü yönetiminde; TÜRKPATENT nezdinde marka, patent ve endüstriyel tasarım vekilliği ile ticaret, iş ve tüketici uyuşmazlıklarında uzman arabuluculuk hizmeti sunulmaktadır.</p>
-            </div>
-
-            <div class="bento-card office-address">
-              <div class="office-address__group">
-                <span class="office-address__icon" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                    <circle cx="12" cy="10" r="3"></circle>
-                  </svg>
-                </span>
-                <span>
-                  <span class="office-address__label">Adres</span>
-                  <span class="office-address__val">Kayalıbağ Mah. İnönü Cad. Günep Plaza Kat: 1 No: 103, Seyhan, Adana</span>
-                </span>
-              </div>
-
-              <div class="office-address__group">
-                <span class="office-address__icon" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                  </svg>
-                </span>
-                <span>
-                  <span class="office-address__label">Telefon</span>
-                  <a class="office-address__val mono" href="tel:+903223525545">0322 352 55 45</a>
-                </span>
-              </div>
-
-              <div class="office-address__actions">
-                <button class="icon-btn" type="button" data-copy="Kayalıbağ Mah. İnönü Cad. Günep Plaza Kat: 1 No: 103, Seyhan, Adana" data-copy-label="Adres kopyalandı">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                  </svg>
-                  <span>Adresi kopyala</span>
-                </button>
-                <a class="icon-btn" href="https://www.google.com/maps/search/?api=1&amp;query=G%C3%BCnep+Plaza+%C4%B0n%C3%B6n%C3%BC+Caddesi+Seyhan+Adana" target="_blank" rel="noopener noreferrer">
-                  <span>Haritada aç</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              </div>
-            </div>
+          <div class="blog-actions-row">
+            <a class="btn btn--primary btn--compact" href="./hakkimizda.html">Hakkımızda &amp; İlkeler →</a>
+            <a class="btn btn--secondary btn--compact" href="./hizmetler.html">Tüm Hizmetler</a>
           </div>
         </div>
+        <figure class="home-portrait" data-reveal style="--reveal-delay: 80ms;">
+          <img src="./images/av-oguz-yigitsozlu.jpg" width="1080" height="1230" alt="Av. Oğuz Yiğitsözlü, Seyhan Adana ofisinde çalışma masasında" loading="lazy">
+        </figure>
       </div>
     </section>
 
-    <!-- Çalışma Alanları + Nice 45 Sınıf Rehberi -->
-    <section class="section section--surface" id="alanlar" aria-labelledby="practice-title">
-      <div class="container">
-        <div class="section-header" data-reveal>
-          <div class="section-header__copy">
-            <span class="eyebrow">Uzmanlık</span>
-            <h2 id="practice-title">Çalışma alanları.</h2>
-          </div>
-          <p class="section-header__lead">Sınai mülkiyetten arabuluculuğa başlıca hizmet başlıkları.</p>
-        </div>
-
-        <div class="tabs-wrap" data-reveal>
-          <div class="tabs" role="tablist" aria-label="Uygulama alanları" data-tablist>
-            <span class="tabs__indicator" aria-hidden="true" data-tab-indicator></span>
-            <button class="tabs__btn" type="button" role="tab" id="tab-marka" aria-selected="true" aria-controls="panel-marka" data-tab="marka">Marka</button>
-            <button class="tabs__btn" type="button" role="tab" id="tab-patent" aria-selected="false" aria-controls="panel-patent" tabindex="-1" data-tab="patent">Patent</button>
-            <button class="tabs__btn" type="button" role="tab" id="tab-tasarim" aria-selected="false" aria-controls="panel-tasarim" tabindex="-1" data-tab="tasarim">Tasarım</button>
-            <button class="tabs__btn" type="button" role="tab" id="tab-telif" aria-selected="false" aria-controls="panel-telif" tabindex="-1" data-tab="telif">Telif</button>
-            <button class="tabs__btn" type="button" role="tab" id="tab-arabuluculuk" aria-selected="false" aria-controls="panel-arabuluculuk" tabindex="-1" data-tab="arabuluculuk">Arabuluculuk</button>
-          </div>
-        </div>
-
-        <div class="tab-panel" role="tabpanel" id="panel-marka" aria-labelledby="tab-marka">
-          <div class="tab-panel__summary">
-            <div class="tab-panel__summary-top">
-              <span class="tab-panel__statute">6769 s. SMK</span>
-              <h3 class="tab-panel__title">Marka tescili</h3>
-              <p class="tab-panel__desc">Ön araştırmadan tecavüz davalarına, Madrid Protokolü ve bülten izlemeye kadar tüm marka süreçleri.</p>
-            </div>
-            <a class="btn btn--ghost-dark btn--icon-arrow tab-panel__cta" href="#iletisim" data-prefill-topic="marka">
-              <span>Bu konuda ön görüşme</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </a>
-          </div>
-          <ul class="scope-grid">
-            <li class="scope-card">
-              <span class="scope-card__num" aria-hidden="true">01</span>
-              <div class="scope-card__body">
-                <span class="scope-card__name">Ön araştırma ve başvuru</span>
-                <span class="scope-card__detail">Ayırt edicilik, Nice sınıf seçimi, EPATS başvurusu ve uluslararası Madrid/EUIPO yönlendirmesi.</span>
-              </div>
-            </li>
-            <li class="scope-card">
-              <span class="scope-card__num" aria-hidden="true">02</span>
-              <div class="scope-card__body">
-                <span class="scope-card__name">Bülten izleme ve itiraz</span>
-                <span class="scope-card__detail">Yayım takibi, 2 aylık itiraz dilekçeleri, karşı görüş ve kullanım ispatı süreçleri.</span>
-              </div>
-            </li>
-            <li class="scope-card">
-              <span class="scope-card__num" aria-hidden="true">03</span>
-              <div class="scope-card__body">
-                <span class="scope-card__name">Hak koruma ve sözleşmeler</span>
-                <span class="scope-card__detail">Yenileme, devir, lisans, ihtarname, tanınmış marka, coğrafi işaret, hükümsüzlük ve tecavüz davaları.</span>
-              </div>
-            </li>
-          </ul>
-        </div>
-
-        <div class="tab-panel" role="tabpanel" id="panel-patent" aria-labelledby="tab-patent" hidden>
-          <div class="tab-panel__summary">
-            <div class="tab-panel__summary-top">
-              <span class="tab-panel__statute">SMK m. 82</span>
-              <h3 class="tab-panel__title">Patent ve faydalı model</h3>
-              <p class="tab-panel__desc">Teknik buluş değerlendirmesi, tarifname/istem yazımı, PCT ve ulusal başvuru süreçleri.</p>
-            </div>
-            <a class="btn btn--ghost-dark btn--icon-arrow tab-panel__cta" href="#iletisim" data-prefill-topic="patent">
-              <span>Bu konuda ön görüşme</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </a>
-          </div>
-          <ul class="scope-grid">
-            <li class="scope-card">
-              <span class="scope-card__num" aria-hidden="true">01</span>
-              <div class="scope-card__body">
-                <span class="scope-card__name">Yenilik taraması</span>
-                <span class="scope-card__detail">Tekniğin bilinen durumu araştırması ve buluş kapsamının planlanması.</span>
-              </div>
-            </li>
-            <li class="scope-card">
-              <span class="scope-card__num" aria-hidden="true">02</span>
-              <div class="scope-card__body">
-                <span class="scope-card__name">Başvuru takibi</span>
-                <span class="scope-card__detail">Tarifname, istemler, araştırma/inceleme raporları, PCT / EPC (Avrupa Patenti) ve yıllık ücret takibi.</span>
-              </div>
-            </li>
-            <li class="scope-card">
-              <span class="scope-card__num" aria-hidden="true">03</span>
-              <div class="scope-card__body">
-                <span class="scope-card__name">İhlal ve lisans</span>
-                <span class="scope-card__detail">Delil tespiti, tecavüz, hükümsüzlük ve gizlilik/lisans sözleşmeleri.</span>
-              </div>
-            </li>
-          </ul>
-        </div>
-
-        <div class="tab-panel" role="tabpanel" id="panel-tasarim" aria-labelledby="tab-tasarim" hidden>
-          <div class="tab-panel__summary">
-            <div class="tab-panel__summary-top">
-              <span class="tab-panel__statute">SMK m. 55</span>
-              <h3 class="tab-panel__title">Endüstriyel tasarım</h3>
-              <p class="tab-panel__desc">Ürün görünümünün çoklu başvuruyla ulusal tescili ve taklide karşı korunması.</p>
-            </div>
-            <a class="btn btn--ghost-dark btn--icon-arrow tab-panel__cta" href="#iletisim" data-prefill-topic="tasarim">
-              <span>Bu konuda ön görüşme</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </a>
-          </div>
-          <ul class="scope-grid">
-            <li class="scope-card">
-              <span class="scope-card__num" aria-hidden="true">01</span>
-              <div class="scope-card__body">
-                <span class="scope-card__name">Tescil başvurusu</span>
-                <span class="scope-card__detail">Locarno sınıf seçimi, görsel sunum kontrolü, çoklu başvuru ve uluslararası Lahey (Hague) yönlendirmesi.</span>
-              </div>
-            </li>
-            <li class="scope-card">
-              <span class="scope-card__num" aria-hidden="true">02</span>
-              <div class="scope-card__body">
-                <span class="scope-card__name">İtiraz ve savunma</span>
-                <span class="scope-card__detail">Yenilik incelemesi, yayına itiraz ve 5 yıllık yenileme takibi.</span>
-              </div>
-            </li>
-            <li class="scope-card">
-              <span class="scope-card__num" aria-hidden="true">03</span>
-              <div class="scope-card__body">
-                <span class="scope-card__name">Taklit davaları</span>
-                <span class="scope-card__detail">İhtiyati tedbir, delil tespiti ve tazminat talepleri.</span>
-              </div>
-            </li>
-          </ul>
-        </div>
-
-        <div class="tab-panel" role="tabpanel" id="panel-telif" aria-labelledby="tab-telif" hidden>
-          <div class="tab-panel__summary">
-            <div class="tab-panel__summary-top">
-              <span class="tab-panel__statute">5846 s. FSEK, 6102 s. TTK</span>
-              <h3 class="tab-panel__title">Telif ve haksız rekabet</h3>
-              <p class="tab-panel__desc">Eser, yazılım kaynak kodu hakları, ticari sır ve haksız rekabet koruması.</p>
-            </div>
-            <a class="btn btn--ghost-dark btn--icon-arrow tab-panel__cta" href="#iletisim" data-prefill-topic="telif">
-              <span>Bu konuda ön görüşme</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </a>
-          </div>
-          <ul class="scope-grid">
-            <li class="scope-card">
-              <span class="scope-card__num" aria-hidden="true">01</span>
-              <div class="scope-card__body">
-                <span class="scope-card__name">Sözleşmeler</span>
-                <span class="scope-card__detail">Yazılım, eser mali hak devri ve lisans sözleşmeleri.</span>
-              </div>
-            </li>
-            <li class="scope-card">
-              <span class="scope-card__num" aria-hidden="true">02</span>
-              <div class="scope-card__body">
-                <span class="scope-card__name">Haksız rekabet</span>
-                <span class="scope-card__detail">İltibas ve ticari sır ihlaline karşı hukuki koruma.</span>
-              </div>
-            </li>
-            <li class="scope-card">
-              <span class="scope-card__num" aria-hidden="true">03</span>
-              <div class="scope-card__body">
-                <span class="scope-card__name">Dosya değerlendirmesi</span>
-                <span class="scope-card__detail">Teknik ve hukuki raporlama ile delil planlaması.</span>
-              </div>
-            </li>
-          </ul>
-        </div>
-
-        <div class="tab-panel" role="tabpanel" id="panel-arabuluculuk" aria-labelledby="tab-arabuluculuk" hidden>
-          <div class="tab-panel__summary">
-            <div class="tab-panel__summary-top">
-              <span class="tab-panel__statute">6325 s. HUAK · Sicil 5110</span>
-              <h3 class="tab-panel__title">Uzman arabuluculuk</h3>
-              <p class="tab-panel__desc">Dava şartı ve ihtiyari süreçlerde gizli, tarafsız ve çözüm odaklı müzakere.</p>
-            </div>
-            <a class="btn btn--ghost-dark btn--icon-arrow tab-panel__cta" href="#iletisim" data-prefill-topic="arabuluculuk">
-              <span>Bu konuda ön görüşme</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </a>
-          </div>
-          <ul class="scope-grid">
-            <li class="scope-card">
-              <span class="scope-card__num" aria-hidden="true">01</span>
-              <div class="scope-card__body">
-                <span class="scope-card__name">Ticaret hukuku</span>
-                <span class="scope-card__detail">Alacak, sözleşme ve ortaklık uyuşmazlıkları.</span>
-              </div>
-            </li>
-            <li class="scope-card">
-              <span class="scope-card__num" aria-hidden="true">02</span>
-              <div class="scope-card__body">
-                <span class="scope-card__name">İş hukuku</span>
-                <span class="scope-card__detail">Tazminat, ücret ve işe iade görüşmeleri.</span>
-              </div>
-            </li>
-            <li class="scope-card">
-              <span class="scope-card__num" aria-hidden="true">03</span>
-              <div class="scope-card__body">
-                <span class="scope-card__name">Tüketici hukuku</span>
-                <span class="scope-card__detail">Ayıplı mal ve hizmet uyuşmazlıkları.</span>
-              </div>
-            </li>
-          </ul>
-        </div>
-
-        <!-- Nice 45-Class Guide -->
-        <div class="nice-explorer" id="nice-rehberi" aria-label="Sektöre göre Nice marka sınıfı rehberi" data-reveal>
-          <div class="nice-explorer__top">
-            <div class="nice-explorer__left">
-              <div class="nice-explorer__head">
-                <span class="eyebrow">Hızlı rehber</span>
-                <h3 class="nice-explorer__title">Sektöre göre Nice marka sınıfı</h3>
-                <p class="nice-explorer__note">1–34 mallar, 35–45 hizmetlerdir. Ön bilgidir; kesin sınıflar incelemeyle belirlenir.</p>
-              </div>
-
-              <div class="nice-chips" role="group" aria-label="Sektör seçimi">
-                <button class="nice-chip" type="button" aria-pressed="true" data-nice-btn="tekstil">Tekstil ve giyim</button>
-                <button class="nice-chip" type="button" aria-pressed="false" data-nice-btn="gida">Gıda ve içecek</button>
-                <button class="nice-chip" type="button" aria-pressed="false" data-nice-btn="yazilim">Yazılım ve teknoloji</button>
-                <button class="nice-chip" type="button" aria-pressed="false" data-nice-btn="restoran">Kafe ve restoran</button>
-                <button class="nice-chip" type="button" aria-pressed="false" data-nice-btn="insaat">İnşaat ve mimarlık</button>
-                <button class="nice-chip" type="button" aria-pressed="false" data-nice-btn="kozmetik">Kozmetik ve sağlık</button>
-                <button class="nice-chip" type="button" aria-pressed="false" data-nice-btn="makine">Makine ve sanayi</button>
-                <button class="nice-chip" type="button" aria-pressed="false" data-nice-btn="eticaret">E-ticaret ve perakende</button>
-              </div>
-
-              <div class="nice-select-fallback">
-                <label for="nice-sector" class="visually-hidden">Sektör seçin</label>
-                <select id="nice-sector" data-nice-select>
-                  <option value="tekstil">Tekstil ve giyim</option>
-                  <option value="gida">Gıda ve içecek</option>
-                  <option value="yazilim">Yazılım ve teknoloji</option>
-                  <option value="restoran">Kafe ve restoran</option>
-                  <option value="insaat">İnşaat ve mimarlık</option>
-                  <option value="kozmetik">Kozmetik ve sağlık</option>
-                  <option value="makine">Makine ve sanayi</option>
-                  <option value="eticaret">E-ticaret ve perakende</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="nice-result" aria-live="polite">
-              <div class="nice-result__top">
-                <span class="nice-result__sector" data-nice-label>Tekstil ve giyim</span>
-                <span class="nice-result__code">NICE</span>
-              </div>
-              <div class="nice-badges" data-nice-badges>
-                <span class="nice-badge">24</span>
-                <span class="nice-badge">25</span>
-                <span class="nice-badge">35</span>
-              </div>
-              <p class="nice-result__desc" data-nice-desc>Kumaş (24), giyim ve ayakkabı (25) ile perakende satış (35).</p>
-              <a class="nice-result__action" href="#iletisim" data-prefill-topic="marka">Bu sınıflar için ön görüşme iste →</a>
-            </div>
-          </div>
-
-          <!-- Searchable 45-Class List -->
-          <div class="nice-dir">
-            <button class="nice-dir__toggle" type="button" aria-expanded="false" aria-controls="nice-dir-panel" data-nice-dir-toggle>
-              <span>Tüm 45 Nice Sınıfını Ara ve İncele (Mallar 1–34 · Hizmetler 35–45)</span>
-              <span class="mono" data-nice-dir-icon>+</span>
-            </button>
-            <div class="nice-dir__panel" id="nice-dir-panel" hidden>
-              <div class="nice-dir__toolbar">
-                <div class="nice-filter-pills" role="group" aria-label="Sınıf türü filtresi">
-                  <button class="nice-chip" type="button" aria-pressed="true" data-nice-kind="all">Tümü (45)</button>
-                  <button class="nice-chip" type="button" aria-pressed="false" data-nice-kind="mal">Mallar (1–34)</button>
-                  <button class="nice-chip" type="button" aria-pressed="false" data-nice-kind="hizmet">Hizmetler (35–45)</button>
-                </div>
-                <label for="nice-dir-search" class="visually-hidden">Sınıf ara</label>
-                <input id="nice-dir-search" class="nice-dir__search" type="search" placeholder="Sınıf no veya anahtar kelime (örn. yazılım, 35, giyim)" data-nice-search>
-              </div>
-              <div class="nice-dir__grid" data-nice-grid></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Marka Sorgulama Rehberi: Durum Etiketleri, Benzerlik & Uluslararası Siciller -->
-    <section class="section" id="sorgulama-rehberi" aria-labelledby="guide-title">
-      <div class="container">
-        <div class="section-header" data-reveal>
-          <div class="section-header__copy">
-            <span class="eyebrow">Araştırma rehberi</span>
-            <h2 id="guide-title">Sorgulama sonuçları nasıl okunur?</h2>
-          </div>
-          <p class="section-header__lead">TÜRKPATENT kayıtlarındaki durum etiketleri, 6769 sayılı SMK m. 6/1 benzerlik ölçütleri ve yurt dışı siciller.</p>
-        </div>
-
-        <div class="guide-grid-4" data-reveal>
-          <article class="status-card">
-            <span class="status-card__pill status-card__pill--ok">Tescilli</span>
-            <h3 class="status-card__title">Aktif koruma</h3>
-            <p class="status-card__desc">İlgili Nice sınıflarında tescili tamamlanmış markadır. Aynı veya benzer işaret için yüksek çakışma riski doğurur.</p>
-          </article>
-          <article class="status-card">
-            <span class="status-card__pill status-card__pill--warn">İncelemede</span>
-            <h3 class="status-card__title">Bekleyen başvuru</h3>
-            <p class="status-card__desc">Başvuru tarihi itibarıyla öncelik hakkı kazanmıştır. Henüz belge almamış olsa da yeni başvuruya engel oluşturabilir.</p>
-          </article>
-          <article class="status-card">
-            <span class="status-card__pill status-card__pill--err">Reddedilmiş</span>
-            <h3 class="status-card__title">Ret gerekçeli kayıt</h3>
-            <p class="status-card__desc">Önceki başvurunun mutlak mı yoksa nispi ret nedeniyle mi reddedildiği ayrıca değerlendirilmelidir.</p>
-          </article>
-          <article class="status-card">
-            <span class="status-card__pill status-card__pill--neutral">Hükümsüz</span>
-            <h3 class="status-card__title">Süresi dolmuş / iptal</h3>
-            <p class="status-card__desc">Koruma sona ermiş olabilir; ancak önceki fiili kullanım veya itibar ihtimali göz ardı edilmemelidir.</p>
-          </article>
-        </div>
-
-        <div class="guide-split" data-reveal style="--reveal-delay: 80ms;">
-          <div class="criteria-card">
-            <div>
-              <span class="eyebrow">SMK m. 6/1</span>
-              <h3 style="margin-top:8px;">Benzerlik değerlendirmesinde 4 ölçüt</h3>
-            </div>
-            <div class="criteria-list">
-              <div class="criteria-item">
-                <span class="criteria-item__num">01</span>
-                <span class="criteria-item__title">Görsel / yazım</span>
-                <span class="criteria-item__desc">Harf dizilimi, kelime uzunluğu ve logo kompozisyonunun bütüncül etkisi.</span>
-              </div>
-              <div class="criteria-item">
-                <span class="criteria-item__num">02</span>
-                <span class="criteria-item__title">İşitsel / fonetik</span>
-                <span class="criteria-item__desc">Türkçe okunuş yakınlığı (örneğin <span class="mono">k/c</span>, <span class="mono">s/z</span>, <span class="mono">f/ph</span>, <span class="mono">v/w</span> değişimleri).</span>
-              </div>
-              <div class="criteria-item">
-                <span class="criteria-item__num">03</span>
-                <span class="criteria-item__title">Kavramsal / anlam</span>
-                <span class="criteria-item__desc">Eş anlamlı ifadeler veya bilinen yabancı dillerde aynı kavramı çağrıştırma.</span>
-              </div>
-              <div class="criteria-item">
-                <span class="criteria-item__num">04</span>
-                <span class="criteria-item__title">Mal / hizmet yakınlığı</span>
-                <span class="criteria-item__desc">Farklı sınıflarda yer alsa bile aynı tüketici kitlesine hitap eden ilişkili ürünler.</span>
-              </div>
-            </div>
-            <div class="legal-callout">
-              <strong>Önemli hukuki not:</strong> Türkiye’de <strong>ilk başvuran ilkesi</strong> geçerlidir ve reddedilen başvuruların resmî harçları iade edilmez. Şirket unvanı ticaret sicilinde kayıtlı olsa bile marka olarak ayrıca sorgulanıp tescil edilmelidir.
-            </div>
-          </div>
-
-          <aside class="global-card" aria-label="Uluslararası marka sicilleri">
-            <span class="eyebrow eyebrow--dark">Yurt dışı tarama</span>
-            <h3>Uluslararası siciller</h3>
-            <p>Marka koruması ülkeseldir. İhracat veya yurt dışı e-ticaret hedefliyorsanız hedef pazar sicilleri ayrıca taranmalıdır.</p>
-            <div class="global-list">
-              <a class="global-item" href="https://branddb.wipo.int/" target="_blank" rel="noopener noreferrer">
-                <span>
-                  <span class="global-item__name">WIPO · Madrid Protokolü</span>
-                  <span class="global-item__sub">130+ ülkede uluslararası marka veri tabanı</span>
-                </span>
-                <span class="global-item__code">WIPO ↗</span>
-              </a>
-              <a class="global-item" href="https://euipo.europa.eu/eSearch/" target="_blank" rel="noopener noreferrer">
-                <span>
-                  <span class="global-item__name">EUIPO · eSearch Plus</span>
-                  <span class="global-item__sub">27 Avrupa Birliği ülkesi (EUTM) sicili</span>
-                </span>
-                <span class="global-item__code">AB ↗</span>
-              </a>
-              <a class="global-item" href="https://tmsearch.uspto.gov/" target="_blank" rel="noopener noreferrer">
-                <span>
-                  <span class="global-item__name">USPTO · TMsearch</span>
-                  <span class="global-item__sub">Amerika Birleşik Devletleri marka sicili</span>
-                </span>
-                <span class="global-item__code">ABD ↗</span>
-              </a>
-            </div>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- Koyu Obsidyen TÜRKPATENT Süreç Çizelgesi + Karşılaştırma Tablosu -->
-    <section class="process" id="surec" aria-labelledby="process-title">
+    <!-- Süreç Özeti -> /rehber#surec -->
+    <section class="process" aria-labelledby="process-summary-title">
       <div class="container process__inner">
         <div class="section-header" data-reveal>
           <div class="section-header__copy">
-            <span class="eyebrow eyebrow--dark">Zaman çizelgesi</span>
-            <h2 id="process-title">Başvurudan belgeye marka süreci.</h2>
+            <span class="eyebrow eyebrow--dark">Adım adım takip</span>
+            <h2 id="process-summary-title">Başvurudan tescile şeffaf süreç.</h2>
           </div>
-          <p class="section-header__lead">6769 sayılı Kanun kapsamında vekil hazırlık aşaması ve TÜRKPATENT yasal inceleme süreleri.</p>
+          <a class="btn btn--ghost-dark btn--compact" href="./rehber.html">Nice 45 Sınıf &amp; Detaylı Süreç →</a>
         </div>
 
-        <div class="process-legend" aria-hidden="true">
-          <span class="process-legend__item"><span class="process-legend__swatch process-legend__swatch--firm"></span>Büro hazırlığı ve başvuru</span>
-          <span class="process-legend__item"><span class="process-legend__swatch process-legend__swatch--stat"></span>TÜRKPATENT yasal inceleme / bülten süreci</span>
-        </div>
-
-        <div class="timeline-shell" role="region" aria-label="TÜRKPATENT marka tescil aşamaları" data-reveal>
-          <div class="timeline__axis">
-            <span>Aşama</span>
-            <div class="timeline__months" aria-hidden="true">
-              <span>1. ay</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
-            </div>
-          </div>
-
-          <div class="timeline__rows">
-            <button class="timeline__row" type="button" aria-pressed="true" data-phase="0">
-              <span class="timeline__label">
-                <span class="timeline__step-num" aria-hidden="true">01</span>
-                <span class="timeline__label-text">
-                  <span class="timeline__name">Ön araştırma ve başvuru</span>
-                  <span class="timeline__span-text">Başvuru günü (EPATS)</span>
-                </span>
-              </span>
-              <span class="timeline__track" aria-hidden="true"><span class="timeline__bar timeline__bar--s1"></span></span>
-            </button>
-
-            <button class="timeline__row" type="button" aria-pressed="false" data-phase="1">
-              <span class="timeline__label">
-                <span class="timeline__step-num" aria-hidden="true">02</span>
-                <span class="timeline__label-text">
-                  <span class="timeline__name">Kurum incelemesi</span>
-                  <span class="timeline__span-text">1–3. ay</span>
-                </span>
-              </span>
-              <span class="timeline__track" aria-hidden="true"><span class="timeline__bar timeline__bar--s2"></span></span>
-            </button>
-
-            <button class="timeline__row" type="button" aria-pressed="false" data-phase="2">
-              <span class="timeline__label">
-                <span class="timeline__step-num" aria-hidden="true">03</span>
-                <span class="timeline__label-text">
-                  <span class="timeline__name">Bülten yayımı</span>
-                  <span class="timeline__span-text">2 ay itiraz süresi</span>
-                </span>
-              </span>
-              <span class="timeline__track" aria-hidden="true"><span class="timeline__bar timeline__bar--s3"></span></span>
-            </button>
-
-            <button class="timeline__row" type="button" aria-pressed="false" data-phase="3">
-              <span class="timeline__label">
-                <span class="timeline__step-num" aria-hidden="true">04</span>
-                <span class="timeline__label-text">
-                  <span class="timeline__name">Tescil ve koruma</span>
-                  <span class="timeline__span-text">10 yıl (yenilenebilir)</span>
-                </span>
-              </span>
-              <span class="timeline__track" aria-hidden="true"><span class="timeline__bar timeline__bar--s4"></span></span>
-            </button>
-          </div>
-
-          <div class="timeline__detail" aria-live="polite">
-            <div class="timeline__detail-main">
-              <span class="timeline__detail-badge" data-phase-badge>Aşama 01 / 04</span>
-              <h3 class="timeline__detail-title" data-phase-title>Ön araştırma ve başvuru</h3>
-              <p class="timeline__detail-copy" data-phase-copy>Önceki tescillerle benzerlik taranır; uygun Nice sınıflarıyla başvuru yapılır ve koruma tarihi alınır.</p>
-              <div class="timeline__detail-nav">
-                <button class="btn btn--ghost-dark btn--compact" type="button" data-phase-prev aria-label="Önceki aşama">← Önceki</button>
-                <button class="btn btn--ghost-dark btn--compact" type="button" data-phase-next aria-label="Sonraki aşama">Sonraki →</button>
-              </div>
-            </div>
-
-            <dl class="timeline__meta">
-              <div class="timeline__meta-card">
-                <dt>Dayanak</dt>
-                <dd class="mono" data-phase-law>6769 s. SMK m. 11</dd>
-              </div>
-              <div class="timeline__meta-card">
-                <dt>Hazırlık</dt>
-                <dd data-phase-prep>Marka örneği ve hedef mal veya hizmet listesi</dd>
-              </div>
-              <div class="timeline__meta-card">
-                <dt>Not</dt>
-                <dd data-phase-note>Süreler iş yükü ve itirazlara göre değişir.</dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-
-        <!-- Comparison Table -->
-        <div class="compare-wrap" data-reveal style="--reveal-delay: 80ms;">
-          <div class="compare-head">
-            <div>
-              <h3>Marka, Patent, Faydalı Model ve Tasarım Karşılaştırması</h3>
-              <p class="compare-head__note">Günlük dilde kullanılan “marka patenti” ifadesi teknik olarak marka tescilini anlatır; her hak ayrı başvuruya tabidir.</p>
-            </div>
-          </div>
-          <div class="table-scroll">
-            <table class="compare-table">
-              <thead>
-                <tr>
-                  <th>Koruma Türü</th>
-                  <th>Korunan Unsur</th>
-                  <th>Temel Şart</th>
-                  <th>Koruma Süresi</th>
-                  <th>Yasal Dayanak</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th>Marka Tescili</th>
-                  <td>İsim, logo, şekil, slogan, ses</td>
-                  <td>Ayırt edicilik ve benzerlikten ayrışma</td>
-                  <td><span class="mono">10 yıl</span> (sınırsız yenilenebilir)</td>
-                  <td><span class="mono">SMK m. 4–32</span></td>
-                </tr>
-                <tr>
-                  <th>Patent</th>
-                  <td>Teknik buluş ve çalışma yöntemi</td>
-                  <td>Yenilik, buluş basamağı, sanayiye uygulanabilirlik</td>
-                  <td><span class="mono">20 yıl</span> (yenilenemez)</td>
-                  <td><span class="mono">SMK m. 82–145</span></td>
-                </tr>
-                <tr>
-                  <th>Faydalı Model</th>
-                  <td>Teknik gelişme ve küçük/orta buluş</td>
-                  <td>Yenilik ve sanayiye uygulanabilirlik</td>
-                  <td><span class="mono">10 yıl</span> (yenilenemez)</td>
-                  <td><span class="mono">SMK m. 142</span></td>
-                </tr>
-                <tr>
-                  <th>Endüstriyel Tasarım</th>
-                  <td>Ürünün dış görünümü, çizgi ve biçimi</td>
-                  <td>Yenilik ve ayırt edici nitelik</td>
-                  <td><span class="mono">5 yıl</span> (25 yıla kadar)</td>
-                  <td><span class="mono">SMK m. 55–81</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+        <div class="mini-steps" data-reveal>
+          <a class="mini-step" href="./rehber.html#surec">
+            <span class="mini-step__num">ADIM 01</span>
+            <span class="mini-step__title">Ön Araştırma</span>
+            <span class="mini-step__desc">Benzerlik, ayırt edicilik ve Nice sınıf kapsamının belirlenmesi (SMK m. 5–6).</span>
+          </a>
+          <a class="mini-step" href="./rehber.html#surec">
+            <span class="mini-step__num">ADIM 02</span>
+            <span class="mini-step__title">EPATS Başvurusu</span>
+            <span class="mini-step__desc">Evrak, harç ve rüçhan kontrolü sonrası koruma tarihinin alınması (SMK m. 11).</span>
+          </a>
+          <a class="mini-step" href="./rehber.html#surec">
+            <span class="mini-step__num">ADIM 03</span>
+            <span class="mini-step__title">İnceleme &amp; Bülten</span>
+            <span class="mini-step__desc">Kurum incelemesi ve Resmi Marka Bülteni’nde 2 aylık itiraz takibi (SMK m. 18).</span>
+          </a>
+          <a class="mini-step" href="./rehber.html#surec">
+            <span class="mini-step__num">ADIM 04</span>
+            <span class="mini-step__title">Tescil &amp; 10 Yıl</span>
+            <span class="mini-step__desc">Tescil belgesi, 5 yıllık kullanım kontrolü ve 10 yıllık yenileme (SMK m. 23).</span>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- Blog Preview (Synced Live with BlogStore / Dashboard) -->
+    <!-- Blog Preview (Synced Live with Firestore) -->
     <section class="section" id="blog" aria-labelledby="blog-title">
       <div class="container">
         <div class="section-header" data-reveal>
@@ -921,223 +269,29 @@
             <span class="eyebrow">Bilgi merkezi</span>
             <h2 id="blog-title">Güncel blog yazıları.</h2>
           </div>
-          <div class="blog-actions-row">
-            <a class="btn btn--primary btn--compact btn--icon-arrow" href="./blog.html">
-              <span data-blog-count-label>Tüm yazılar (10)</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </a>
-          </div>
+          <a class="btn btn--primary btn--compact btn--icon-arrow" href="./blog.html">
+            <span data-blog-count-label>Tüm yazılar (10)</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </a>
         </div>
-
         <div class="blog-grid" data-home-blog data-reveal></div>
       </div>
     </section>
 
-    <!-- FAQ Accordion -->
-    <section class="section section--surface" id="sss" aria-labelledby="faq-title">
+    <!-- Contact CTA Band -> /iletisim -->
+    <section class="section section--tight section--surface">
       <div class="container">
-        <div class="section-header" data-reveal>
-          <div class="section-header__copy">
-            <span class="eyebrow">Sıkça sorulanlar</span>
-            <h2 id="faq-title">Marka ve patent süreçleri hakkında.</h2>
+        <div class="cta-band" data-reveal>
+          <div>
+            <span class="eyebrow eyebrow--dark">Ön değerlendirme</span>
+            <h2>Markanız veya buluşunuz için bizimle iletişime geçin.</h2>
+            <p>Kayalıbağ Mah. İnönü Cad. Günep Plaza Kat: 1 No: 103, Seyhan, Adana. Ön değerlendirme talebiniz doğrudan büro kayıt sistemine iletilir.</p>
           </div>
-          <p class="section-header__lead">Başvuru öncesi en çok merak edilen hukuki ve usuli sorular.</p>
+          <div class="cta-band__actions">
+            <a class="btn btn--primary" href="./iletisim.html">Talep formu oluştur →</a>
+            <a class="btn btn--ghost-dark mono" href="tel:+903223525545">0322 352 55 45</a>
+          </div>
         </div>
-
-        <div class="faq-list" data-reveal>
-          <details class="faq-item" open>
-            <summary>“Marka patenti” ile marka tescili aynı şey midir?</summary>
-            <div class="faq-item__body">Günlük konuşmada “marka patenti” ifadesi sıkça kullanılsa da hukuken marka tescili ve patent farklı haklardır. Marka; isim ve logoyu 10 yıllığına (yenilenebilir) korurken, patent teknik buluşları 20 yıllığına korur.</div>
-          </details>
-          <details class="faq-item">
-            <summary>Ön araştırma yapmadan başvuru yaparsam ne olur?</summary>
-            <div class="faq-item__body">Aynı veya benzer bir önceki kayıt nedeniyle başvurunuz reddedilebilir ya da bülten yayımında itiraza uğrayabilir. Reddedilen başvuruların resmî harçları TÜRKPATENT tarafından iade edilmez.</div>
-          </details>
-          <details class="faq-item">
-            <summary>Türkçe karakter farklılığı (ş/s, ü/u, ğ/g) yeni marka sayılır mı?</summary>
-            <div class="faq-item__body">Hayır. Benzerlik incelemesinde yalnızca harfler değil, işaretin Türkçe okunuşu ve bıraktığı genel izlenim esas alınır. Bu nedenle Türkçe karakterli ve karaktersiz yazımlar birlikte araştırılmalıdır.</div>
-          </details>
-          <details class="faq-item">
-            <summary>Şirket unvanımın ticaret sicilinde kayıtlı olması yeterli midir?</summary>
-            <div class="faq-item__body">Ticaret unvanı tek başına marka tescili yerine geçmez. Ürün ve hizmetlerinizde kullandığınız ismin 6769 sayılı SMK kapsamında korunabilmesi için ilgili Nice sınıflarında marka başvurusu yapılması gerekir.</div>
-          </details>
-          <details class="faq-item">
-            <summary>Farklı Nice sınıfında aynı marka tescil edilebilir mi?</summary>
-            <div class="faq-item__body">İlkesel olarak farklı ve birbiriyle ilişkili olmayan mal/hizmet sınıflarında aynı isim tescil edilebilir. Ancak tanınmış markalar (SMK m. 6/5) veya aynı tüketici kitlesine hitap eden ilişkili sınıflarda ret riski devam eder.</div>
-          </details>
-          <details class="faq-item">
-            <summary>Tescil sonrası markamı kullanmazsam ne olur?</summary>
-            <div class="faq-item__body">Tescil tarihinden itibaren 5 yıl içinde Türkiye’de ciddi biçimde kullanılmayan markalar, ilgili mal veya hizmetler yönünden iptal talebiyle karşılaşabilir (SMK m. 26).</div>
-          </details>
-          <details class="faq-item">
-            <summary>Adana dışından da başvuru ve vekillik hizmeti alabilir miyim?</summary>
-            <div class="faq-item__body">Evet. TÜRKPATENT başvuruları EPATS üzerinden elektronik ortamda yürütüldüğünden, tüm süreç Türkiye genelinden ve yurt dışından çevrimiçi olarak takip edilebilir.</div>
-          </details>
-          <details class="faq-item">
-            <summary>Buluşumu fuarda veya sosyal medyada paylaştıktan sonra patent alabilir miyim?</summary>
-            <div class="faq-item__body">Patent hukukunda mutlak yenilik esastır; kamuya açıklanan buluşlar kural olarak yeniliğini yitirir. Yatırımcı veya üreticiyle paylaşmadan önce başvuru dosyası oluşturulması veya gizlilik sözleşmesi (NDA) yapılması önerilir.</div>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <!-- Contact & Enquiry Studio -->
-    <section class="section" id="iletisim" aria-labelledby="contact-title">
-      <div class="container contact__grid">
-        <div class="contact__info" data-reveal>
-          <div class="contact__head">
-            <span class="eyebrow">İletişim</span>
-            <h2 id="contact-title">Ön değerlendirme talebi.</h2>
-            <p class="contact__prose">Ön değerlendirme, mevcut kayıtlar ve menfaat çatışması kontrolü tamamlandıktan sonra yapılır.</p>
-          </div>
-
-          <dl class="contact-cards">
-            <div class="contact-card contact-card--dark">
-              <div class="contact-card__left">
-                <span class="contact-card__icon" aria-hidden="true">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                  </svg>
-                </span>
-                <div>
-                  <dt>Telefon</dt>
-                  <dd><a class="mono" href="tel:+903223525545">0322 352 55 45</a></dd>
-                </div>
-              </div>
-              <button class="icon-btn" type="button" data-copy="0322 352 55 45" data-copy-label="Telefon numarası kopyalandı">Kopyala</button>
-            </div>
-
-            <div class="contact-card">
-              <div class="contact-card__left">
-                <span class="contact-card__icon" aria-hidden="true">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-                  </svg>
-                </span>
-                <div>
-                  <dt>E-posta</dt>
-                  <dd><span class="fill" data-fill="email">E-posta adresi eklenecek</span></dd>
-                </div>
-              </div>
-            </div>
-
-            <div class="contact-card">
-              <div class="contact-card__left">
-                <span class="contact-card__icon" aria-hidden="true">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <polyline points="12 6 12 12 16 14"></polyline>
-                  </svg>
-                </span>
-                <div>
-                  <dt>Saatler</dt>
-                  <dd><span class="fill" data-fill="hours">Çalışma saatleri teyit edilecek</span></dd>
-                </div>
-              </div>
-            </div>
-
-            <div class="contact-card">
-              <div class="contact-card__left">
-                <span class="contact-card__icon" aria-hidden="true">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                    <circle cx="12" cy="10" r="3"></circle>
-                  </svg>
-                </span>
-                <div>
-                  <dt>Konum</dt>
-                  <dd><a href="https://www.google.com/maps/search/?api=1&amp;query=G%C3%BCnep+Plaza+%C4%B0n%C3%B6n%C3%BC+Caddesi+Seyhan+Adana" target="_blank" rel="noopener noreferrer">Günep Plaza, Seyhan harita ↗</a></dd>
-                </div>
-              </div>
-            </div>
-          </dl>
-
-          <aside class="contact-prep" aria-label="Ön görüşme öncesi hazırlık">
-            <div class="contact-prep__media" data-slot="office" data-alt="Cam cepheli ve sütunlu modern adliye mimarisi">
-              <img src="./images/contact-architecture-4k.jpg" width="3840" height="2160" alt="Mavi gökyüzü altında cam cepheli ve sütunlu modern adliye binası mimarisi" loading="lazy">
-            </div>
-            <div class="contact-prep__body">
-              <h3 class="contact-prep__title">Ön görüşme öncesi hazırlık</h3>
-              <ul class="contact-prep__list">
-                <li>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                  <span>Marka adı, logo veya buluş özeti</span>
-                </li>
-                <li>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                  <span>Faaliyet alanı ve hedef mal veya hizmet listesi</span>
-                </li>
-                <li>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                  <span>Varsa TÜRKPATENT başvuru veya tescil numarası</span>
-                </li>
-              </ul>
-            </div>
-          </aside>
-        </div>
-
-        <form class="enquiry" data-endpoint="firestore" novalidate aria-labelledby="enquiry-title" data-reveal style="--reveal-delay: 80ms;">
-          <div class="enquiry__header">
-            <h3 id="enquiry-title">Talep ve bilgi formu</h3>
-            <p class="enquiry__sub">Talebiniz doğrudan güvenli büro kayıt sistemine iletilir.</p>
-          </div>
-
-          <div class="field-row">
-            <div class="field">
-              <label for="f-name">Ad soyad</label>
-              <input id="f-name" name="name" type="text" autocomplete="name" placeholder="Örn. Ahmet Yılmaz" required>
-            </div>
-            <div class="field">
-              <label for="f-contact">Telefon veya e-posta</label>
-              <input id="f-contact" name="contact" type="text" autocomplete="tel" placeholder="05xx xxx xx xx" required>
-            </div>
-          </div>
-
-          <div class="field-row">
-            <div class="field">
-              <label for="f-topic">Konu</label>
-              <select id="f-topic" name="topic">
-                <option value="marka">Marka tescili ve itiraz</option>
-                <option value="patent">Patent ve faydalı model</option>
-                <option value="tasarim">Endüstriyel tasarım</option>
-                <option value="telif">Telif ve haksız rekabet</option>
-                <option value="arabuluculuk">Arabuluculuk</option>
-                <option value="diger">Diğer hukuki konular</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="f-city">Şehir (isteğe bağlı)</label>
-              <input id="f-city" name="city" type="text" autocomplete="address-level2" placeholder="Örn. Adana">
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="f-message">Kısa özet</label>
-            <textarea id="f-message" name="message" required placeholder="Başvuru numarası, marka adı veya uyuşmazlığın konusu"></textarea>
-          </div>
-
-          <div class="field-check">
-            <input id="f-kvkk" name="kvkk" type="checkbox" required>
-            <label for="f-kvkk">Bu formun vekalet ilişkisi kurmadığını anladım.</label>
-          </div>
-
-          <div class="enquiry__actions">
-            <button class="btn btn--primary btn--icon-arrow" type="submit">
-              <span>Talebi gönder</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </button>
-            <span class="enquiry__direct">Doğrudan: <a href="tel:+903223525545">0322 352 55 45</a></span>
-          </div>
-
-          <p class="enquiry__help" id="enquiry-help" aria-live="polite"></p>
-        </form>
       </div>
     </section>
   </main>
@@ -1147,13 +301,7 @@
       <div class="footer-grid">
         <div class="footer-brand">
           <div class="footer-brand__row">
-            <span class="brand__mark" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                <path d="m9 10 3 3 3-3"></path>
-                <path d="M12 13v4"></path>
-              </svg>
-            </span>
+            <span class="brand__mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 10 3 3 3-3"></path><path d="M12 13v4"></path></svg></span>
             <span class="footer-brand__name">Yiğitsözlü Marka Patent</span>
           </div>
           <p class="footer-brand__sub">Av. Oğuz Yiğitsözlü · Adana Barosu 2292 · TBB 60397 · Arabulucu Sicil 5110<br>Kayalıbağ Mah. İnönü Cad. Günep Plaza Kat: 1 No: 103, Seyhan, Adana</p>
@@ -1162,21 +310,21 @@
         <div>
           <h3 class="footer-col__title">Hizmetler</h3>
           <ul class="footer-col__list">
-            <li><a class="footer-col__link" href="#alanlar" data-jump-tab="marka">Marka Tescili</a></li>
-            <li><a class="footer-col__link" href="#alanlar" data-jump-tab="patent">Patent ve Faydalı Model</a></li>
-            <li><a class="footer-col__link" href="#alanlar" data-jump-tab="tasarim">Endüstriyel Tasarım</a></li>
-            <li><a class="footer-col__link" href="#alanlar" data-jump-tab="telif">Telif ve Haksız Rekabet</a></li>
-            <li><a class="footer-col__link" href="#alanlar" data-jump-tab="arabuluculuk">Uzman Arabuluculuk</a></li>
+            <li><a class="footer-col__link" href="./hizmetler.html?tab=marka">Marka Tescili</a></li>
+            <li><a class="footer-col__link" href="./hizmetler.html?tab=patent">Patent ve Faydalı Model</a></li>
+            <li><a class="footer-col__link" href="./hizmetler.html?tab=tasarim">Endüstriyel Tasarım</a></li>
+            <li><a class="footer-col__link" href="./hizmetler.html?tab=telif">Telif ve Haksız Rekabet</a></li>
+            <li><a class="footer-col__link" href="./hizmetler.html?tab=arabuluculuk">Uzman Arabuluculuk</a></li>
           </ul>
         </div>
 
         <div>
-          <h3 class="footer-col__title">Bilgi ve Araçlar</h3>
+          <h3 class="footer-col__title">Sayfalar</h3>
           <ul class="footer-col__list">
-            <li><a class="footer-col__link" href="#sorgulama">Marka Ön Kontrol</a></li>
-            <li><a class="footer-col__link" href="#nice-rehberi">Nice 45 Sınıf Rehberi</a></li>
-            <li><a class="footer-col__link" href="#surec">Tescil Süreci</a></li>
-            <li><a class="footer-col__link" href="./blog.html">Blog (10 Yazı)</a></li>
+            <li><a class="footer-col__link" href="./hakkimizda.html">Hakkımızda</a></li>
+            <li><a class="footer-col__link" href="./rehber.html">Nice 45 Sınıf Rehberi</a></li>
+            <li><a class="footer-col__link" href="./rehber.html#surec">Tescil Süreci</a></li>
+            <li><a class="footer-col__link" href="./blog.html">Blog</a></li>
             <li><a class="footer-col__link" href="/dashboard/">Yönetim Girişi</a></li>
           </ul>
         </div>
@@ -1185,8 +333,8 @@
           <h3 class="footer-col__title">İletişim</h3>
           <ul class="footer-col__list">
             <li><a class="footer-col__link mono" href="tel:+903223525545">0322 352 55 45</a></li>
-            <li><a class="footer-col__link" href="#iletisim">Ön Değerlendirme Formu</a></li>
-            <li><a class="footer-col__link" href="#sss">Sıkça Sorulan Sorular</a></li>
+            <li><a class="footer-col__link" href="./iletisim.html">Ön Değerlendirme Formu</a></li>
+            <li><a class="footer-col__link" href="./rehber.html#sss">Sıkça Sorulan Sorular</a></li>
             <li><a class="footer-col__link" href="https://www.google.com/maps/search/?api=1&amp;query=G%C3%BCnep+Plaza+%C4%B0n%C3%B6n%C3%BC+Caddesi+Seyhan+Adana" target="_blank" rel="noopener noreferrer">Seyhan Harita ↗</a></li>
           </ul>
         </div>
@@ -1198,17 +346,15 @@
 
       <div class="footer__bottom">
         <span>© 2026 Yiğitsözlü Marka Patent · Av. Oğuz Yiğitsözlü</span>
-        <span class="footer__credits" data-credits>Mimari görsel: <a href="https://commons.wikimedia.org/wiki/File:Multnomah_County_Central_Courthouse_entrance_Portland_2025.jpg" target="_blank" rel="noopener noreferrer">PortlandAppraisalBlog</a> (CC BY-SA 4.0, Wikimedia Commons). Blog ve hero görselleri özgün 4K tasarımlardır.</span>
+        <span>Adana Barosu 2292 · TBB 60397 · Arabulucu 5110</span>
       </div>
     </div>
   </footer>
 
   <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-  <script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
-  document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
-  <script src="./blog-data.js?v=20261229c" defer></script>
-  <script src="./blog-store.js?v=20261229c" defer></script>
-  <script src="./app.js?v=20261229c" defer></script>
+  <script src="./blog-data.js?v=20261229d" defer></script>
+  <script src="./blog-store.js?v=20261229d" defer></script>
+  <script src="./app.js?v=20261229d" defer></script>
 </body>
 </html>

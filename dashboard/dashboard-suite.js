@@ -26,6 +26,16 @@ import {
   deleteDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import {
+  TM_STEPS,
+  calcAppProgress,
+  getAppCriticalDate,
+  makeSeedApplications,
+  renderApplicationsList,
+  renderApplicationDetail,
+  openNewTrademarkWizard,
+  buildA4ApplicationHtml
+} from "./trademark-manager.js?v=20261229d";
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyAQFKOvkkd_zaRF36f0m3ee3mbeOv7UDXo",
@@ -118,6 +128,8 @@ const DEFAULT_TEMPLATES = [
 
 const VIEW_TITLES = {
   overview: "Genel Bakış",
+  applications: "Marka Başvuruları",
+  appDetail: "Başvuru Süreç Yönetimi",
   inbox: "Gelen Kutusu",
   crm: "CRM Panosu",
   clients: "Müvekkiller",
@@ -130,6 +142,23 @@ const VIEW_TITLES = {
   access: "Yetki ve Güvenlik",
   notifications: "Bildirimler",
   settings: "Ayarlar ve Yedek"
+};
+
+const VIEW_HASH_MAP = {
+  overview: "genel-bakis",
+  applications: "marka-basvurulari",
+  inbox: "gelen-kutusu",
+  crm: "crm",
+  clients: "muvekkiller",
+  portfolio: "portfoy",
+  deadlines: "sure-takvim",
+  finance: "teklif-harc",
+  emails: "eposta-imza",
+  cms: "blog-sss",
+  seo: "seo-geo",
+  access: "yetki-guvenlik",
+  notifications: "bildirimler",
+  settings: "ayarlar"
 };
 
 const ROLE_LABELS = {
@@ -305,6 +334,7 @@ function makeSeedState() {
       { id: "f-2", q: "Yayımlanan bir markaya itiraz süresi ne kadardır?", a: "Resmi Marka Bülteni’nde yayım tarihinden itibaren 2 aydır (SMK m. 18).", status: "Yayında" }
     ],
     admins: [],
+    applications: makeSeedApplications(dateOffset),
     audit: [
       { at: new Date().toLocaleString("tr-TR"), actor: "Sistem", action: "Örnek önizleme verileri yüklendi." }
     ],
@@ -345,6 +375,7 @@ function makeEmptyCloudState() {
     cloudPosts: [],
     faqs: [],
     admins: [],
+    applications: [],
     audit: []
   };
 }
@@ -361,6 +392,7 @@ function loadLocalState() {
         widgets: { ...def.widgets, ...(raw.widgets || {}) },
         templates: Array.isArray(raw.templates) && raw.templates.length ? raw.templates : def.templates,
         reminders: Array.isArray(raw.reminders) ? raw.reminders : [],
+        applications: Array.isArray(raw.applications) ? raw.applications : def.applications,
         admins: Array.isArray(raw.admins) ? raw.admins : []
       };
     }
@@ -451,6 +483,10 @@ let pfFilterType = "all";
 let pfSearch = "";
 let cmsSearch = "";
 let cmsStatusFilter = "all";
+let tmSearch = "";
+let tmStepFilter = "all";
+let selectedTmId = null;
+let selectedTmStep = null;
 let deadlineRange = 60;
 let unsubs = [];
 let seenSubmissions = new Set();
@@ -494,13 +530,16 @@ function urgentDeadlineCount() {
   const thresh = Number(state.settings.urgentDays || 30);
   const pfCount = state.portfolio.filter((p) => { const d = daysFromToday(p.deadlineDate || p.renewalDate); return d !== null && d <= thresh; }).length;
   const remCount = state.reminders.filter((r) => { const d = daysFromToday(r.date); return d !== null && d <= thresh; }).length;
-  return pfCount + remCount;
+  const tmCount = (state.applications || []).filter((a) => getAppCriticalDate(a, daysFromToday).some((c) => c.days <= thresh && c.days >= -30)).length;
+  return pfCount + remCount + tmCount;
 }
 
 function updateSidebarBadges() {
   const unread = state.leads.filter((l) => l.unread && l.status !== "lost").length;
   const urgent = urgentDeadlineCount();
+  const activeTm = (state.applications || []).filter((a) => Number(a.currentStep || 1) < 6).length;
   const uEl = $("sbUnread"); if (uEl) { uEl.hidden = unread === 0; uEl.textContent = String(unread); }
+  const tmEl = $("sbAppsCount"); if (tmEl) { tmEl.hidden = activeTm === 0; tmEl.textContent = String(activeTm); }
   const pEl = $("sbPortfolioCount"); if (pEl) { pEl.hidden = state.portfolio.length === 0; pEl.textContent = String(state.portfolio.length); }
   const sEl = $("sbUrgent"); if (sEl) { sEl.hidden = urgent === 0; sEl.textContent = String(urgent); }
   const aEl = $("sbAdminsCount"); if (aEl) { aEl.hidden = !state.admins.length; aEl.textContent = String(state.admins.length); }
@@ -514,7 +553,7 @@ function applyRoleBadges() {
   if (sbRole) { sbRole.textContent = label; sbRole.className = cls; }
   if (tbRole) { tbRole.textContent = label; tbRole.className = `${cls} hide-sm`; tbRole.hidden = mode !== "cloud"; }
 
-  const adminOnlyViews = new Set(["inbox", "crm", "clients", "portfolio", "deadlines", "finance", "emails", "settings"]);
+  const adminOnlyViews = new Set(["applications", "appDetail", "inbox", "crm", "clients", "portfolio", "deadlines", "finance", "emails", "settings"]);
   document.querySelectorAll(".sb-btn").forEach((btn) => {
     const v = btn.dataset.view;
     if (mode === "cloud" && currentRole === "editor") {
@@ -658,7 +697,8 @@ function renderOverview() {
         <p>${new Date().toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} • ${urgentCount} kritik süre, ${state.leads.filter((l) => l.unread).length} okunmamış talep${isSuperAdminRole() ? " • Süperadmin oturumu aktif" : ""}.</p>
       </div>
       <div class="exec-hero__actions">
-        <button type="button" class="btn btn-gold btn-sm" id="heroAddLead">+ Başvuru</button>
+        <button type="button" class="btn btn-gold btn-sm" id="heroAddTm">+ Marka Başvurusu</button>
+        <button type="button" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.22);color:#fff;" id="heroAddLead">+ Talep</button>
         <button type="button" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.22);color:#fff;" id="heroAddPf">+ Dosya</button>
         <button type="button" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.22);color:#fff;" id="heroAddQuote">+ Teklif</button>
         ${isSuperAdminRole() ? `<button type="button" class="btn btn-outline btn-sm" style="background:rgba(242,190,45,0.16);border-color:rgba(242,190,45,0.45);color:#f2be2d;" data-go="access">Yetki Paneli</button>` : ""}
@@ -679,10 +719,24 @@ function renderOverview() {
     </div>
 
     <div class="kpi-grid">
-      <div class="card kpi" data-go="inbox"><div class="kpi-label">Açık Başvurular</div><div class="kpi-val">${openLeads.length}</div><span class="kpi-delta">${state.leads.filter((l) => l.unread).length} okunmamış</span></div>
-      <div class="card kpi gold" data-go="deadlines"><div class="kpi-label">Kritik Süreler (≤ ${state.settings.urgentDays} Gün)</div><div class="kpi-val">${urgentCount}</div><span class="kpi-delta warn">Bülten, yenileme ve oturum</span></div>
-      <div class="card kpi teal" data-go="portfolio"><div class="kpi-label">Portföy Dosyaları</div><div class="kpi-val">${state.portfolio.length}</div><span class="kpi-delta">Marka, patent ve tasarım</span></div>
+      <div class="card kpi" data-go="applications"><div class="kpi-label">Marka Başvuruları (Adım Adım)</div><div class="kpi-val">${(state.applications || []).filter((a) => Number(a.currentStep || 1) < 6).length}</div><span class="kpi-delta">${(state.applications || []).length} toplam takip dosyası</span></div>
+      <div class="card kpi gold" data-go="deadlines"><div class="kpi-label">Kritik Süreler (≤ ${state.settings.urgentDays} Gün)</div><div class="kpi-val">${urgentCount}</div><span class="kpi-delta warn">Bülten, itiraz ve yenileme</span></div>
+      <div class="card kpi teal" data-go="inbox"><div class="kpi-label">Açık Talepler</div><div class="kpi-val">${openLeads.length}</div><span class="kpi-delta">${state.leads.filter((l) => l.unread).length} okunmamış</span></div>
       <div class="card kpi green" data-go="finance"><div class="kpi-label">Bekleyen Tahsilat (KDV Dahil)</div><div class="kpi-val">${money(pendingFees).replace(",00", "")}</div><span class="kpi-delta">${state.quotes.length} teklif kaydı</span></div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-head"><h3>Aktif Marka Başvuruları (Adım Adım Süreç)</h3><button type="button" class="btn btn-gold btn-sm" data-go="applications">Tümünü Yönet →</button></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Ref / Marka</th><th>Müvekkil</th><th>Sınıf</th><th>Aşama (6 Adım)</th><th></th></tr></thead>
+        <tbody>
+          ${(state.applications || []).slice(0, 4).map((a) => {
+            const cur = Number(a.currentStep || 1);
+            const prog = calcAppProgress(a);
+            return `<tr><td><strong>${escapeHtml(a.brandName)}</strong><div class="mono" style="font-size:11px;color:var(--muted);">${escapeHtml(a.ref)}${a.filingNo ? ` • ${escapeHtml(a.filingNo)}` : ""}</div></td><td>${escapeHtml(a.clientName)}</td><td class="mono">${escapeHtml((a.classes || []).join(", ") || "—")}</td><td><div class="mini-stepper">${TM_STEPS.map((st) => `<span class="mini-dot ${st.num < cur ? "done" : st.num === cur ? "curr" : ""}"></span>`).join("")}</div> <span style="font-size:12px;margin-left:6px;font-weight:600;">${cur}/6 ${escapeHtml(TM_STEPS[cur - 1].short)} (${prog.pct}%)</span></td><td class="td-actions"><button type="button" class="btn btn-outline btn-sm" data-open-tm="${escapeHtml(a.id)}">Aç</button></td></tr>`;
+          }).join("") || `<tr><td colspan="5" class="empty">Henüz aktif marka başvurusu yok. Üstteki <strong>+ Marka Başvurusu</strong> düğmesiyle 6 aşamalı süreci başlatabilirsiniz.</td></tr>`}
+        </tbody>
+      </table></div>
     </div>
 
     <div class="grid-2">
@@ -799,6 +853,7 @@ function renderInbox() {
             <div style="display:flex;gap:7px;flex-wrap:wrap;">
               ${isPhone ? `<a class="btn btn-teal btn-sm" href="https://wa.me/${encodeURIComponent(waNum)}?text=${encodeURIComponent(`Merhaba ${active.fullName}, Av. Oğuz Yiğitsözlü bürosundan ${active.ref} nolu başvurunuz hakkında ulaşıyoruz.`)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}
               ${isPhone ? `<a class="btn btn-outline btn-sm" href="tel:+${encodeURIComponent(waNum)}">Ara</a>` : ""}
+              <button type="button" class="btn btn-gold btn-sm" data-start-tm-lead="${escapeHtml(active.id)}">Marka Başvurusu Başlat</button>
               <button type="button" class="btn btn-dark btn-sm" data-convert-lead="${escapeHtml(active.id)}">Dosyaya Dönüştür</button>
               <button type="button" class="btn btn-outline btn-sm" data-compose-for="${escapeHtml(active.id)}">E-posta</button>
               <button type="button" class="btn btn-danger btn-sm" data-delete-lead="${escapeHtml(active.id)}">Sil</button>
@@ -888,8 +943,9 @@ function renderPortfolio() {
 
 function renderDeadlines() {
   const combined = [
-    ...state.portfolio.map((p) => ({ id: p.id, kind: "Portföy Süresi", title: `${p.title} (${p.fileNo})`, sub: p.stage, date: p.deadlineDate || p.renewalDate, days: daysFromToday(p.deadlineDate || p.renewalDate), isRem: false })),
-    ...state.reminders.map((r) => ({ id: r.id, kind: r.type, title: r.title, sub: r.note || "", date: r.date, days: daysFromToday(r.date), isRem: true }))
+    ...(state.applications || []).flatMap((a) => getAppCriticalDate(a, daysFromToday).map((c) => ({ id: a.id, kind: "Marka Süreci", title: `${a.brandName} — ${c.label}`, sub: `${a.clientName} • ${c.law}`, date: c.date, days: c.days, isRem: false, isApp: true }))),
+    ...state.portfolio.map((p) => ({ id: p.id, kind: "Portföy Süresi", title: `${p.title} (${p.fileNo})`, sub: p.stage, date: p.deadlineDate || p.renewalDate, days: daysFromToday(p.deadlineDate || p.renewalDate), isRem: false, isApp: false })),
+    ...state.reminders.map((r) => ({ id: r.id, kind: r.type, title: r.title, sub: r.note || "", date: r.date, days: daysFromToday(r.date), isRem: true, isApp: false }))
   ].filter((x) => x.days !== null).sort((a, b) => a.days - b.days);
   const shown = deadlineRange === 9999 ? combined : combined.filter((x) => x.days <= deadlineRange);
   return `
@@ -1040,14 +1096,14 @@ function renderSeo() {
 function renderAccess() {
   const isSA = isSuperAdminRole();
   const counts = [
-    ["Başvurular", state.leads.length],
+    ["Marka Başvuru", (state.applications || []).length],
+    ["Talepler", state.leads.length],
     ["Portföy", state.portfolio.length],
     ["Teklifler", state.quotes.length],
     ["Hatırlatma", state.reminders.length],
     ["Blog Yazısı", mode === "cloud" ? state.cloudPosts.length : readSharedBlogPosts().length],
     ["SSS", state.faqs.length],
     ["Şablon", state.templates.length],
-    ["E-posta Kaydı", state.emails.length],
     ["Yetkililer", state.admins.length],
     ["Denetim Kaydı", state.audit.length]
   ];
@@ -1440,33 +1496,128 @@ function openSearchPalette() {
         if (!q || v.toLocaleLowerCase("tr-TR").includes(q)) hits.push({ label: v, sub: "Modüle Git", view: k });
       });
       state.leads.forEach((l) => { if (q && (`${l.fullName} ${l.ref}`).toLocaleLowerCase("tr-TR").includes(q)) hits.unshift({ label: l.fullName, sub: `Başvuru • ${l.ref}`, view: "inbox", id: l.id }); });
+      (state.applications || []).forEach((a) => { if (q && (`${a.brandName} ${a.clientName} ${a.ref} ${a.filingNo || ""}`).toLocaleLowerCase("tr-TR").includes(q)) hits.unshift({ label: a.brandName, sub: `Marka Süreci (${a.currentStep}/6) • ${a.ref}`, view: "appDetail", tmId: a.id }); });
       state.portfolio.forEach((p) => { if (q && (`${p.title} ${p.fileNo} ${p.client}`).toLocaleLowerCase("tr-TR").includes(q)) hits.unshift({ label: p.title, sub: `Dosya • ${p.fileNo}`, view: "portfolio" }); });
       getCmsPosts().forEach((p) => { if (q && (`${p.title} ${p.category}`).toLocaleLowerCase("tr-TR").includes(q)) hits.unshift({ label: p.title, sub: "Blog Yazısı", view: "cms" }); });
-      res.innerHTML = hits.slice(0, 12).map((h) => `<button type="button" class="search-item" data-gs-view="${h.view}" data-gs-id="${escapeHtml(h.id || "")}"><strong>${escapeHtml(h.label)}</strong><span class="pill pill-muted">${escapeHtml(h.sub)}</span></button>`).join("") || `<div class="empty">Sonuç bulunamadı.</div>`;
-      res.querySelectorAll("[data-gs-view]").forEach((b) => b.onclick = () => { if (b.dataset.gsId) selectedLeadId = b.dataset.gsId; closeModal(); go(b.dataset.gsView); });
+      res.innerHTML = hits.slice(0, 12).map((h) => `<button type="button" class="search-item" data-gs-view="${h.view}" data-gs-id="${escapeHtml(h.id || "")}" data-gs-tm="${escapeHtml(h.tmId || "")}"><strong>${escapeHtml(h.label)}</strong><span class="pill pill-muted">${escapeHtml(h.sub)}</span></button>`).join("") || `<div class="empty">Sonuç bulunamadı.</div>`;
+      res.querySelectorAll("[data-gs-view]").forEach((b) => b.onclick = () => {
+        if (b.dataset.gsId) selectedLeadId = b.dataset.gsId;
+        if (b.dataset.gsTm) { selectedTmId = b.dataset.gsTm; selectedTmStep = null; }
+        closeModal(); go(b.dataset.gsView);
+      });
     };
     input.oninput = run; run();
   });
 }
 
-function go(view) {
+function parseHashRoute() {
+  const raw = String(window.location.hash || "").replace(/^#/, "").trim();
+  if (!raw) return null;
+  if (raw.startsWith("basvuru/")) {
+    const id = decodeURIComponent(raw.slice(8));
+    if (id) { selectedTmId = id; return { view: "appDetail", tmId: id }; }
+  }
+  const found = Object.entries(VIEW_HASH_MAP).find(([, h]) => h === raw);
+  return found ? { view: found[0] } : null;
+}
+
+function go(view, updateHash = true) {
   if (mode === "cloud" && currentRole === "editor" && !["overview", "cms", "seo", "access", "notifications"].includes(view)) {
     view = "cms";
   }
+  if (view === "appDetail" && !selectedTmId) view = "applications";
   activeView = view;
-  document.querySelectorAll(".sb-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+  const navKey = view === "appDetail" ? "applications" : view;
+  document.querySelectorAll(".sb-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === navKey));
   $("tbTitle").textContent = VIEW_TITLES[view] || "Genel Bakış";
   $("sidebar").classList.remove("open"); $("sbBackdrop").classList.remove("open");
+  if (updateHash) {
+    const nextHash = view === "appDetail" && selectedTmId
+      ? `#basvuru/${encodeURIComponent(selectedTmId)}`
+      : `#${VIEW_HASH_MAP[view] || "genel-bakis"}`;
+    if (window.location.hash !== nextHash) history.pushState(null, "", nextHash);
+  }
   render();
+}
+
+function createTmAppFromWizard(prefill = null) {
+  openNewTrademarkWizard({
+    openModal, closeModal, prefill, vatRate: state.settings.vatRate, money, escapeHtml,
+    onCreate: async (draft) => {
+      const id = "tm-" + Date.now();
+      const nowStr = new Date().toLocaleString("tr-TR");
+      const item = {
+        ref: "MB-" + String(Date.now()).slice(-4),
+        brandName: draft.brandName,
+        markType: draft.markType,
+        clientName: draft.clientName,
+        clientContact: draft.clientContact,
+        clientTaxId: draft.clientTaxId,
+        clientCity: draft.clientCity,
+        classes: draft.classes,
+        goodsSummary: draft.goodsSummary,
+        currentStep: 1,
+        priority: draft.priority,
+        officialFee: draft.officialFee,
+        attorneyFee: draft.attorneyFee,
+        includeVat: draft.includeVat,
+        feeStatus: "Bekliyor",
+        hasPriorityClaim: false, priorityDetails: "", logoRef: "",
+        filingNo: "", filingDate: "", filingTime: "", epatsRef: "",
+        examResult: "Bekleniyor", examNoticeDate: "",
+        bulletinNo: "", publicationDate: "", oppositionStatus: "İtiraz Yok", opponentInfo: "",
+        registrationNo: "", registrationDate: "", registrationFeeDeadline: "", registrationFeeStatus: "Bekliyor", certDeliveredDate: "",
+        checklist: {},
+        timeline: [{ at: nowStr, actor: currentUser?.email || "Yerel Önizleme", text: "Marka başvuru dosyası oluşturuldu (Adım 1: Ön Araştırma)." }],
+        notes: draft.notes,
+        createdAt: new Date().toISOString().slice(0, 10)
+      };
+      if (mode === "cloud") {
+        await setDoc(doc(db, "applications", id), item).catch(() => toast("Marka başvurusu kaydedilemedi.", true));
+      }
+      state.applications = [{ id, ...item }, ...(state.applications || [])];
+      if (state.settings.soundEnabled) playChime();
+      logAudit(`Marka başvurusu başlatıldı: ${item.brandName} (${item.ref})`);
+      persist();
+      selectedTmId = id; selectedTmStep = 1;
+      go("appDetail");
+      toast(`${item.brandName} başvurusu adım adım takip için açıldı.`);
+    }
+  });
+}
+
+function renderApplicationsView() {
+  return renderApplicationsList({
+    applications: state.applications || [],
+    stepFilter: tmStepFilter,
+    search: tmSearch,
+    escapeHtml, formatDate, daysFromToday, demoBannerHtml
+  });
+}
+
+function renderAppDetailView() {
+  const app = (state.applications || []).find((a) => a.id === selectedTmId);
+  if (!app) {
+    activeView = "applications";
+    return renderApplicationsView();
+  }
+  return renderApplicationDetail({
+    app,
+    viewStep: selectedTmStep || app.currentStep || 1,
+    escapeHtml, formatDate, daysFromToday, money,
+    vatRate: state.settings.vatRate,
+    phoneClean
+  });
 }
 
 function render() {
   const activeEl = document.activeElement;
-  const preserveId = activeEl && ["inboxSearchInput", "crmSearchInput", "pfSearchInput", "cmsSearchInput"].includes(activeEl.id) ? activeEl.id : null;
+  const preserveId = activeEl && ["inboxSearchInput", "crmSearchInput", "pfSearchInput", "cmsSearchInput", "tmSearchInput"].includes(activeEl.id) ? activeEl.id : null;
   const selStart = preserveId ? activeEl.selectionStart : null;
   const selEnd = preserveId ? activeEl.selectionEnd : null;
   const views = {
-    overview: renderOverview, inbox: renderInbox, crm: renderCrm, clients: renderClients,
+    overview: renderOverview, applications: renderApplicationsView, appDetail: renderAppDetailView,
+    inbox: renderInbox, crm: renderCrm, clients: renderClients,
     portfolio: renderPortfolio, deadlines: renderDeadlines, finance: renderFinance,
     emails: renderEmails, cms: renderCms, seo: renderSeo, access: renderAccess,
     notifications: renderNotifications, settings: renderSettings
@@ -1498,7 +1649,169 @@ function bindEvents(root) {
   root.querySelectorAll("[data-crm-mode]").forEach((el) => el.addEventListener("click", () => { crmMode = el.dataset.crmMode; render(); }));
   root.querySelectorAll("[data-dl-range]").forEach((el) => el.addEventListener("click", () => { deadlineRange = Number(el.dataset.dlRange); render(); }));
 
+  on("heroAddTm", () => createTmAppFromWizard(null));
+  on("newTmAppBtn", () => createTmAppFromWizard(null));
   on("heroAddLead", openNewLeadModal); on("addLeadInView", openNewLeadModal);
+  on("exportAppsCsv", () => csvDownload("marka-basvurulari.csv", ["Ref", "Marka Adı", "Müvekkil", "Tür", "Sınıflar", "Adım", "Başvuru No", "Başvuru Tarihi", "Bülten Tarihi", "Tescil No"], (state.applications || []).map((a) => [a.ref, a.brandName, a.clientName, a.markType, (a.classes || []).join(", "), `${a.currentStep}/6`, a.filingNo, a.filingDate, a.publicationDate, a.registrationNo])));
+
+  const tmSearchInp = root.querySelector("#tmSearchInput");
+  if (tmSearchInp) tmSearchInp.addEventListener("input", () => { tmSearch = tmSearchInp.value; render(); });
+  root.querySelectorAll("[data-tm-filter]").forEach((el) => el.addEventListener("click", () => { tmStepFilter = el.dataset.tmFilter; render(); }));
+  root.querySelectorAll("[data-open-tm]").forEach((el) => el.addEventListener("click", () => {
+    selectedTmId = el.dataset.openTm; selectedTmStep = null; go("appDetail");
+  }));
+  on("tmBackToList", () => { selectedTmId = null; selectedTmStep = null; go("applications"); });
+
+  // Trademark detail step-by-step interactions
+  const activeTm = (state.applications || []).find((a) => a.id === selectedTmId);
+  const saveTmPatch = async (patch, logText = null) => {
+    if (!activeTm) return;
+    const timeline = [...(activeTm.timeline || [])];
+    if (logText) timeline.unshift({ at: new Date().toLocaleString("tr-TR"), actor: currentUser?.email || "Yerel Önizleme", text: logText });
+    const fullPatch = { ...patch, timeline: timeline.slice(0, 60) };
+    Object.assign(activeTm, fullPatch);
+    if (mode === "cloud") await updateDoc(doc(db, "applications", activeTm.id), fullPatch).catch(() => toast("Güncelleme hatası.", true));
+    persist();
+  };
+  const collectStepFormPatch = (formEl) => {
+    const fd = new FormData(formEl);
+    const stepNum = Number(formEl.dataset.step);
+    const patch = {};
+    if (stepNum === 1) {
+      patch.brandName = String(fd.get("brandName") || activeTm.brandName).trim();
+      patch.markType = String(fd.get("markType") || activeTm.markType);
+      patch.priority = String(fd.get("priority") || "normal");
+      patch.clientName = String(fd.get("clientName") || activeTm.clientName).trim();
+      patch.clientContact = String(fd.get("clientContact") || "").trim();
+      patch.clientTaxId = String(fd.get("clientTaxId") || "").trim();
+      patch.clientCity = String(fd.get("clientCity") || "").trim();
+      patch.classes = String(fd.get("classes") || "").split(/[,\s]+/).map((s) => s.trim()).filter(Boolean);
+      patch.goodsSummary = String(fd.get("goodsSummary") || "").trim();
+    } else if (stepNum === 2) {
+      patch.officialFee = Number(fd.get("officialFee") || 0);
+      patch.attorneyFee = Number(fd.get("attorneyFee") || 0);
+      patch.feeStatus = String(fd.get("feeStatus") || "Bekliyor");
+      patch.logoRef = String(fd.get("logoRef") || "").trim();
+      patch.includeVat = fd.get("includeVat") === "on";
+      patch.hasPriorityClaim = fd.get("hasPriorityClaim") === "on";
+      patch.priorityDetails = String(fd.get("priorityDetails") || "").trim();
+    } else if (stepNum === 3) {
+      patch.filingNo = String(fd.get("filingNo") || "").trim();
+      patch.filingDate = String(fd.get("filingDate") || "");
+      patch.filingTime = String(fd.get("filingTime") || "").trim();
+      patch.epatsRef = String(fd.get("epatsRef") || "").trim();
+    } else if (stepNum === 4) {
+      patch.examResult = String(fd.get("examResult") || "Bekleniyor");
+      patch.examNoticeDate = String(fd.get("examNoticeDate") || "");
+    } else if (stepNum === 5) {
+      patch.bulletinNo = String(fd.get("bulletinNo") || "").trim();
+      patch.publicationDate = String(fd.get("publicationDate") || "");
+      patch.oppositionStatus = String(fd.get("oppositionStatus") || "İtiraz Yok");
+      patch.opponentInfo = String(fd.get("opponentInfo") || "").trim();
+    } else if (stepNum === 6) {
+      patch.registrationNo = String(fd.get("registrationNo") || "").trim();
+      patch.registrationDate = String(fd.get("registrationDate") || "");
+      patch.registrationFeeDeadline = String(fd.get("registrationFeeDeadline") || "");
+      patch.registrationFeeStatus = String(fd.get("registrationFeeStatus") || "Bekliyor");
+      patch.certDeliveredDate = String(fd.get("certDeliveredDate") || "");
+    }
+    return patch;
+  };
+
+  root.querySelectorAll("[data-tm-step]").forEach((btn) => btn.addEventListener("click", () => {
+    selectedTmStep = Number(btn.dataset.tmStep); render();
+  }));
+  root.querySelectorAll("[data-tm-check]").forEach((cb) => cb.addEventListener("change", async () => {
+    if (!activeTm) return;
+    const key = cb.dataset.tmCheck;
+    const checklist = { ...(activeTm.checklist || {}), [key]: cb.checked };
+    const lbl = cb.closest("label")?.textContent?.trim() || key;
+    await saveTmPatch({ checklist }, `${cb.checked ? "Tamamlandı" : "Geri alındı"}: ${lbl}`);
+    render();
+  }));
+  const tmStepForm = root.querySelector("#tmStepForm");
+  if (tmStepForm) tmStepForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const sNum = Number(tmStepForm.dataset.step);
+    await saveTmPatch(collectStepFormPatch(tmStepForm), `Adım ${sNum} (${TM_STEPS[sNum - 1].short}) bilgileri kaydedildi.`);
+    render(); toast(`Adım ${sNum} kaydedildi.`);
+  });
+  on("tmPrevStepBtn", () => {
+    const curV = selectedTmStep || Number(activeTm?.currentStep || 1);
+    if (curV > 1) { selectedTmStep = curV - 1; render(); }
+  });
+  on("tmAdvanceStepBtn", async () => {
+    if (!tmStepForm || !activeTm) return;
+    const sNum = Number(tmStepForm.dataset.step);
+    const patch = collectStepFormPatch(tmStepForm);
+    const nextStep = Math.min(6, sNum + 1);
+    const isAdvancing = nextStep > Number(activeTm.currentStep || 1);
+    if (isAdvancing) patch.currentStep = nextStep;
+    await saveTmPatch(patch, isAdvancing ? `Adım ${sNum} tamamlandı → Adım ${nextStep} (${TM_STEPS[nextStep - 1].short}) başlatıldı.` : `Adım ${sNum} kaydedildi.`);
+    selectedTmStep = nextStep;
+    logAudit(`${activeTm.brandName}: Adım ${nextStep}/${TM_STEPS.length}`);
+    render();
+    toast(isAdvancing ? `Adım ${nextStep} (${TM_STEPS[nextStep - 1].short}) aşamasına geçildi!` : "Sonraki adıma geçildi.");
+  });
+  const tmNoteForm = root.querySelector("#tmNoteForm");
+  if (tmNoteForm) tmNoteForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const notes = String(tmNoteForm.notes.value || "").trim();
+    await saveTmPatch({ notes }, "Dosya notu güncellendi.");
+    render(); toast("Not kaydedildi.");
+  });
+  on("tmPrintBtn", () => {
+    if (!activeTm) return;
+    openModal(`A4 Marka Süreç Raporu — ${activeTm.ref}`, buildA4ApplicationHtml(activeTm, state.settings, { escapeHtml, formatDate, daysFromToday, money }), (box) => {
+      box.querySelector("#printNowBtn").onclick = () => window.print();
+    });
+  });
+  on("tmMakeQuoteBtn", async () => {
+    if (!activeTm) return;
+    const id = "q-" + Date.now();
+    const q = { no: "TKL-" + String(Date.now()).slice(-4), client: activeTm.clientName, subject: `${activeTm.brandName} Marka Başvurusu (${(activeTm.classes || []).join(", ") || "Sınıf belirlenecek"})`, officialFee: Number(activeTm.officialFee || 0), attorneyFee: Number(activeTm.attorneyFee || 0), includeVat: Boolean(activeTm.includeVat), status: activeTm.feeStatus === "Tahsil Edildi" ? "Tahsil Edildi" : "Gönderildi", date: new Date().toISOString().slice(0, 10) };
+    if (mode === "cloud") await setDoc(doc(db, "quotes", id), q).catch(() => toast("Teklif hatası.", true));
+    else state.quotes.unshift({ id, ...q });
+    logAudit(`Marka başvurusundan teklif oluşturuldu: ${q.no}`); persist(); toast(`${q.no} teklif modülüne aktarıldı.`);
+  });
+  on("tmSyncPortfolioBtn", async () => {
+    if (!activeTm) return;
+    const id = "pf-" + activeTm.id;
+    const crits = getAppCriticalDate(activeTm, daysFromToday);
+    const nextDeadline = crits.find((c) => c.days >= -30)?.date || "";
+    const ren = activeTm.filingDate ? `${Number(activeTm.filingDate.slice(0, 4)) + 10}${activeTm.filingDate.slice(4)}` : dateOffset(3650);
+    const pf = { fileNo: activeTm.filingNo || activeTm.ref, title: activeTm.brandName, client: activeTm.clientName, type: "Marka", classes: (activeTm.classes || []).join(", "), stage: TM_STEPS[(activeTm.currentStep || 1) - 1].short, filingDate: activeTm.filingDate || new Date().toISOString().slice(0, 10), deadlineDate: nextDeadline, renewalDate: ren, notes: `Kaynak: ${activeTm.ref} (Adım ${activeTm.currentStep}/6)` };
+    if (mode === "cloud") await setDoc(doc(db, "portfolio", id), pf, { merge: true }).catch(() => toast("Portföy aktarım hatası.", true));
+    else {
+      const idx = state.portfolio.findIndex((p) => p.id === id);
+      if (idx >= 0) state.portfolio[idx] = { id, ...pf };
+      else state.portfolio.unshift({ id, ...pf });
+    }
+    logAudit(`Marka başvurusu portföye aktarıldı: ${activeTm.ref}`); persist(); toast("Portföy kaydı güncellendi.");
+  });
+  on("tmDeleteBtn", async () => {
+    if (!activeTm) return;
+    if (!window.confirm(`“${activeTm.brandName}” başvurusu silinsin mi?`)) return;
+    if (mode === "cloud") await deleteDoc(doc(db, "applications", activeTm.id)).catch(() => {});
+    state.applications = (state.applications || []).filter((a) => a.id !== activeTm.id);
+    logAudit(`Marka başvurusu silindi: ${activeTm.ref}`);
+    selectedTmId = null; selectedTmStep = null; persist(); go("applications"); toast("Başvuru silindi.");
+  });
+
+  root.querySelectorAll("[data-start-tm-lead]").forEach((btn) => btn.addEventListener("click", () => {
+    const lead = state.leads.find((l) => l.id === btn.dataset.startTmLead); if (!lead) return;
+    const brandMatch = String(lead.message || "").match(/Marka adı:\s*([^\n]+)/i);
+    const extracted = brandMatch ? brandMatch[1].trim() : "";
+    createTmAppFromWizard({
+      brandName: extracted,
+      clientName: lead.fullName,
+      clientContact: lead.contact,
+      clientCity: lead.city || "Adana",
+      priority: lead.priority || "normal",
+      goodsSummary: String(lead.message || "").slice(0, 240),
+      notes: `Web talebinden oluşturuldu (${lead.ref}).`
+    });
+  }));
   on("heroAddPf", () => openPortfolioModal(null)); on("addPortfolioBtn", () => openPortfolioModal(null));
   on("heroAddQuote", () => openQuoteModal(null)); on("addQuoteBtn", () => openQuoteModal(null));
   on("printReportBtn", openA4Report); on("composeEmailBtn", () => openEmailModal(null, null));
@@ -1819,10 +2132,17 @@ function showApp(userMode, user = null, role = "local") {
     $("sbUser").textContent = "Yerel Önizleme Modu";
   }
   applyRoleBadges();
+  const hashRoute = parseHashRoute();
+  if (hashRoute) {
+    activeView = hashRoute.view;
+    if (hashRoute.tmId) selectedTmId = hashRoute.tmId;
+  }
   if (mode === "cloud" && role === "editor" && !["overview", "cms", "seo", "access", "notifications"].includes(activeView)) {
     activeView = "cms";
-    $("tbTitle").textContent = VIEW_TITLES.cms;
   }
+  const navKey = activeView === "appDetail" ? "applications" : activeView;
+  document.querySelectorAll(".sb-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === navKey));
+  $("tbTitle").textContent = VIEW_TITLES[activeView] || "Genel Bakış";
   render();
 }
 
@@ -1852,6 +2172,12 @@ function startCloudListeners() {
         state.isSampleSeeded = false;
         scheduleSnapshotRender();
       }, () => toast("Başvuru verisi izinleri kontrol edilmelidir.", true)));
+
+      unsubs.push(onSnapshot(collection(db, "applications"), (snap) => {
+        state.applications = snap.docs.map((d) => ({ ...d.data(), id: d.id }))
+          .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+        scheduleSnapshotRender();
+      }, () => {}));
 
       unsubs.push(onSnapshot(collection(db, "portfolio"), (snap) => {
         state.portfolio = snap.docs.map((d) => ({ ...d.data(), id: d.id }))
@@ -1999,6 +2325,11 @@ $("modalRoot").addEventListener("click", (e) => { if (e.target === $("modalRoot"
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && !$("app").hidden) { e.preventDefault(); openSearchPalette(); }
   if (e.key === "Escape" && !$("modalRoot").hidden) closeModal();
+});
+window.addEventListener("hashchange", () => {
+  if ($("app").hidden) return;
+  const route = parseHashRoute();
+  if (route) go(route.view, false);
 });
 
 onAuthStateChanged(auth, async (user) => {

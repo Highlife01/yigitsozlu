@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/dashboard/dashboard.css?v=20261229c">
+  <link rel="stylesheet" href="/dashboard/dashboard.css?v=20261229d">
 </head>
 <body>
   <!-- Auth Gate -->
@@ -107,6 +107,13 @@
         </button>
 
         <div class="sb-group">Sınai Mülkiyet</div>
+        <button class="sb-btn" type="button" data-view="applications">
+          <span class="sb-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Marka Başvuruları
+          </span>
+          <span id="sbAppsCount" class="sb-badge gold" hidden>0</span>
+        </button>
         <button class="sb-btn" type="button" data-view="portfolio">
           <span class="sb-btn-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -213,7 +220,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="/blog-data.js?v=20261229c"></script>
-  <script type="module" src="/dashboard/dashboard-suite.js?v=20261229c"></script>
+  <script src="/blog-data.js?v=20261229d"></script>
+  <script type="module" src="/dashboard/dashboard-suite.js?v=20261229d"></script>
 </body>
 </html>
