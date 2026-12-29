@@ -1,6 +1,16 @@
+# Firebase Hosting cache
 .firebase/
+
+# Local tooling / secrets
 .hallmark/
+.env
+.env.*
+
+# Dependencies & logs
 node_modules/
 *.log
+
+# OS files
 .DS_Store
 Thumbs.db
+desktop.ini
