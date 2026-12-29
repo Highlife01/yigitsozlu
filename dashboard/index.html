@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#0F172A">
+  <title>Yönetim Paneli | Av. Oğuz Yiğitsözlü</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./dashboard.css">
+</head>
+<body>
+  <!-- Auth Gate -->
+  <div id="gate" class="gate">
+    <div class="gate-card">
+      <div class="gate-mark" aria-hidden="true">OY</div>
+      <h1>Yönetim Paneli</h1>
+      <p>Av. Oğuz Yiğitsözlü Hukuk ve Sınai Mülkiyet CRM, Portföy ve İçerik Merkezi.</p>
+
+      <div id="gateError" class="gate-alert" role="alert"></div>
+
+      <form id="gateEmailForm" class="gate-form" autocomplete="on">
+        <div class="field">
+          <label for="gateEmail">E-posta Adresi</label>
+          <input id="gateEmail" name="email" type="email" class="input" autocomplete="username" placeholder="avukat@ornek.com" required>
+        </div>
+        <div class="field">
+          <label for="gatePassword">Şifre</label>
+          <div class="pw-wrap">
+            <input id="gatePassword" name="password" type="password" class="input" autocomplete="current-password" placeholder="••••••••" required>
+            <button id="gatePwToggle" type="button" class="pw-toggle" aria-label="Şifreyi göster">Göster</button>
+          </div>
+        </div>
+        <button id="gateEmailBtn" type="submit" class="btn btn-primary btn-block">E-posta ile Giriş Yap</button>
+      </form>
+
+      <div class="gate-divider">veya</div>
+
+      <button id="gateGoogleBtn" type="button" class="btn btn-dark btn-block">
+        <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+        Google ile Giriş Yap
+      </button>
+
+      <button id="gateDemoBtn" type="button" class="btn btn-outline btn-block" style="margin-top: 10px;">
+        Yerel Önizleme Modunda Aç
+      </button>
+      <p class="gate-note">Yerel mod verileri yalnızca bu tarayıcıda saklar; gerçek bulut senkronu için Firebase Auth ile giriş yapın.</p>
+
+      <div class="gate-foot">
+        <a href="/">Ana sayfaya dön</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Shell -->
+  <div id="app" class="app" hidden>
+    <div id="sbBackdrop" class="sb-backdrop"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Panel menüsü">
+      <div class="sb-head">
+        <a href="/" class="sb-brand">
+          <span class="sb-mark" aria-hidden="true">OY</span>
+          <span>
+            <strong>Oğuz Yiğitsözlü</strong>
+            <small>Sınai Mülkiyet Paneli</small>
+          </span>
+        </a>
+      </div>
+
+      <nav class="sb-nav">
+        <div class="sb-group">Genel ve CRM</div>
+        <button class="sb-btn active" type="button" data-view="overview">
+          <span class="sb-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+            Genel Bakış
+          </span>
+        </button>
+        <button class="sb-btn" type="button" data-view="inbox">
+          <span class="sb-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+            Gelen Kutusu
+          </span>
+          <span id="sbUnread" class="sb-badge" hidden>0</span>
+        </button>
+        <button class="sb-btn" type="button" data-view="crm">
+          <span class="sb-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            CRM / Başvurular
+          </span>
+        </button>
+
+        <div class="sb-group">Marka ve Patent</div>
+        <button class="sb-btn" type="button" data-view="portfolio">
+          <span class="sb-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Dosya Portföyü
+          </span>
+          <span id="sbPortfolioCount" class="sb-badge muted" hidden>0</span>
+        </button>
+        <button class="sb-btn" type="button" data-view="deadlines">
+          <span class="sb-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            Süre ve Takvim
+          </span>
+          <span id="sbUrgent" class="sb-badge warn" hidden>0</span>
+        </button>
+        <button class="sb-btn" type="button" data-view="finance">
+          <span class="sb-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            Teklif ve Harç
+          </span>
+        </button>
+
+        <div class="sb-group">İletişim ve İçerik</div>
+        <button class="sb-btn" type="button" data-view="emails">
+          <span class="sb-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+            E-posta Merkezi
+          </span>
+        </button>
+        <button class="sb-btn" type="button" data-view="cms">
+          <span class="sb-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            Yazılar ve SSS
+          </span>
+        </button>
+        <button class="sb-btn" type="button" data-view="seo">
+          <span class="sb-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg>
+            SEO ve GEO
+          </span>
+        </button>
+
+        <div class="sb-group">Sistem</div>
+        <button class="sb-btn" type="button" data-view="settings">
+          <span class="sb-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+            Ayarlar ve Kayıtlar
+          </span>
+        </button>
+      </nav>
+
+      <div class="sb-foot">
+        <a href="/" class="sb-site-link">Canlı siteyi görüntüle</a>
+        <div id="sbUser" class="sb-user">Yerel Önizleme</div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="tb-left">
+          <button id="menuToggle" class="menu-toggle" type="button" aria-label="Menüyü aç">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <span id="tbTitle" class="tb-title">Genel Bakış</span>
+          <span id="tbMode" class="tb-mode">Yerel Önizleme</span>
+        </div>
+        <div class="tb-right">
+          <button id="globalSearchBtn" class="btn btn-outline btn-sm" type="button" title="Hızlı Arama (Ctrl+K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span class="hide-sm">Ara</span>
+            <kbd class="hide-sm">Ctrl K</kbd>
+          </button>
+          <button id="quickPrintBtn" class="btn btn-outline btn-sm hide-md" type="button">A4 Rapor</button>
+          <button id="quickNewLeadBtn" class="btn btn-primary btn-sm" type="button">+<span class="hide-sm"> Yeni</span> Başvuru</button>
+          <button id="logoutBtn" class="btn btn-outline btn-sm hide-sm" type="button">Çıkış</button>
+        </div>
+      </header>
+
+      <main id="content" class="content"></main>
+    </div>
+  </div>
+
+  <!-- Dynamic Modal Container -->
+  <div id="modalRoot" class="modal-bg" role="dialog" aria-modal="true" hidden>
+    <div id="modalBox" class="modal-box"></div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./dashboard.js"></script>
+</body>
+</html>

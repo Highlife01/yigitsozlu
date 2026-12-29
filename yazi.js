@@ -1,0 +1,136 @@
+(() => {
+  'use strict';
+
+  const toggle = document.querySelector('[data-menu-toggle]');
+  const drawer = document.querySelector('[data-menu-drawer]');
+  const iconOpen = document.querySelector('[data-menu-icon-open]');
+  const iconClose = document.querySelector('[data-menu-icon-close]');
+  if (toggle && drawer) {
+    const setMenuOpen = (isOpen) => {
+      toggle.setAttribute('aria-expanded', String(isOpen));
+      drawer.hidden = !isOpen;
+      if (iconOpen) iconOpen.hidden = isOpen;
+      if (iconClose) iconClose.hidden = !isOpen;
+    };
+    toggle.addEventListener('click', () => setMenuOpen(drawer.hidden));
+    drawer.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenuOpen(false)));
+  }
+
+  const toast = document.querySelector('[data-toast]');
+  let timer = null;
+  const showToast = (msg) => {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add('is-visible');
+    clearTimeout(timer);
+    timer = setTimeout(() => toast.classList.remove('is-visible'), 2200);
+  };
+
+  if (!window.BlogStore) return;
+
+  const params = new URLSearchParams(window.location.search);
+  const slug = params.get('slug') || '';
+  const allowDraft = params.get('preview') === '1';
+
+  const post = window.BlogStore.getBySlug(slug);
+  const catEl = document.querySelector('[data-art-cat]');
+  const titleEl = document.querySelector('[data-art-title]');
+  const excerptEl = document.querySelector('[data-art-excerpt]');
+  const metaEl = document.querySelector('[data-art-meta]');
+  const bodyEl = document.querySelector('[data-art-body]');
+  const tocEl = document.querySelector('[data-art-toc]');
+  const tocListEl = document.querySelector('[data-art-toc-list]');
+  const relatedEl = document.querySelector('[data-art-related]');
+
+  if (!post || (post.status === 'draft' && !allowDraft)) {
+    document.title = 'Yazı bulunamadı | Yiğitsözlü Marka Patent';
+    if (titleEl) titleEl.textContent = 'Yazı bulunamadı';
+    if (excerptEl) excerptEl.textContent = 'Aradığınız blog yazısı yayından kaldırılmış veya bağlantı hatalı olabilir.';
+    if (bodyEl) {
+      const p = document.createElement('p');
+      p.textContent = 'Tüm güncel rehber yazılara dönmek için Blog arşivini ziyaret edebilirsiniz.';
+      bodyEl.replaceChildren(p);
+    }
+    return;
+  }
+
+  document.title = `${post.title} | Yiğitsözlü Marka Patent`;
+  if (catEl) catEl.textContent = post.category;
+  if (titleEl) titleEl.textContent = post.title;
+  if (excerptEl) excerptEl.textContent = post.excerpt;
+
+  if (metaEl) {
+    const items = [
+      post.author,
+      window.BlogStore.formatDateTR(post.date),
+      `${post.readTime} okuma`
+    ];
+    if (post.status === 'draft') items.push('TASLAK ÖNİZLEME');
+    metaEl.replaceChildren(
+      ...items.map((txt) => {
+        const span = document.createElement('span');
+        span.textContent = txt;
+        return span;
+      })
+    );
+  }
+
+  if (bodyEl) {
+    const headings = window.BlogStore.renderContent(bodyEl, post.content);
+    if (tocEl && tocListEl && headings.length >= 2) {
+      tocListEl.replaceChildren(
+        ...headings.map(({ id, title }) => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = `#${id}`;
+          a.textContent = title;
+          li.appendChild(a);
+          return li;
+        })
+      );
+      tocEl.hidden = false;
+    }
+  }
+
+  if (relatedEl) {
+    const allPublished = window.BlogStore.getPublished().filter((p) => p.id !== post.id);
+    const sameCat = allPublished.filter((p) => p.category === post.category);
+    const rest = allPublished.filter((p) => p.category !== post.category);
+    const picks = [...sameCat, ...rest].slice(0, 3);
+    relatedEl.replaceChildren(
+      ...picks.map((item) => {
+        const a = document.createElement('a');
+        a.className = 'related-item';
+        a.href = `./yazi.html?slug=${encodeURIComponent(item.slug)}`;
+        const cat = document.createElement('span');
+        cat.className = 'related-item__cat';
+        cat.textContent = item.category;
+        const t = document.createElement('span');
+        t.className = 'related-item__title';
+        t.textContent = item.title;
+        a.appendChild(cat);
+        a.appendChild(t);
+        return a;
+      })
+    );
+  }
+
+  const copyBtn = document.querySelector('[data-share-copy]');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+      } catch {
+        const tmp = document.createElement('textarea');
+        tmp.value = window.location.href;
+        tmp.style.position = 'fixed';
+        tmp.style.opacity = '0';
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        tmp.remove();
+      }
+      showToast('Yazı bağlantısı kopyalandı.');
+    });
+  }
+})();

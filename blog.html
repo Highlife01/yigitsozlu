@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blog | Yiğitsözlü Marka Patent</title>
+  <meta name="description" content="Marka tescili, patent, faydalı model, endüstriyel tasarım, Nice sınıflandırması, telif hakları ve uluslararası tescil üzerine bilgilendirici rehber yazılar.">
+  <meta name="theme-color" content="#0a162c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./base.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">İçeriğe geç</a>
+
+  <header class="site-header is-scrolled">
+    <nav class="nav" aria-label="Ana gezinme">
+      <div class="container nav__inner">
+        <a class="brand" href="./index.html" aria-label="Yiğitsözlü Marka Patent ana sayfa">
+          <span class="brand__mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="m9 10 3 3 3-3"></path>
+              <path d="M12 13v4"></path>
+            </svg>
+          </span>
+          <span class="brand__text">
+            <span class="brand__name">Yiğitsözlü</span>
+            <span class="brand__role">Marka Patent</span>
+          </span>
+        </a>
+
+        <div class="nav__links">
+          <a class="nav__link" href="./index.html#sorgulama">Sorgulama</a>
+          <a class="nav__link" href="./index.html#alanlar">Alanlar</a>
+          <a class="nav__link" href="./index.html#nice-rehberi">Nice Rehberi</a>
+          <a class="nav__link" href="./index.html#surec">Süreç</a>
+          <a class="nav__link is-active" href="./blog.html" aria-current="page">Blog</a>
+          <a class="nav__link" href="./index.html#iletisim">İletişim</a>
+        </div>
+
+        <div class="nav__actions">
+          <a class="btn btn--secondary btn--compact" href="./dashboard.html">Yönetim Paneli</a>
+          <a class="btn btn--primary btn--compact" href="./dashboard.html?new=1">+ Yazı Ekle</a>
+        </div>
+
+        <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menüyü aç" data-menu-toggle>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" data-menu-icon-open>
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden data-menu-icon-close>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="nav__drawer" id="mobile-menu" hidden data-menu-drawer>
+        <div class="container">
+          <ul class="nav__drawer-list">
+            <li><a class="nav__drawer-link" href="./index.html">Ana Sayfa <span class="mono" aria-hidden="true">→</span></a></li>
+            <li><a class="nav__drawer-link" href="./index.html#sorgulama">Marka Sorgulama <span class="mono" aria-hidden="true">→</span></a></li>
+            <li><a class="nav__drawer-link" href="./blog.html">Blog <span class="mono" aria-hidden="true">→</span></a></li>
+            <li><a class="nav__drawer-link" href="./dashboard.html">Blog Yönetim Paneli <span class="mono" aria-hidden="true">→</span></a></li>
+            <li><a class="nav__drawer-link" href="./index.html#iletisim">İletişim <span class="mono" aria-hidden="true">→</span></a></li>
+          </ul>
+          <div class="nav__drawer-foot">
+            <a class="btn btn--primary" href="./dashboard.html?new=1">+ Yeni Yazı Ekle</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container page-hero__inner">
+        <nav class="breadcrumbs" aria-label="Sayfa yolu">
+          <a href="./index.html">Ana Sayfa</a>
+          <span aria-hidden="true">/</span>
+          <span>Blog</span>
+        </nav>
+        <h1 class="page-hero__title">Sınai Mülkiyet Bilgi Merkezi</h1>
+        <p class="page-hero__lead">Marka tescili, patent, tasarım, telif ve uluslararası koruma süreçleri üzerine Av. Oğuz Yiğitsözlü tarafından hazırlanan bilgilendirici yazılar.</p>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="container">
+        <div class="blog-toolbar">
+          <div class="filter-pills" role="group" aria-label="Kategori filtresi" data-category-pills></div>
+          <div class="blog-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <label for="blog-search-input" class="visually-hidden">Yazılarda ara</label>
+            <input id="blog-search-input" type="search" placeholder="Başlık, konu veya kanun ara..." data-blog-search>
+          </div>
+        </div>
+
+        <div data-featured-slot></div>
+        <div class="blog-grid" data-blog-grid aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer__bottom" style="padding-top: 0;">
+        <span>© 2026 Yiğitsözlü Marka Patent · Av. Oğuz Yiğitsözlü (Adana Barosu 2292)</span>
+        <span>
+          <a class="footer-col__link" href="./index.html">Ana Sayfa</a> ·
+          <a class="footer-col__link" href="./dashboard.html">Blog Yönetim Paneli</a> ·
+          <a class="footer-col__link" href="./index.html#iletisim">İletişim</a>
+        </span>
+      </div>
+      <div class="footer__disclaimer">
+        Bu blogdaki yazılar yalnızca genel bilgilendirme amaçlıdır; somut olay bakımından hukuki görüş yerine geçmez. TBB Reklam Yasağı Yönetmeliği kapsamında hazırlanmıştır.
+      </div>
+    </div>
+  </footer>
+
+  <script src="./blog-data.js" defer></script>
+  <script src="./blog-store.js" defer></script>
+  <script src="./blog.js" defer></script>
+</body>
+</html>

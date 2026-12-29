@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        request.auth.token.email in [
+          'cebrailkara@gmail.com'
+        ]
+      );
+    }
+
+    // Public website inquiry form: create-only with basic validation
+    match /submissions/{docId} {
+      allow create: if request.resource.data.keys().hasAll(['fullName', 'contact', 'message'])
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 2
+        && request.resource.data.fullName.size() <= 120
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 10
+        && request.resource.data.message.size() <= 3000;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Private law firm dashboard collections
+    match /portfolio/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /quotes/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /emailLogs/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /posts/{docId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
+    match /faqs/{docId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
+    match /auditLogs/{docId} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
+    }
+    match /settings/{docId} {
+      allow read: if docId == 'public_bundle' || isAdmin();
+      allow write: if isAdmin();
+    }
+  }
+}

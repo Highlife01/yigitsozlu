@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blog Yönetim Paneli | Yiğitsözlü Marka Patent</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0a162c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./base.css">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./dashboard.css">
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar" aria-label="Panel gezinme">
+      <a class="dash-brand" href="./index.html">
+        <span class="dash-brand__mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 10 3 3 3-3"></path>
+            <path d="M12 13v4"></path>
+          </svg>
+        </span>
+        <span>
+          <span class="dash-brand__title">Yiğitsözlü</span>
+          <span class="dash-brand__sub">Blog Dashboard</span>
+        </span>
+      </a>
+
+      <nav class="dash-nav">
+        <span class="dash-nav__label">İçerik Yönetimi</span>
+        <button class="dash-nav__item is-active" type="button" data-quick-filter="all">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span>Tüm Yazılar</span>
+        </button>
+        <button class="dash-nav__item" type="button" data-quick-filter="published">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>Yayında</span>
+        </button>
+        <button class="dash-nav__item" type="button" data-quick-filter="draft">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <span>Taslaklar</span>
+        </button>
+        <button class="dash-nav__item" type="button" data-open-editor>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Yeni Yazı Ekle</span>
+        </button>
+      </nav>
+
+      <div class="dash-sidebar__foot">
+        <a class="dash-nav__item" href="./blog.html">Blog Sayfasını Aç ↗</a>
+        <a class="dash-nav__item" href="./index.html">Ana Sayfaya Dön ↗</a>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div class="dash-topbar">
+        <div class="dash-topbar__head">
+          <h1>Blog Yönetim Paneli</h1>
+          <p>Yazı ekleyin, düzenleyin, taslağa alın veya yayınlayın. Değişiklikler blog sayfasına ve ana sayfaya anında yansır.</p>
+        </div>
+        <div class="dash-topbar__actions">
+          <a class="btn btn--secondary btn--compact" href="./blog.html">Blogu Görüntüle</a>
+          <button class="btn btn--primary btn--compact" type="button" data-open-editor>+ Yeni Yazı Ekle</button>
+        </div>
+      </div>
+
+      <div class="storage-banner" role="note">
+        <div>
+          <strong>Yerel Mod (tarayıcı hafızası):</strong> Sunucu/veritabanı bağlantısı henüz tanımlı olmadığından eklenen yazılar bu tarayıcıda saklanır. Tüm ziyaretçilerde görünmesi için <strong>blog-data.js İndir</strong> ile dosyayı güncelleyip Firebase’e yükleyebilirsiniz.
+        </div>
+        <div class="storage-banner__actions">
+          <button class="icon-btn" type="button" data-export-js>blog-data.js İndir</button>
+          <button class="icon-btn" type="button" data-export-json>JSON İndir</button>
+          <button class="icon-btn" type="button" data-import-trigger>JSON Yükle</button>
+          <button class="icon-btn action-danger" type="button" data-reset-trigger>Varsayılanlara Dön</button>
+          <input type="file" accept="application/json,.json" hidden data-import-input>
+        </div>
+      </div>
+
+      <section class="kpi-grid" aria-label="Blog özet sayıları">
+        <div class="kpi-card">
+          <span class="kpi-card__label">Toplam Yazı</span>
+          <span class="kpi-card__val" data-kpi-total>0</span>
+          <span class="kpi-card__sub">Arşivdeki tüm içerikler</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-card__label">Yayında</span>
+          <span class="kpi-card__val" data-kpi-published>0</span>
+          <span class="kpi-card__sub">Blog sayfasında görünür</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-card__label">Taslak</span>
+          <span class="kpi-card__val" data-kpi-draft>0</span>
+          <span class="kpi-card__sub">Yayınlanmayı bekleyen</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-card__label">Kategori</span>
+          <span class="kpi-card__val" data-kpi-categories>0</span>
+          <span class="kpi-card__sub">Farklı konu başlığı</span>
+        </div>
+      </section>
+
+      <section class="dash-panel" aria-label="Blog yazıları listesi">
+        <div class="dash-toolbar">
+          <div class="dash-search">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <label for="dash-search-input" class="visually-hidden">Yazı ara</label>
+            <input id="dash-search-input" type="search" placeholder="Başlık, özet veya kategori ara..." data-dash-search>
+          </div>
+
+          <label for="dash-cat-filter" class="visually-hidden">Kategori</label>
+          <select id="dash-cat-filter" class="dash-filter-select" data-dash-cat>
+            <option value="all">Tüm kategoriler</option>
+          </select>
+
+          <label for="dash-status-filter" class="visually-hidden">Durum</label>
+          <select id="dash-status-filter" class="dash-filter-select" data-dash-status>
+            <option value="all">Tüm durumlar</option>
+            <option value="published">Yayında</option>
+            <option value="draft">Taslak</option>
+          </select>
+        </div>
+
+        <div class="dash-table-wrap">
+          <table class="dash-table">
+            <thead>
+              <tr>
+                <th>Yazı</th>
+                <th>Kategori</th>
+                <th>Tarih</th>
+                <th>Durum</th>
+                <th>İşlemler</th>
+              </tr>
+            </thead>
+            <tbody data-dash-tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Create / Edit Post Modal -->
+  <div class="modal-backdrop" hidden data-editor-modal role="dialog" aria-modal="true" aria-labelledby="editor-heading">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="editor-heading" data-editor-heading>Yeni Blog Yazısı</h2>
+        <button class="modal-close" type="button" aria-label="Kapat" data-close-editor>×</button>
+      </div>
+
+      <form class="modal-body" data-editor-form novalidate>
+        <div class="editor-tabs" role="tablist" aria-label="Editör görünümü">
+          <button class="editor-tab" type="button" role="tab" aria-selected="true" data-editor-mode="write">Düzenle</button>
+          <button class="editor-tab" type="button" role="tab" aria-selected="false" data-editor-mode="preview">Canlı Önizleme</button>
+        </div>
+
+        <div data-editor-write style="display:flex; flex-direction:column; gap:14px;">
+          <div class="field-row">
+            <div class="field">
+              <label for="ed-title">Başlık *</label>
+              <input id="ed-title" name="title" type="text" placeholder="Örn. Marka Devir Sözleşmesinde Dikkat Edilecekler" required>
+            </div>
+            <div class="field">
+              <label for="ed-slug">URL Adresi (slug)</label>
+              <input id="ed-slug" name="slug" type="text" class="mono" placeholder="otomatik-olusturulur">
+            </div>
+          </div>
+
+          <div class="editor-grid-3">
+            <div class="field">
+              <label for="ed-category">Kategori *</label>
+              <input id="ed-category" name="category" type="text" list="cat-suggestions" value="Marka Tescili" required>
+              <datalist id="cat-suggestions">
+                <option value="Marka Tescili"></option>
+                <option value="Patent"></option>
+                <option value="Endüstriyel Tasarım"></option>
+                <option value="Fikri Mülkiyet Rehberi"></option>
+                <option value="Telif ve Teknoloji"></option>
+                <option value="Uluslararası"></option>
+                <option value="Arabuluculuk"></option>
+              </datalist>
+            </div>
+            <div class="field">
+              <label for="ed-date">Yayın Tarihi</label>
+              <input id="ed-date" name="date" type="date">
+            </div>
+            <div class="field">
+              <label for="ed-status">Durum</label>
+              <select id="ed-status" name="status">
+                <option value="published">Yayında</option>
+                <option value="draft">Taslak</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="ed-author">Yazar</label>
+              <input id="ed-author" name="author" type="text" value="Av. Oğuz Yiğitsözlü">
+            </div>
+            <div class="field">
+              <label>Kapak Teması</label>
+              <div class="swatch-picker" data-swatch-picker></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="ed-excerpt">Kısa Özet *</label>
+            <input id="ed-excerpt" name="excerpt" type="text" maxlength="220" placeholder="Kartlarda ve arama sonuçlarında görünecek 1–2 cümlelik özet" required>
+            <span class="char-hint" data-excerpt-count>0 / 220</span>
+          </div>
+
+          <div class="field">
+            <label for="ed-content">İçerik *</label>
+            <div class="md-toolbar" role="group" aria-label="Biçimlendirme araçları">
+              <button class="md-btn" type="button" data-insert-md="h2">## Başlık</button>
+              <button class="md-btn" type="button" data-insert-md="h3">### Alt Başlık</button>
+              <button class="md-btn" type="button" data-insert-md="bold">**Kalın**</button>
+              <button class="md-btn" type="button" data-insert-md="list">- Madde</button>
+              <button class="md-btn" type="button" data-insert-md="quote">&gt; Vurgu Notu</button>
+            </div>
+            <textarea id="ed-content" name="content" rows="10" placeholder="Paragrafları boş satırla ayırın. ## Başlık, - Liste maddesi ve > Vurgu kutusu kullanabilirsiniz." required></textarea>
+          </div>
+
+          <div class="field-check">
+            <input id="ed-featured" name="featured" type="checkbox">
+            <label for="ed-featured">Blog arşivinde <strong>Öne çıkan yazı</strong> olarak göster.</label>
+          </div>
+        </div>
+
+        <div class="editor-preview" hidden data-editor-preview>
+          <div class="article-prose" data-preview-body></div>
+        </div>
+
+        <p class="form-error" hidden data-editor-error></p>
+      </form>
+
+      <div class="modal-foot">
+        <span class="mono" style="font-size:0.72rem; color:var(--color-muted);" data-editor-readtime>Tahmini okuma: 1 dk</span>
+        <div class="blog-actions-row">
+          <button class="btn btn--secondary btn--compact" type="button" data-close-editor>Vazgeç</button>
+          <button class="btn btn--primary btn--compact" type="button" data-save-post>Yazıyı Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal (Delete / Reset) -->
+  <div class="modal-backdrop" hidden data-confirm-modal role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card modal-card--sm">
+      <div class="modal-head">
+        <h2 id="confirm-title" data-confirm-title>Onayla</h2>
+        <button class="modal-close" type="button" aria-label="Kapat" data-confirm-cancel>×</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:var(--text-sm); color:var(--color-ink-2); line-height:1.6;" data-confirm-text></p>
+      </div>
+      <div class="modal-foot" style="justify-content:flex-end;">
+        <button class="btn btn--secondary btn--compact" type="button" data-confirm-cancel>Vazgeç</button>
+        <button class="btn btn--primary btn--compact" style="background:var(--color-error);" type="button" data-confirm-ok>Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" role="status" aria-live="polite" data-toast></div>
+
+  <script src="./blog-data.js" defer></script>
+  <script src="./blog-store.js" defer></script>
+  <script src="./dashboard.js" defer></script>
+</body>
+</html>
