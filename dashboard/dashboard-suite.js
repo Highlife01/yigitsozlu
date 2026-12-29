@@ -33,7 +33,7 @@ import {
   triggerAutoMailSyncOnce,
   renderSafirMailView,
   bindSafirMailEvents
-} from "./safirmail.js?v=20261229p";
+} from "./safirmail.js?v=20261229q";
 import {
   TM_STEPS,
   calcAppProgress,
@@ -451,7 +451,7 @@ function buildSignatureHtml(s) {
   const emailLine = s.email
     ? `<br><strong style="color:#1a4585;">E:</strong> <a href="mailto:${escapeHtml(s.email)}" style="color:#184d9a;text-decoration:none;font-weight:600;">${escapeHtml(s.email)}</a>`
     : "";
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="540" bgcolor="#ffffff" style="max-width:540px;width:100%;border-collapse:collapse;background:#ffffff;font-family:'Segoe UI',Arial,sans-serif;color:#0a2026;border:1px solid #d5e0e0;border-radius:12px;"><tr><td colspan="2" height="4" bgcolor="#1a4585" style="background:linear-gradient(90deg,#1a4585 0%,#1a4585 68%,#c2410c 68%,#c2410c 100%);font-size:0;line-height:0;">&nbsp;</td></tr><tr><td width="4" bgcolor="#c2410c" style="width:4px;background:#c2410c;font-size:0;line-height:0;">&nbsp;</td><td style="padding:16px 20px;"><div style="font-size:17px;font-weight:800;color:#1a4585;line-height:1.2;">${escapeHtml(s.lawyerName)}</div><div style="font-size:12px;font-weight:700;color:#184d9a;margin-top:3px;">Marka ve Patent Vekili • Uzman Arabulucu</div><div style="font-size:11px;color:#536b72;margin-top:2px;">Adana Barosu ${escapeHtml(s.barNo)} • TBB ${escapeHtml(s.tbbNo)} • Arabuluculuk ${escapeHtml(s.mediationNo)}</div><div style="margin-top:10px;padding-top:10px;border-top:1px solid #d5e0e0;font-size:12px;line-height:1.65;color:#2c434a;"><strong style="color:#1a4585;">T:</strong> <a href="tel:${escapeHtml(phoneClean(s.phone))}" style="color:#1a4585;text-decoration:none;font-weight:600;">${escapeHtml(s.phone)}</a>${emailLine}<br><strong style="color:#1a4585;">W:</strong> <a href="https://markapatent-68356.web.app" style="color:#1a4585;text-decoration:none;font-weight:600;">markapatent-68356.web.app</a><br><strong style="color:#1a4585;">Adres:</strong> ${escapeHtml(s.address)}</div></td></tr></table>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="540" bgcolor="#ffffff" style="max-width:540px;width:100%;border-collapse:collapse;background:#ffffff;font-family:'Segoe UI',Arial,sans-serif;color:#0a2026;border:1px solid #d5e0e0;border-radius:12px;"><tr><td colspan="2" height="4" bgcolor="#1a4585" style="background:linear-gradient(90deg,#1a4585 0%,#1a4585 68%,#c2410c 68%,#c2410c 100%);font-size:0;line-height:0;">&nbsp;</td></tr><tr><td width="4" bgcolor="#c2410c" style="width:4px;background:#c2410c;font-size:0;line-height:0;">&nbsp;</td><td style="padding:16px 20px;"><div style="font-size:17px;font-weight:800;color:#1a4585;line-height:1.2;">${escapeHtml(s.lawyerName)}</div><div style="font-size:12px;font-weight:700;color:#184d9a;margin-top:3px;">Marka ve Patent Vekili • Uzman Arabulucu</div><div style="font-size:11px;color:#536b72;margin-top:2px;">Adana Barosu ${escapeHtml(s.barNo)} • TBB ${escapeHtml(s.tbbNo)} • Arabuluculuk ${escapeHtml(s.mediationNo)}</div><div style="margin-top:10px;padding-top:10px;border-top:1px solid #d5e0e0;font-size:12px;line-height:1.65;color:#2c434a;"><strong style="color:#1a4585;">T:</strong> <a href="tel:${escapeHtml(phoneClean(s.phone))}" style="color:#1a4585;text-decoration:none;font-weight:600;">${escapeHtml(s.phone)}</a>${emailLine}<br><strong style="color:#1a4585;">W:</strong> <a href="https://www.yigitsozlupatent.com" style="color:#1a4585;text-decoration:none;font-weight:600;">www.yigitsozlupatent.com</a><br><strong style="color:#1a4585;">Adres:</strong> ${escapeHtml(s.address)}</div></td></tr></table>`;
 }
 
 function playChime() {
@@ -1194,7 +1194,7 @@ function renderSeo() {
         <svg width="124" height="124" viewBox="0 0 120 120"><circle cx="60" cy="60" r="${r}" fill="none" stroke="#dce5e5" stroke-width="12"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="${score >= 85 ? "#15803d" : "#c2410c"}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 60 60)"/><text x="60" y="66" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-weight="800" font-size="24" fill="#1a4585">${score}</text></svg>
         <div><h2 style="font-size:20px;color:var(--petrol);">Genel Teknik Sağlık: ${score}/100</h2><p style="font-size:13px;color:var(--muted);margin-top:4px;">E-posta ve çalışma saatleri girildiğinde skor otomatik 100/100 olur ve canlı site güncellenir.</p></div>
       </div>
-      <div class="card card-pad"><div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:8px;">Google Arama Önizlemesi</div><div class="serp-box"><div class="serp-url">https://markapatent-68356.web.app</div><div class="serp-title">Yiğitsözlü Marka Patent | Marka ve Patent Vekili, Adana</div><div class="serp-desc">Adana Barosu’na kayıtlı Av. Oğuz Yiğitsözlü: marka tescili, patent, endüstriyel tasarım, fikri mülkiyet hukuku ve uzman arabuluculuk.</div></div></div>
+      <div class="card card-pad"><div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:8px;">Google Arama Önizlemesi</div><div class="serp-box"><div class="serp-url">https://www.yigitsozlupatent.com</div><div class="serp-title">Yiğitsözlü Marka Patent | Marka ve Patent Vekili, Adana</div><div class="serp-desc">Adana Barosu’na kayıtlı Av. Oğuz Yiğitsözlü: marka tescili, patent, endüstriyel tasarım, fikri mülkiyet hukuku ve uzman arabuluculuk.</div></div></div>
     </div>
     <div class="card"><div class="table-wrap"><table><thead><tr><th>Kontrol</th><th>Puan</th><th>Durum</th><th>Not</th></tr></thead><tbody>${checks.map(([name, ok, pts, note]) => `<tr><td><strong>${escapeHtml(name)}</strong></td><td class="mono">${pts}</td><td><span class="pill ${ok ? "pill-green" : "pill-gold"}">${ok ? "Tamam" : "Bekliyor"}</span></td><td>${escapeHtml(note)}</td></tr>`).join("")}</tbody></table></div></div>
   `;
@@ -1792,7 +1792,9 @@ function render() {
     emails: renderEmails, cms: renderCms, seo: renderSeo, access: renderAccess,
     notifications: renderNotifications, settings: renderSettings
   };
-  const root = $("content"); root.innerHTML = (views[activeView] || renderOverview)();
+  const root = $("content");
+  root.classList.toggle("content--mail", activeView === "safirmail");
+  root.innerHTML = (views[activeView] || renderOverview)();
   bindEvents(root); updateSidebarBadges();
   if (preserveId) {
     const nextEl = root.querySelector("#" + preserveId);

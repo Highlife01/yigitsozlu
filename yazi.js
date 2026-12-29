@@ -48,7 +48,7 @@
 
     document.title = `${post.title} | Yiğitsözlü Marka Patent`;
     // Dynamic SEO / GEO tags + BlogPosting JSON-LD
-    const canonicalUrl = `https://markapatent-68356.web.app/yazi?slug=${encodeURIComponent(post.slug)}`;
+    const canonicalUrl = `https://www.yigitsozlupatent.com/yazi?slug=${encodeURIComponent(post.slug)}`;
     const setMeta = (selector, attr, val) => {
       const el = document.querySelector(selector);
       if (el && val) el.setAttribute(attr, val);
@@ -64,7 +64,7 @@
     const coverRel = window.BlogStore.getCoverImage ? window.BlogStore.getCoverImage(post) : './images/og-yigitsozlu.jpg';
     const coverAbs = coverRel.startsWith('https://')
       ? coverRel
-      : `https://markapatent-68356.web.app/${coverRel.replace(/^\.\//, '').replace(/^\//, '')}`;
+      : `https://www.yigitsozlupatent.com/${coverRel.replace(/^\.\//, '').replace(/^\//, '')}`;
     setMeta('meta[property="og:image"]', 'content', coverAbs);
     setMeta('meta[name="twitter:image"]', 'content', coverAbs);
 
@@ -96,19 +96,19 @@
           },
           publisher: {
             '@type': 'LegalService',
-            '@id': 'https://markapatent-68356.web.app/#firm',
+            '@id': 'https://www.yigitsozlupatent.com/#firm',
             name: 'Yiğitsözlü Marka Patent',
             logo: {
               '@type': 'ImageObject',
-              url: 'https://markapatent-68356.web.app/images/logo-yigitsozlu.png'
+              url: 'https://www.yigitsozlupatent.com/images/logo-yigitsozlu.png'
             }
           }
         },
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: 'https://markapatent-68356.web.app/' },
-            { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://markapatent-68356.web.app/blog' },
+            { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: 'https://www.yigitsozlupatent.com/' },
+            { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://www.yigitsozlupatent.com/blog' },
             { '@type': 'ListItem', position: 3, name: post.title, item: canonicalUrl }
           ]
         }

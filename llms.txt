@@ -2,7 +2,7 @@
 
 > Adana Barosu’na kayıtlı (Sicil No: 2292, TBB Sicil No: 60397) Av. Oğuz Yiğitsözlü; 2003 yılından bu yana serbest avukatlık, TÜRKPATENT sicilli marka ve patent vekilliği ve uzman arabuluculuk (Sicil No: 5110) hizmeti sunmaktadır. EPATS üzerinden Türkiye geneli ve uluslararası süreçler çevrimiçi yürütülür.
 
-Tam yapılandırılmış bilgi dosyası: [llms-full.txt](https://markapatent-68356.web.app/llms-full.txt)
+Tam yapılandırılmış bilgi dosyası: [llms-full.txt](https://www.yigitsozlupatent.com/llms-full.txt)
 
 ## Temel Bilgiler ve İletişim
 - **Kurum Adı:** Yiğitsözlü Marka Patent (Av. Oğuz Yiğitsözlü)
@@ -15,25 +15,25 @@ Tam yapılandırılmış bilgi dosyası: [llms-full.txt](https://markapatent-683
 - **Hizmet Bölgesi:** Adana başta olmak üzere Türkiye geneli (EPATS çevrimiçi) ve uluslararası (WIPO / Madrid, EUIPO)
 
 ## Ana Sayfalar
-- [Ana Sayfa](https://markapatent-68356.web.app/): Genel bakış, hızlı marka ön araştırma ve temel hizmetler.
-- [Hakkımızda](https://markapatent-68356.web.app/hakkimizda): Av. Oğuz Yiğitsözlü özgeçmişi, sicil bilgileri ve çalışma ilkeleri.
-- [Hizmetler](https://markapatent-68356.web.app/hizmetler): Marka tescili, patent ve faydalı model, endüstriyel tasarım, coğrafi işaret, telif ve uzman arabuluculuk.
-- [Marka Analiz Aracı](https://markapatent-68356.web.app/marka-analiz): 5 faktörlü ücretsiz marka ön analiz, benzerlik varyasyonları ve Nice sınıf kontrolü.
-- [Nice 45 Sınıf & Süreç Rehberi](https://markapatent-68356.web.app/rehber): Aranabilir 45 Nice sınıfı, 4 aşamalı TÜRKPATENT çizelgesi ve Sıkça Sorulan Sorular.
-- [Blog](https://markapatent-68356.web.app/blog): Marka, patent, tasarım, telif ve uluslararası tescil rehber yazıları.
-- [İletişim & Ön Değerlendirme](https://markapatent-68356.web.app/iletisim): Ofis bilgileri, harita ve güvenli ön değerlendirme talep formu.
+- [Ana Sayfa](https://www.yigitsozlupatent.com/): Genel bakış, hızlı marka ön araştırma ve temel hizmetler.
+- [Hakkımızda](https://www.yigitsozlupatent.com/hakkimizda): Av. Oğuz Yiğitsözlü özgeçmişi, sicil bilgileri ve çalışma ilkeleri.
+- [Hizmetler](https://www.yigitsozlupatent.com/hizmetler): Marka tescili, patent ve faydalı model, endüstriyel tasarım, coğrafi işaret, telif ve uzman arabuluculuk.
+- [Marka Analiz Aracı](https://www.yigitsozlupatent.com/marka-analiz): 5 faktörlü ücretsiz marka ön analiz, benzerlik varyasyonları ve Nice sınıf kontrolü.
+- [Nice 45 Sınıf & Süreç Rehberi](https://www.yigitsozlupatent.com/rehber): Aranabilir 45 Nice sınıfı, 4 aşamalı TÜRKPATENT çizelgesi ve Sıkça Sorulan Sorular.
+- [Blog](https://www.yigitsozlupatent.com/blog): Marka, patent, tasarım, telif ve uluslararası tescil rehber yazıları.
+- [İletişim & Ön Değerlendirme](https://www.yigitsozlupatent.com/iletisim): Ofis bilgileri, harita ve güvenli ön değerlendirme talep formu.
 
 ## Rehber Yazılar (Blog)
-- [Marka Tescili Öncesi Ön Araştırma Neden Kritik?](https://markapatent-68356.web.app/yazi?slug=marka-tescili-oncesi-on-arastirma-neden-kritik)
-- [Marka, Patent, Faydalı Model ve Tasarım Arasındaki Farklar](https://markapatent-68356.web.app/yazi?slug=marka-patent-faydali-model-ve-tasarim-farklari)
-- [Nice Sınıflandırması Nedir? Doğru Sınıf Seçim Rehberi](https://markapatent-68356.web.app/yazi?slug=nice-siniflandirmasi-dogru-sinif-secim-rehberi)
-- [Karıştırılma İhtimali ve Marka Benzerlik Kriterleri (SMK m. 6/1)](https://markapatent-68356.web.app/yazi?slug=karistirilma-ihtimali-ve-marka-benzerlik-kriterleri)
-- [Resmî Marka Bülteni Yayımı ve İtiraz Süreci Nasıl İşler?](https://markapatent-68356.web.app/yazi?slug=resmi-marka-bulteni-yayimi-ve-itiraz-sureci)
-- [Kelime Markası mı, Logo (Şekil) Markası mı?](https://markapatent-68356.web.app/yazi?slug=kelime-markasi-mi-logo-markasi-mi-tercih-edilmeli)
-- [Patent ve Faydalı Modelde Yenilik ve Tekniğin Bilinen Durumu](https://markapatent-68356.web.app/yazi?slug=patent-ve-faydali-modelde-yenilik-ve-teknigin-bilinen-durumu)
-- [Endüstriyel Tasarım Tescili ve Locarno Sınıflandırması](https://markapatent-68356.web.app/yazi?slug=endustriyel-tasarim-tescili-ve-locarno-siniflandirmasi)
-- [Yazılım ve Dijital Ürünlerde Telif, Marka ve Patent Stratejisi](https://markapatent-68356.web.app/yazi?slug=yazilim-ve-dijital-urunlerde-telif-marka-ve-patent)
-- [Uluslararası Marka Tescili: Madrid Protokolü (WIPO) ve EUIPO](https://markapatent-68356.web.app/yazi?slug=uluslararasi-marka-tescili-madrid-protokolu-ve-euipo)
+- [Marka Tescili Öncesi Ön Araştırma Neden Kritik?](https://www.yigitsozlupatent.com/yazi?slug=marka-tescili-oncesi-on-arastirma-neden-kritik)
+- [Marka, Patent, Faydalı Model ve Tasarım Arasındaki Farklar](https://www.yigitsozlupatent.com/yazi?slug=marka-patent-faydali-model-ve-tasarim-farklari)
+- [Nice Sınıflandırması Nedir? Doğru Sınıf Seçim Rehberi](https://www.yigitsozlupatent.com/yazi?slug=nice-siniflandirmasi-dogru-sinif-secim-rehberi)
+- [Karıştırılma İhtimali ve Marka Benzerlik Kriterleri (SMK m. 6/1)](https://www.yigitsozlupatent.com/yazi?slug=karistirilma-ihtimali-ve-marka-benzerlik-kriterleri)
+- [Resmî Marka Bülteni Yayımı ve İtiraz Süreci Nasıl İşler?](https://www.yigitsozlupatent.com/yazi?slug=resmi-marka-bulteni-yayimi-ve-itiraz-sureci)
+- [Kelime Markası mı, Logo (Şekil) Markası mı?](https://www.yigitsozlupatent.com/yazi?slug=kelime-markasi-mi-logo-markasi-mi-tercih-edilmeli)
+- [Patent ve Faydalı Modelde Yenilik ve Tekniğin Bilinen Durumu](https://www.yigitsozlupatent.com/yazi?slug=patent-ve-faydali-modelde-yenilik-ve-teknigin-bilinen-durumu)
+- [Endüstriyel Tasarım Tescili ve Locarno Sınıflandırması](https://www.yigitsozlupatent.com/yazi?slug=endustriyel-tasarim-tescili-ve-locarno-siniflandirmasi)
+- [Yazılım ve Dijital Ürünlerde Telif, Marka ve Patent Stratejisi](https://www.yigitsozlupatent.com/yazi?slug=yazilim-ve-dijital-urunlerde-telif-marka-ve-patent)
+- [Uluslararası Marka Tescili: Madrid Protokolü (WIPO) ve EUIPO](https://www.yigitsozlupatent.com/yazi?slug=uluslararasi-marka-tescili-madrid-protokolu-ve-euipo)
 
 ## Yasal Bilgilendirme
 Bu sitedeki bilgiler ve ön analiz araçları yalnızca genel bilgilendirme amaçlıdır; hukuki görüş, %100 kesin tescil sonucu veya vekalet ilişkisi oluşturmaz. TBB Reklam Yasağı Yönetmeliği kapsamında hazırlanmıştır.

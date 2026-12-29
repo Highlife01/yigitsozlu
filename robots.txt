@@ -47,4 +47,4 @@ Disallow: /dashboard/
 Disallow: /blog-yonetimi
 Disallow: /offline
 
-Sitemap: https://markapatent-68356.web.app/sitemap.xml
+Sitemap: https://www.yigitsozlupatent.com/sitemap.xml
