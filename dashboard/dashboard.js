@@ -987,6 +987,8 @@ function renderEmails() {
 }
 
 function renderCms() {
+  const isPub = (st) => st === "published" || st === "Yayında";
+  const stLabel = (st) => (isPub(st) ? "Yayında" : "Taslak");
   return `
     ${demoBannerHtml()}
     <div class="page-head">
@@ -995,6 +997,8 @@ function renderCms() {
         <p>TBB Reklam Yasağı Yönetmeliği’ne uygun bilgilendirici makaleler ve sıkça sorulan sorular.</p>
       </div>
       <div class="head-actions">
+        <a href="../blog.html" class="btn btn-outline btn-sm">Blogu Aç ↗</a>
+        <a href="../blog-yonetimi.html" class="btn btn-outline btn-sm">Gelişmiş Editör ↗</a>
         <button type="button" class="btn btn-outline btn-sm" id="addFaqBtn">+ SSS Ekle</button>
         <button type="button" class="btn btn-primary btn-sm" id="addPostBtn">+ Yazı Ekle</button>
       </div>
@@ -1011,7 +1015,7 @@ function renderCms() {
                 <tr>
                   <td><strong>${escapeHtml(p.title)}</strong></td>
                   <td>${escapeHtml(p.category)}</td>
-                  <td><span class="pill ${p.status === "Yayında" ? "pill-green" : "pill-muted"}">${escapeHtml(p.status)}</span></td>
+                  <td><span class="pill ${isPub(p.status) ? "pill-green" : "pill-muted"}">${escapeHtml(stLabel(p.status))}</span></td>
                   <td><button type="button" class="btn btn-danger btn-sm" data-del-post="${escapeHtml(p.id)}">Sil</button></td>
                 </tr>
               `).join("") || `<tr><td colspan="4" class="empty">Yazı yok.</td></tr>`}
@@ -1531,7 +1535,9 @@ function bindContentEvents(root) {
   }));
 
   root.querySelectorAll("[data-del-post]").forEach((btn) => btn.addEventListener("click", () => {
-    state.posts = state.posts.filter((p) => p.id !== btn.dataset.delPost);
+    const id = btn.dataset.delPost;
+    if (mode === "cloud") deleteDoc(doc(db, "posts", id)).catch(() => {});
+    state.posts = state.posts.filter((p) => p.id !== id);
     persist(); render(); toast("Yazı silindi.");
   }));
 
@@ -1557,17 +1563,40 @@ function bindContentEvents(root) {
       <form id="mPostForm" style="display:grid;gap:12px;">
         <div class="field"><label>Başlık *</label><input class="input" name="title" required></div>
         <div class="form-grid">
-          <div class="field"><label>Kategori</label><input class="input" name="category" value="Marka Hukuku"></div>
-          <div class="field"><label>Durum</label><select class="select" name="status"><option>Taslak</option><option>Yayında</option></select></div>
+          <div class="field"><label>Kategori</label><input class="input" name="category" value="Marka Tescili"></div>
+          <div class="field"><label>Durum</label><select class="select" name="status"><option value="published">Yayında</option><option value="draft">Taslak</option></select></div>
         </div>
+        <div class="field"><label>Kısa Özet</label><input class="input" name="excerpt" placeholder="Kartlarda görünecek kısa özet"></div>
+        <div class="field"><label>İçerik (Markdown destekli)</label><textarea class="textarea" name="content" rows="6" placeholder="## Başlık&#10;&#10;Paragraf metni..."></textarea></div>
         <div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn btn-primary" type="submit">Kaydet</button></div>
       </form>
     `, (box) => {
-      box.querySelector("#mPostForm").onsubmit = (e) => {
+      box.querySelector("#mPostForm").onsubmit = async (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
-        state.posts.unshift({ id: "p-" + Date.now(), title: fd.get("title"), category: fd.get("category"), status: fd.get("status"), date: new Date().toISOString().slice(0, 10) });
-        persist(); closeModal(); render(); toast("Yazı eklendi.");
+        const title = String(fd.get("title") || "").trim();
+        const id = "p-" + Date.now();
+        const slug = title.toLowerCase()
+          .replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u")
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || id;
+        const post = {
+          id,
+          slug,
+          title,
+          category: String(fd.get("category") || "Marka Tescili").trim(),
+          status: fd.get("status") === "draft" ? "draft" : "published",
+          excerpt: String(fd.get("excerpt") || "").trim(),
+          content: String(fd.get("content") || "").trim(),
+          author: "Av. Oğuz Yiğitsözlü",
+          coverTheme: "cobalt",
+          date: new Date().toISOString().slice(0, 10)
+        };
+        if (mode === "cloud") {
+          await setDoc(doc(db, "posts", id), { ...post, serverTime: serverTimestamp() }).catch(() => toast("Firestore yazma hatası.", true));
+        }
+        state.posts.unshift(post);
+        persist(); closeModal(); render(); toast(mode === "cloud" ? "Yazı Firestore’a kaydedildi." : "Yazı eklendi.");
       };
     });
   });
@@ -1686,6 +1715,12 @@ function startCloudListeners() {
     unsubs.push(onSnapshot(collection(db, "quotes"), (snap) => {
       state.quotes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       render();
+    }, () => {}));
+    unsubs.push(onSnapshot(collection(db, "posts"), (snap) => {
+      if (snap.docs.length) {
+        state.posts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        render();
+      }
     }, () => {}));
   } catch {}
 }

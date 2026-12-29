@@ -42,77 +42,87 @@
   const tocListEl = document.querySelector('[data-art-toc-list]');
   const relatedEl = document.querySelector('[data-art-related]');
 
-  if (!post || (post.status === 'draft' && !allowDraft)) {
-    document.title = 'Yazı bulunamadı | Yiğitsözlü Marka Patent';
-    if (titleEl) titleEl.textContent = 'Yazı bulunamadı';
-    if (excerptEl) excerptEl.textContent = 'Aradığınız blog yazısı yayından kaldırılmış veya bağlantı hatalı olabilir.';
-    if (bodyEl) {
-      const p = document.createElement('p');
-      p.textContent = 'Tüm güncel rehber yazılara dönmek için Blog arşivini ziyaret edebilirsiniz.';
-      bodyEl.replaceChildren(p);
-    }
-    return;
-  }
+  const renderArticle = () => {
+    const post = window.BlogStore.getBySlug(slug);
+    if (!post || (post.status === 'draft' && !allowDraft)) return false;
 
-  document.title = `${post.title} | Yiğitsözlü Marka Patent`;
-  if (catEl) catEl.textContent = post.category;
-  if (titleEl) titleEl.textContent = post.title;
-  if (excerptEl) excerptEl.textContent = post.excerpt;
+    document.title = `${post.title} | Yiğitsözlü Marka Patent`;
+    if (catEl) catEl.textContent = post.category;
+    if (titleEl) titleEl.textContent = post.title;
+    if (excerptEl) excerptEl.textContent = post.excerpt;
 
-  if (metaEl) {
-    const items = [
-      post.author,
-      window.BlogStore.formatDateTR(post.date),
-      `${post.readTime} okuma`
-    ];
-    if (post.status === 'draft') items.push('TASLAK ÖNİZLEME');
-    metaEl.replaceChildren(
-      ...items.map((txt) => {
-        const span = document.createElement('span');
-        span.textContent = txt;
-        return span;
-      })
-    );
-  }
-
-  if (bodyEl) {
-    const headings = window.BlogStore.renderContent(bodyEl, post.content);
-    if (tocEl && tocListEl && headings.length >= 2) {
-      tocListEl.replaceChildren(
-        ...headings.map(({ id, title }) => {
-          const li = document.createElement('li');
-          const a = document.createElement('a');
-          a.href = `#${id}`;
-          a.textContent = title;
-          li.appendChild(a);
-          return li;
+    if (metaEl) {
+      const items = [
+        post.author,
+        window.BlogStore.formatDateTR(post.date),
+        `${post.readTime} okuma`
+      ];
+      if (post.status === 'draft') items.push('TASLAK ÖNİZLEME');
+      metaEl.replaceChildren(
+        ...items.map((txt) => {
+          const span = document.createElement('span');
+          span.textContent = txt;
+          return span;
         })
       );
-      tocEl.hidden = false;
     }
-  }
 
-  if (relatedEl) {
-    const allPublished = window.BlogStore.getPublished().filter((p) => p.id !== post.id);
-    const sameCat = allPublished.filter((p) => p.category === post.category);
-    const rest = allPublished.filter((p) => p.category !== post.category);
-    const picks = [...sameCat, ...rest].slice(0, 3);
-    relatedEl.replaceChildren(
-      ...picks.map((item) => {
-        const a = document.createElement('a');
-        a.className = 'related-item';
-        a.href = `./yazi.html?slug=${encodeURIComponent(item.slug)}`;
-        const cat = document.createElement('span');
-        cat.className = 'related-item__cat';
-        cat.textContent = item.category;
-        const t = document.createElement('span');
-        t.className = 'related-item__title';
-        t.textContent = item.title;
-        a.appendChild(cat);
-        a.appendChild(t);
-        return a;
-      })
-    );
+    if (bodyEl) {
+      const headings = window.BlogStore.renderContent(bodyEl, post.content);
+      if (tocEl && tocListEl && headings.length >= 2) {
+        tocListEl.replaceChildren(
+          ...headings.map(({ id, title }) => {
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = `#${id}`;
+            a.textContent = title;
+            li.appendChild(a);
+            return li;
+          })
+        );
+        tocEl.hidden = false;
+      }
+    }
+
+    if (relatedEl) {
+      const allPublished = window.BlogStore.getPublished().filter((p) => p.id !== post.id);
+      const sameCat = allPublished.filter((p) => p.category === post.category);
+      const rest = allPublished.filter((p) => p.category !== post.category);
+      const picks = [...sameCat, ...rest].slice(0, 3);
+      relatedEl.replaceChildren(
+        ...picks.map((item) => {
+          const a = document.createElement('a');
+          a.className = 'related-item';
+          a.href = `./yazi.html?slug=${encodeURIComponent(item.slug)}`;
+          const cat = document.createElement('span');
+          cat.className = 'related-item__cat';
+          cat.textContent = item.category;
+          const t = document.createElement('span');
+          t.className = 'related-item__title';
+          t.textContent = item.title;
+          a.appendChild(cat);
+          a.appendChild(t);
+          return a;
+        })
+      );
+    }
+    return true;
+  };
+
+  if (!renderArticle()) {
+    window.BlogStore.syncFromCloud?.().then(() => {
+      if (renderArticle()) return;
+      document.title = 'Yazı bulunamadı | Yiğitsözlü Marka Patent';
+      if (titleEl) titleEl.textContent = 'Yazı bulunamadı';
+      if (excerptEl) excerptEl.textContent = 'Aradığınız blog yazısı yayından kaldırılmış veya bağlantı hatalı olabilir.';
+      if (bodyEl) {
+        const p = document.createElement('p');
+        p.textContent = 'Tüm güncel rehber yazılara dönmek için Blog arşivini ziyaret edebilirsiniz.';
+        bodyEl.replaceChildren(p);
+      }
+    });
+  } else {
+    window.BlogStore.syncFromCloud?.().then(() => renderArticle());
   }
 
   const copyBtn = document.querySelector('[data-share-copy]');

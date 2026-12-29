@@ -27,9 +27,17 @@
   const featuredSlot = document.querySelector('[data-featured-slot]');
   const gridEl = document.querySelector('[data-blog-grid]');
 
-  const posts = window.BlogStore.getPublished();
-  const categories = ['Tümü', ...window.BlogStore.getCategories(true)];
+  let posts = window.BlogStore.getPublished();
+  let categories = ['Tümü', ...window.BlogStore.getCategories(true)];
   let activeCategory = 'Tümü';
+
+  const refreshFromStore = () => {
+    posts = window.BlogStore.getPublished();
+    categories = ['Tümü', ...window.BlogStore.getCategories(true)];
+    if (!categories.includes(activeCategory)) activeCategory = 'Tümü';
+    renderPills();
+    renderPosts();
+  };
 
   const normalize = (str) => window.BlogStore.slugify(String(str || ''));
 
@@ -171,4 +179,6 @@
   if (searchEl) searchEl.addEventListener('input', renderPosts);
   renderPills();
   renderPosts();
+  window.addEventListener('yigitsozlu:posts-updated', refreshFromStore);
+  window.BlogStore.syncFromCloud?.();
 })();

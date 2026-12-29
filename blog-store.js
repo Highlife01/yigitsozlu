@@ -95,6 +95,9 @@
     }
   };
 
+  const CLOUD_PROJECT_ID = 'markapatent-68356';
+  let cloudPostsCache = null;
+
   const isLocalModified = () => {
     try {
       return window.localStorage.getItem(STORAGE_KEY) !== null;
@@ -105,7 +108,77 @@
 
   const getAll = () => {
     const stored = readRaw();
-    return sortPosts(stored !== null ? stored : getDefaults());
+    if (stored !== null) return sortPosts(stored);
+    if (Array.isArray(cloudPostsCache) && cloudPostsCache.length) {
+      const merged = new Map(getDefaults().map((p) => [p.slug, p]));
+      cloudPostsCache.forEach((cp) => merged.set(cp.slug, cp));
+      return sortPosts(Array.from(merged.values()));
+    }
+    return sortPosts(getDefaults());
+  };
+
+  // Non-blocking Firestore public REST sync for published posts (matches firestore.rules)
+  const fromFsVal = (v) => {
+    if (!v || typeof v !== 'object') return undefined;
+    if ('stringValue' in v) return v.stringValue;
+    if ('booleanValue' in v) return v.booleanValue;
+    if ('integerValue' in v) return Number(v.integerValue);
+    if ('doubleValue' in v) return Number(v.doubleValue);
+    return undefined;
+  };
+
+  const syncFromCloud = async () => {
+    if (isLocalModified()) return getAll();
+    try {
+      const url = `https://firestore.googleapis.com/v1/projects/${CLOUD_PROJECT_ID}/databases/(default)/documents:runQuery`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          structuredQuery: {
+            from: [{ collectionId: 'posts' }],
+            where: {
+              fieldFilter: {
+                field: { fieldPath: 'status' },
+                op: 'EQUAL',
+                value: { stringValue: 'published' }
+              }
+            },
+            limit: 50
+          }
+        })
+      });
+      if (!res.ok) return getAll();
+      const rows = await res.json();
+      const docs = (Array.isArray(rows) ? rows : [])
+        .map((row) => row.document)
+        .filter(Boolean)
+        .map((docObj) => {
+          const f = docObj.fields || {};
+          const docId = String(docObj.name || '').split('/').pop();
+          return normalizePost({
+            id: docId,
+            slug: fromFsVal(f.slug) || fromFsVal(f.title),
+            title: fromFsVal(f.title),
+            category: fromFsVal(f.category),
+            excerpt: fromFsVal(f.excerpt) || '',
+            content: fromFsVal(f.content) || '',
+            date: fromFsVal(f.date),
+            readTime: fromFsVal(f.readTime),
+            author: fromFsVal(f.author) || 'Av. Oğuz Yiğitsözlü',
+            coverTheme: fromFsVal(f.coverTheme) || 'cobalt',
+            featured: Boolean(fromFsVal(f.featured)),
+            status: 'published'
+          });
+        });
+      if (docs.length) {
+        cloudPostsCache = docs;
+        window.dispatchEvent(new CustomEvent('yigitsozlu:posts-updated'));
+      }
+    } catch {
+      // Fallback silently to local/default posts when offline or Firestore isn't initialized
+    }
+    return getAll();
   };
 
   const getPublished = () => getAll().filter((p) => p.status === 'published');
@@ -356,6 +429,7 @@
     getBySlug,
     getById,
     getCategories,
+    syncFromCloud,
     save,
     remove,
     toggleStatus,

@@ -555,47 +555,52 @@
     });
   });
 
-  // Render latest 3 published posts from BlogStore
+  // Render latest 3 published posts from BlogStore (+ optional Firestore cloud sync)
   const homeBlog = document.querySelector('[data-home-blog]');
   const blogCountLabel = document.querySelector('[data-blog-count-label]');
   if (homeBlog && window.BlogStore) {
-    const published = window.BlogStore.getPublished();
-    if (blogCountLabel) blogCountLabel.textContent = `Tüm yazılar (${published.length})`;
-    const latest = published.slice(0, 3);
-    homeBlog.replaceChildren(
-      ...latest.map((post) => {
-        const a = document.createElement('a');
-        a.className = 'blog-card';
-        a.href = `./yazi.html?slug=${encodeURIComponent(post.slug)}`;
-        a.appendChild(window.BlogStore.createCoverElement(post, true));
+    const renderHomeBlog = () => {
+      const published = window.BlogStore.getPublished();
+      if (blogCountLabel) blogCountLabel.textContent = `Tüm yazılar (${published.length})`;
+      const latest = published.slice(0, 3);
+      homeBlog.replaceChildren(
+        ...latest.map((post) => {
+          const a = document.createElement('a');
+          a.className = 'blog-card';
+          a.href = `./yazi.html?slug=${encodeURIComponent(post.slug)}`;
+          a.appendChild(window.BlogStore.createCoverElement(post, true));
 
-        const body = document.createElement('div');
-        body.className = 'blog-card__body';
+          const body = document.createElement('div');
+          body.className = 'blog-card__body';
 
-        const date = document.createElement('span');
-        date.className = 'blog-card__date';
-        date.textContent = window.BlogStore.formatDateTR(post.date);
+          const date = document.createElement('span');
+          date.className = 'blog-card__date';
+          date.textContent = window.BlogStore.formatDateTR(post.date);
 
-        const title = document.createElement('h3');
-        title.className = 'blog-card__title';
-        title.textContent = post.title;
+          const title = document.createElement('h3');
+          title.className = 'blog-card__title';
+          title.textContent = post.title;
 
-        const excerpt = document.createElement('p');
-        excerpt.className = 'blog-card__excerpt';
-        excerpt.textContent = post.excerpt;
+          const excerpt = document.createElement('p');
+          excerpt.className = 'blog-card__excerpt';
+          excerpt.textContent = post.excerpt;
 
-        const foot = document.createElement('span');
-        foot.className = 'blog-card__foot';
-        foot.textContent = 'Yazıyı oku →';
+          const foot = document.createElement('span');
+          foot.className = 'blog-card__foot';
+          foot.textContent = 'Yazıyı oku →';
 
-        body.appendChild(date);
-        body.appendChild(title);
-        body.appendChild(excerpt);
-        body.appendChild(foot);
-        a.appendChild(body);
-        return a;
-      })
-    );
+          body.appendChild(date);
+          body.appendChild(title);
+          body.appendChild(excerpt);
+          body.appendChild(foot);
+          a.appendChild(body);
+          return a;
+        })
+      );
+    };
+    renderHomeBlog();
+    window.addEventListener('yigitsozlu:posts-updated', renderHomeBlog);
+    window.BlogStore.syncFromCloud?.();
   }
 
   // Honest inquiry form validation
