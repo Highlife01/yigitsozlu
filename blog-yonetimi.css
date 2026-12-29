@@ -9,13 +9,13 @@
 
 /* Sidebar */
 .dash-sidebar {
-  background: #102428;
+  background: #0d2750;
   color: var(--color-obsidian-ink);
   padding: 24px 18px;
   display: flex;
   flex-direction: column;
   gap: 28px;
-  border-right: 1px solid rgba(217, 184, 108, 0.2);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
   position: sticky;
   top: 0;
   height: 100svh;

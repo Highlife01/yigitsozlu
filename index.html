@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Yiğitsözlü Marka Patent | Marka ve Patent Vekili, Adana</title>
   <meta name="description" content="Yiğitsözlü Marka Patent — Adana Barosu’na kayıtlı Av. Oğuz Yiğitsözlü: marka ön araştırma ve tescili, patent, endüstriyel tasarım, fikri mülkiyet hukuku ve uzman arabuluculuk.">
-  <meta name="theme-color" content="#11272b">
+  <meta name="theme-color" content="#1a4585">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./tokens.css?v=20261229g">
-  <link rel="stylesheet" href="./base.css?v=20261229g">
+  <link rel="stylesheet" href="./tokens.css?v=20261229h">
+  <link rel="stylesheet" href="./base.css?v=20261229h">
   <link rel="stylesheet" href="./styles.css?v=20261229h">
   <script>document.documentElement.classList.add('js');</script>
 </head>
@@ -86,8 +86,14 @@
 
         <p class="hero__lead">Yiğitsözlü Marka Patent: Adana’da marka ve patent vekilliği, endüstriyel tasarım tescili, fikri mülkiyet danışmanlığı ve uzman arabuluculuk.</p>
 
-        <div class="search-box" role="search" aria-label="Marka ön araştırma ve benzerlik varyasyon aracı">
-          <form class="search-box__form" data-brand-check novalidate>
+        <div class="search-box" role="search" aria-label="Marka ve alan adı ön araştırma aracı">
+          <div class="search-tabs" role="tablist" aria-label="Sorgulama türü">
+            <button type="button" class="search-tab" role="tab" aria-selected="true" data-search-tab="brand">Marka Ön Kontrol</button>
+            <button type="button" class="search-tab" role="tab" aria-selected="false" data-search-tab="domain">Alan Adı (.tr / .com)</button>
+          </div>
+
+          <div data-search-pane="brand">
+            <form class="search-box__form" data-brand-check novalidate>
             <div class="search-field">
               <svg class="search-field__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
               <label for="check-name" class="visually-hidden">Marka adınızı yazın</label>
@@ -147,6 +153,36 @@
                 <span>Bu marka için ön değerlendirme iste</span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
               </a>
+            </div>
+          </div>
+          </div>
+
+          <div data-search-pane="domain" hidden>
+            <form class="search-box__form" style="grid-template-columns: minmax(0, 1fr) auto;" data-domain-check novalidate>
+              <div class="search-field">
+                <svg class="search-field__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                <label for="domain-name" class="visually-hidden">Alan adı yazın</label>
+                <input id="domain-name" type="text" maxlength="80" placeholder="Alan adı önerisi üret (örn. çukurova gıda)" autocomplete="off">
+              </div>
+              <button class="btn btn--primary search-box__submit" type="submit">Uzantıları oluştur</button>
+            </form>
+            <div class="search-box__hint">
+              <span>Türkçe karakterleri otomatik sadeleştirir; canlı müsaitlik sorgusu değildir.</span>
+              <span>Marka + alan adı uyumu için değerlendirme talep edebilirsiniz.</span>
+            </div>
+            <div class="search-results" hidden data-domain-results aria-live="polite">
+              <div class="search-results__head">
+                <span class="search-results__title" data-domain-title>Önerilen alan adları</span>
+                <span class="search-results__classes">Kopyalamak için tıklayın</span>
+              </div>
+              <div class="domain-chip-list" data-domain-list style="margin:10px 0 14px;"></div>
+              <div class="search-results__foot">
+                <div class="registry-links">
+                  <a class="registry-link" href="https://www.trabis.gov.tr/" target="_blank" rel="noopener noreferrer">TRABİS (.tr) ↗</a>
+                  <a class="registry-link" href="https://lookup.icann.org/" target="_blank" rel="noopener noreferrer">ICANN WHOIS ↗</a>
+                </div>
+                <a class="btn btn--primary btn--compact" href="./iletisim.html?konu=marka" data-send-domain>Marka &amp; alan adı incelemesi iste →</a>
+              </div>
             </div>
           </div>
         </div>
@@ -222,6 +258,59 @@
         <figure class="home-portrait" data-reveal style="--reveal-delay: 80ms;">
           <img src="./images/av-oguz-yigitsozlu.jpg" width="1080" height="1230" alt="Av. Oğuz Yiğitsözlü, Seyhan Adana ofisinde çalışma masasında" loading="lazy">
         </figure>
+      </div>
+    </section>
+
+    <!-- 5-Stage Interactive Marka Ön Analizi Explorer -->
+    <section class="section section--surface" aria-labelledby="analysis-title">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <div class="section-header__copy">
+            <span class="eyebrow">Ön analiz metodolojisi</span>
+            <h2 id="analysis-title">Başvuru öncesi 5 aşamalı marka incelemesi.</h2>
+          </div>
+          <p class="section-header__lead">Harç kaybını ve itiraz riskini azaltmak için her marka başvurusu beş temel başlıkta incelenir.</p>
+        </div>
+
+        <div class="analysis-shell" data-reveal>
+          <div class="analysis-nav" role="tablist" aria-label="Ön analiz aşamaları">
+            <button type="button" class="analysis-btn" role="tab" aria-selected="true" data-analysis="0">
+              <span class="analysis-btn__num">01</span>
+              <span><span class="analysis-btn__title">Benzerlik Taraması</span><span class="analysis-btn__sub">Görsel, işitsel ve kavramsal yakınlık</span></span>
+            </button>
+            <button type="button" class="analysis-btn" role="tab" aria-selected="false" data-analysis="1">
+              <span class="analysis-btn__num">02</span>
+              <span><span class="analysis-btn__title">Nice Sınıf Seçimi</span><span class="analysis-btn__sub">Mal (1–34) ve hizmet (35–45) kapsamı</span></span>
+            </button>
+            <button type="button" class="analysis-btn" role="tab" aria-selected="false" data-analysis="2">
+              <span class="analysis-btn__num">03</span>
+              <span><span class="analysis-btn__title">Mutlak Ret Kontrolü</span><span class="analysis-btn__sub">Ayırt edicilik ve tanımlayıcı kelimeler</span></span>
+            </button>
+            <button type="button" class="analysis-btn" role="tab" aria-selected="false" data-analysis="3">
+              <span class="analysis-btn__num">04</span>
+              <span><span class="analysis-btn__title">Risk &amp; Çatışma Analizi</span><span class="analysis-btn__sub">Tescilli, incelemede ve reddedilmiş kayıtlar</span></span>
+            </button>
+            <button type="button" class="analysis-btn" role="tab" aria-selected="false" data-analysis="4">
+              <span class="analysis-btn__num">05</span>
+              <span><span class="analysis-btn__title">Başvuru Stratejisi</span><span class="analysis-btn__sub">Kelime/logo seçimi ve yurt dışı planı</span></span>
+            </button>
+          </div>
+
+          <article class="analysis-card" aria-live="polite">
+            <div class="analysis-card__meta">
+              <span class="analysis-card__law" data-an-law>6769 s. SMK m. 6/1</span>
+              <span class="mono" style="font-size:0.75rem;color:var(--color-muted);" data-an-step>AŞAMA 01 / 05</span>
+            </div>
+            <h3 data-an-title style="font-size:1.45rem;">Benzerlik Taraması</h3>
+            <p data-an-desc style="font-size:var(--text-sm);color:var(--color-muted);line-height:1.58;">Önceki marka kayıtlarıyla birebir eşitlik dışında Türkçe okunuş, harf değişimi ve kavramsal çağrışım incelenir.</p>
+            <ul class="analysis-card__list" data-an-list>
+              <li>Türkçe karakterli ve ASCII yazım varyasyonları</li>
+              <li>Okunuş (fonetik) benzerliği ve bitişik/ayrı yazımlar</li>
+              <li>Aynı ve ilişkili mal/hizmet sınıflarında çapraz tarama</li>
+            </ul>
+            <div class="analysis-card__outcome" data-an-outcome><strong>Çıktı:</strong> Potansiyel engel olabilecek önceki kayıtların öncelik sırasına göre ön listesi.</div>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -361,8 +450,8 @@
     <span class="wa-float__label">WhatsApp</span>
   </a>
 
-  <script src="./blog-data.js?v=20261229g" defer></script>
-  <script src="./blog-store.js?v=20261229g" defer></script>
-  <script src="./app.js?v=20261229g" defer></script>
+  <script src="./blog-data.js?v=20261229h" defer></script>
+  <script src="./blog-store.js?v=20261229h" defer></script>
+  <script src="./app.js?v=20261229h" defer></script>
 </body>
 </html>

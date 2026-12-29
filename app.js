@@ -136,6 +136,114 @@
   }
 
   // ------------------------------------------------------------------------
+  // Dual-Tab Search Switcher (Marka Ön Kontrol | Alan Adı) + 5-Stage Analysis
+  // ------------------------------------------------------------------------
+  const searchTabs = Array.from(document.querySelectorAll('[data-search-tab]'));
+  const searchPanes = Array.from(document.querySelectorAll('[data-search-pane]'));
+  searchTabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.searchTab;
+      searchTabs.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+      searchPanes.forEach((p) => { p.hidden = p.dataset.searchPane !== target; });
+    });
+  });
+
+  const domainForm = document.querySelector('[data-domain-check]');
+  const domainInput = document.getElementById('domain-name');
+  const domainResults = document.querySelector('[data-domain-results]');
+  const domainList = document.querySelector('[data-domain-list]');
+  const domainTitle = document.querySelector('[data-domain-title]');
+  const domainCta = document.querySelector('[data-send-domain]');
+  if (domainForm && domainInput && domainResults && domainList) {
+    domainForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = domainInput.value.trim();
+      const slug = trToAscii(raw.toLocaleLowerCase('tr')).replace(/[^a-z0-9-]+/g, '').slice(0, 48);
+      if (slug.length < 2) {
+        domainInput.focus();
+        showToast('Lütfen en az 2 karakterlik bir isim yazın.');
+        return;
+      }
+      if (domainTitle) domainTitle.textContent = `“${slug}” için önerilen alan adları`;
+      const exts = ['.com.tr', '.tr', '.com', '.net', '.org', '.io'];
+      domainList.replaceChildren(...exts.map((ext) => {
+        const full = `${slug}${ext}`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'domain-chip';
+        btn.textContent = full;
+        btn.addEventListener('click', async () => {
+          await copyText(full);
+          showToast(`${full} kopyalandı.`);
+        });
+        return btn;
+      }));
+      if (domainCta) {
+        const params = new URLSearchParams({ konu: 'marka', marka: `${raw} (${slug}.com.tr / .com)`, sektor: 'genel' });
+        domainCta.setAttribute('href', `./iletisim.html?${params.toString()}`);
+      }
+      domainResults.hidden = false;
+    });
+  }
+
+  const ANALYSIS_STAGES = [
+    {
+      law: '6769 s. SMK m. 6/1', step: 'AŞAMA 01 / 05', title: 'Benzerlik Taraması',
+      desc: 'Önceki marka kayıtlarıyla birebir eşitlik dışında Türkçe okunuş, harf değişimi ve kavramsal çağrışım incelenir.',
+      items: ['Türkçe karakterli ve ASCII yazım varyasyonları', 'Okunuş (fonetik) benzerliği ve bitişik/ayrı yazımlar', 'Aynı ve ilişkili mal/hizmet sınıflarında çapraz tarama'],
+      outcome: 'Çıktı: Potansiyel engel olabilecek önceki kayıtların öncelik sırasına göre ön listesi.'
+    },
+    {
+      law: 'Nice Anlaşması (45 Sınıf)', step: 'AŞAMA 02 / 05', title: 'Nice Sınıf Seçimi',
+      desc: 'Marka koruması tüm sektörleri değil başvurulan sınıfları kapsar. Eksik sınıf koruma boşluğu, gereksiz sınıf ise ek harç doğurur.',
+      items: ['Mevcut ve yakın dönem faaliyet alanının eşleştirilmesi', 'Mallar (1–34) ve hizmetler (35–45) ayrımı', 'E-ticaret, pazaryeri ve perakende (35. sınıf) kontrolü'],
+      outcome: 'Çıktı: Gereksiz maliyeti önleyen hedefe odaklı Nice sınıf planı.'
+    },
+    {
+      law: '6769 s. SMK m. 5', step: 'AŞAMA 03 / 05', title: 'Mutlak Ret Kontrolü',
+      desc: 'Önceki marka olmasa bile tanımlayıcı, genel cins adı veya yalnızca yer adı içeren işaretler reddedilebilir.',
+      items: ['Sektörü doğrudan tarif eden kelimelerin tespiti', 'Ayırt edici unsur ve logo kompozisyonu dengesi', 'Kamu düzeni ve resmi amblem kısıtlamaları kontrolü'],
+      outcome: 'Çıktı: Başvurunun ilk incelemede reddedilme olasılığına ilişkin ön değerlendirme.'
+    },
+    {
+      law: 'SMK m. 6 & m. 18', step: 'AŞAMA 04 / 05', title: 'Risk & Çatışma Analizi',
+      desc: 'Araştırmada çıkan kayıtların hukuki statüsü (tescilli, incelemede, reddedilmiş, hükümsüz) tek tek yorumlanır.',
+      items: ['İncelemedeki başvuruların öncelik hakkı kontrolü', 'Önceki ret gerekçelerinin (mutlak/nispi) ayrıştırılması', '2 aylık bülten itiraz sürecinde olası itiraz senaryoları'],
+      outcome: 'Çıktı: Somut dosya özelinde yüksek, orta veya düşük risk notu.'
+    },
+    {
+      law: 'EPATS · Madrid / EUIPO', step: 'AŞAMA 05 / 05', title: 'Başvuru Stratejisi',
+      desc: 'İnceleme bulgularına göre kelime markası mı logo markası mı seçileceği ve yurt dışı koruma yolu planlanır.',
+      items: ['Kelime markası ile şekil+kelime markası karşılaştırması', 'Alan adı (.com.tr / .com) ve şirket unvanı uyumu', 'İhracat hedefi varsa Madrid Protokolü veya EUIPO planı'],
+      outcome: 'Çıktı: Başvuruya hazır EPATS yol haritası ve şeffaf harç dökümü.'
+    }
+  ];
+  const anBtns = Array.from(document.querySelectorAll('[data-analysis]'));
+  const anLaw = document.querySelector('[data-an-law]');
+  const anStep = document.querySelector('[data-an-step]');
+  const anTitle = document.querySelector('[data-an-title]');
+  const anDesc = document.querySelector('[data-an-desc]');
+  const anList = document.querySelector('[data-an-list]');
+  const anOutcome = document.querySelector('[data-an-outcome]');
+  anBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const st = ANALYSIS_STAGES[Number(btn.dataset.analysis)];
+      if (!st) return;
+      anBtns.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+      if (anLaw) anLaw.textContent = st.law;
+      if (anStep) anStep.textContent = st.step;
+      if (anTitle) anTitle.textContent = st.title;
+      if (anDesc) anDesc.textContent = st.desc;
+      if (anList) anList.replaceChildren(...st.items.map((txt) => { const li = document.createElement('li'); li.textContent = txt; return li; }));
+      if (anOutcome) {
+        const strong = document.createElement('strong');
+        strong.textContent = st.outcome.split(':')[0] + ':';
+        anOutcome.replaceChildren(strong, document.createTextNode(st.outcome.slice(st.outcome.indexOf(':') + 1)));
+      }
+    });
+  });
+
+  // ------------------------------------------------------------------------
   // Interactive Marka Ön Araştırma & Varyant Kontrol Aracı (Hero)
   // ------------------------------------------------------------------------
   const niceData = {

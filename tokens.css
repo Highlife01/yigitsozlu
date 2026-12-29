@@ -22,17 +22,17 @@
   --text-xl: 1.375rem;
   --text-2xl: 1.75rem;
   --text-3xl: 2.25rem;
-  --text-display: clamp(2.55rem, 4.4vw + 0.85rem, 4.35rem);
-  --text-section: clamp(2rem, 2.3vw + 0.9rem, 3rem);
-  --text-title: clamp(1.22rem, 0.7vw + 0.9rem, 1.55rem);
-  --text-lead: clamp(1.02rem, 0.35vw + 0.9rem, 1.18rem);
+  --text-display: clamp(2.45rem, 4.3vw + 0.8rem, 4.2rem);
+  --text-section: clamp(1.9rem, 2.2vw + 0.85rem, 2.85rem);
+  --text-title: clamp(1.2rem, 0.7vw + 0.88rem, 1.5rem);
+  --text-lead: clamp(1rem, 0.35vw + 0.9rem, 1.16rem);
 
-  /* Editorial pairing: optical serif display + calm humanist sans + restrained tabular mono */
+  /* Bespoke editorial pairing (keeps human craftsmanship with Sistem Patent palette) */
   --font-display: "Newsreader", Georgia, "Times New Roman", serif;
   --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Calm, deliberate motion */
+  /* Calm motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-micro: 150ms;
@@ -40,54 +40,54 @@
   --dur-med: 380ms;
   --dur-long: 580ms;
 
-  /* Palette: Warm Ivory Architectural Paper + Deep Forest-Petrol + Burnished Brass */
-  --color-bg: #f6f3ed;
-  --color-surface: #fffdf9;
-  --color-surface-2: #ede8df;
-  --color-surface-3: #e0d9cc;
+  /* Sistem Patent-inspired IP Palette: Corporate Navy + Burnt Orange + Soft Ice Blue */
+  --color-bg: #f4f7fc;
+  --color-surface: #ffffff;
+  --color-surface-2: #e9f1fd;
+  --color-surface-3: #dbe6f7;
 
-  --color-obsidian: #11272b;
-  --color-obsidian-2: #173439;
-  --color-obsidian-3: #1e4348;
-  --color-obsidian-gradient: linear-gradient(155deg, #102428 0%, #153136 58%, #1a3b40 100%);
-  --color-obsidian-border: rgba(235, 224, 198, 0.14);
-  --color-obsidian-border-strong: rgba(214, 178, 101, 0.34);
-  --color-obsidian-ink: #f6f2e9;
-  --color-obsidian-muted: #c2cbc7;
+  --color-obsidian: #1a4585;
+  --color-obsidian-2: #15396f;
+  --color-obsidian-3: #0d2750;
+  --color-obsidian-gradient: linear-gradient(155deg, #0a1f3f 0%, #0d2750 52%, #1a4585 100%);
+  --color-obsidian-border: rgba(255, 255, 255, 0.16);
+  --color-obsidian-border-strong: rgba(251, 178, 131, 0.42);
+  --color-obsidian-ink: #f8fbff;
+  --color-obsidian-muted: #cfddf2;
 
-  --color-ink: #162326;
-  --color-ink-2: #344447;
-  --color-muted: #5b6769;
-  --color-border: rgba(22, 35, 38, 0.10);
-  --color-border-strong: rgba(22, 35, 38, 0.17);
+  --color-ink: #13223b;
+  --color-ink-2: #28344c;
+  --color-muted: #5d6b86;
+  --color-border: #dfe8f6;
+  --color-border-strong: #c8d6ec;
 
-  /* Burnished Brass accent (restrained luxury, never neon yellow) */
-  --color-accent: #c59b43;
-  --color-accent-hover: #b08732;
-  --color-accent-text: #7d5c18;
-  --color-accent-soft: #f5eee0;
-  --color-accent-border: rgba(185, 141, 59, 0.36);
-  --color-accent-dark: #d9b86c;
-  --color-accent-dark-soft: rgba(217, 184, 108, 0.14);
-  --color-accent-ink: #112428;
+  /* Signature Burnt Orange CTA accent (WCAG AA contrast with white text) */
+  --color-accent: #c2410c;
+  --color-accent-hover: #9a3412;
+  --color-accent-text: #b43c0b;
+  --color-accent-soft: #fff2eb;
+  --color-accent-border: rgba(194, 65, 12, 0.28);
+  --color-accent-dark: #ff9636;
+  --color-accent-dark-soft: rgba(255, 122, 26, 0.16);
+  --color-accent-ink: #ffffff;
 
-  /* Deep Botanical Sage secondary accent */
-  --color-teal: #1d5551;
-  --color-teal-soft: #e8f0ee;
-  --color-teal-border: rgba(29, 85, 81, 0.24);
+  /* Royal Blue secondary brand accent */
+  --color-teal: #184d9a;
+  --color-teal-soft: #eef4ff;
+  --color-teal-border: rgba(24, 77, 154, 0.24);
 
-  /* Restrained semantic status tokens */
-  --color-status-ok: #1d5c50;
-  --color-status-ok-soft: #e6f0ed;
-  --color-status-warn: #8c5d12;
-  --color-status-warn-soft: #f7efe0;
-  --color-error: #9f2a2a;
-  --color-error-soft: #f8eaea;
-  --color-status-neutral: #4f5d5e;
-  --color-status-neutral-soft: #eceae4;
-  --color-focus: #1d5551;
+  /* Semantic states */
+  --color-status-ok: #137a52;
+  --color-status-ok-soft: #e6f6ef;
+  --color-status-warn: #b45309;
+  --color-status-warn-soft: #fef4e2;
+  --color-error: #b91c1c;
+  --color-error-soft: #feeaea;
+  --color-status-neutral: #475569;
+  --color-status-neutral-soft: #edf1f7;
+  --color-focus: #184d9a;
 
-  /* Crisp architectural radii (refined, not puffy) */
+  /* Clean architectural radii */
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -95,18 +95,18 @@
   --radius-xl: 18px;
   --radius-pill: 9999px;
 
-  /* Quiet paper-lift elevation */
-  --shadow-xs: 0 1px 2px rgba(17, 39, 43, 0.04);
-  --shadow-sm: 0 2px 8px rgba(17, 39, 43, 0.05), 0 1px 2px rgba(17, 39, 43, 0.03);
-  --shadow-md: 0 12px 28px -12px rgba(17, 39, 43, 0.12), 0 2px 6px rgba(17, 39, 43, 0.04);
-  --shadow-lg: 0 22px 48px -20px rgba(17, 39, 43, 0.20), 0 4px 12px rgba(17, 39, 43, 0.05);
+  /* Crisp restrained shadows */
+  --shadow-xs: 0 1px 2px rgba(13, 39, 80, 0.05);
+  --shadow-sm: 0 2px 10px rgba(13, 39, 80, 0.06), 0 1px 2px rgba(13, 39, 80, 0.04);
+  --shadow-md: 0 12px 28px -12px rgba(13, 39, 80, 0.14), 0 2px 6px rgba(13, 39, 80, 0.04);
+  --shadow-lg: 0 22px 48px -20px rgba(10, 31, 63, 0.24), 0 4px 12px rgba(10, 31, 63, 0.06);
 
   /* Layout */
   --container: 1240px;
   --gutter: 32px;
   --header-h: 72px;
-  --section-gap: 92px;
-  --section-gap-sm: 60px;
+  --section-gap: 88px;
+  --section-gap-sm: 56px;
 
   /* Z-index layers */
   --z-base: 1;

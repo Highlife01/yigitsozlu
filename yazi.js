@@ -69,6 +69,11 @@
 
     if (bodyEl) {
       const headings = window.BlogStore.renderContent(bodyEl, post.content);
+      let hIdx = 0;
+      bodyEl.querySelectorAll('h2').forEach((h2) => {
+        hIdx += 1;
+        h2.setAttribute('data-sec-num', String(hIdx).padStart(2, '0'));
+      });
       if (tocEl && tocListEl && headings.length >= 2) {
         tocListEl.replaceChildren(
           ...headings.map(({ id, title }) => {
@@ -106,6 +111,33 @@
         })
       );
     }
+    const prevNextEl = document.querySelector('[data-art-prevnext]');
+    if (prevNextEl) {
+      const ordered = window.BlogStore.getPublished();
+      const idx = ordered.findIndex((p) => p.id === post.id);
+      const prevPost = idx >= 0 && idx + 1 < ordered.length ? ordered[idx + 1] : null;
+      const nextPost = idx > 0 ? ordered[idx - 1] : null;
+      const cards = [];
+      if (prevPost) {
+        const a = document.createElement('a');
+        a.className = 'prev-next-card';
+        a.href = `./yazi.html?slug=${encodeURIComponent(prevPost.slug)}`;
+        const dir = document.createElement('span'); dir.className = 'prev-next-card__dir'; dir.textContent = '← Önceki Yazı';
+        const ttl = document.createElement('span'); ttl.className = 'prev-next-card__title'; ttl.textContent = prevPost.title;
+        a.appendChild(dir); a.appendChild(ttl); cards.push(a);
+      }
+      if (nextPost) {
+        const a = document.createElement('a');
+        a.className = 'prev-next-card prev-next-card--next';
+        a.href = `./yazi.html?slug=${encodeURIComponent(nextPost.slug)}`;
+        const dir = document.createElement('span'); dir.className = 'prev-next-card__dir'; dir.textContent = 'Sonraki Yazı →';
+        const ttl = document.createElement('span'); ttl.className = 'prev-next-card__title'; ttl.textContent = nextPost.title;
+        a.appendChild(dir); a.appendChild(ttl); cards.push(a);
+      }
+      if (cards.length) { prevNextEl.replaceChildren(...cards); prevNextEl.hidden = false; }
+      else prevNextEl.hidden = true;
+    }
+
     return true;
   };
 
