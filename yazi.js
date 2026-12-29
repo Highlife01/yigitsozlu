@@ -61,6 +61,13 @@
     setMeta('meta[name="twitter:title"]', 'content', `${post.title} | Yiğitsözlü Marka Patent`);
     setMeta('meta[name="twitter:description"]', 'content', post.excerpt);
 
+    const coverRel = window.BlogStore.getCoverImage ? window.BlogStore.getCoverImage(post) : './images/og-yigitsozlu.jpg';
+    const coverAbs = coverRel.startsWith('https://')
+      ? coverRel
+      : `https://markapatent-68356.web.app/${coverRel.replace(/^\.\//, '').replace(/^\//, '')}`;
+    setMeta('meta[property="og:image"]', 'content', coverAbs);
+    setMeta('meta[name="twitter:image"]', 'content', coverAbs);
+
     let ldEl = document.getElementById('article-jsonld');
     if (!ldEl) {
       ldEl = document.createElement('script');
@@ -81,7 +88,7 @@
           articleSection: post.category,
           mainEntityOfPage: canonicalUrl,
           url: canonicalUrl,
-          image: 'https://markapatent-68356.web.app/images/og-yigitsozlu.jpg',
+          image: coverAbs,
           author: {
             '@type': 'Person',
             name: post.author || 'Av. Oğuz Yiğitsözlü',

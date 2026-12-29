@@ -64,6 +64,7 @@
     author: String(raw.author || 'Av. Oğuz Yiğitsözlü').trim(),
     status: raw.status === 'draft' ? 'draft' : 'published',
     coverTheme: COVER_THEMES.some((t) => t.key === raw.coverTheme) ? raw.coverTheme : 'cobalt',
+    coverImage: typeof raw.coverImage === 'string' && /^(\.\/|\/|https:\/\/)/.test(raw.coverImage.trim()) ? raw.coverImage.trim() : '',
     featured: Boolean(raw.featured),
     content: String(raw.content || '').trim()
   });
@@ -185,6 +186,7 @@
             readTime: fromFsVal(f.readTime),
             author: fromFsVal(f.author) || 'Av. Oğuz Yiğitsözlü',
             coverTheme: fromFsVal(f.coverTheme) || 'cobalt',
+            coverImage: fromFsVal(f.coverImage) || '',
             featured: Boolean(fromFsVal(f.featured)),
             status: 'published'
           });
@@ -401,7 +403,21 @@
     return headings;
   };
 
-  // Bespoke 4K (3840x2160) architectural studio covers per blog theme
+  // Bespoke 16:9 HD editorial covers per article slug (fallback: theme covers)
+  const SLUG_IMAGES = {
+    'marka-tescili-oncesi-on-arastirma-neden-kritik': './images/blog-01-on-arastirma.jpg',
+    'marka-patent-faydali-model-ve-tasarim-farklari': './images/blog-02-farklar-rehberi.jpg',
+    'nice-siniflandirmasi-dogru-sinif-secim-rehberi': './images/blog-03-nice-siniflari.jpg',
+    'karistirilma-ihtimali-ve-marka-benzerlik-kriterleri': './images/blog-04-benzerlik-kriterleri.jpg',
+    'resmi-marka-bulteni-yayimi-ve-itiraz-sureci': './images/blog-05-bulten-itiraz.jpg',
+    'kelime-markasi-mi-logo-markasi-mi-tercih-edilmeli': './images/blog-06-kelime-mi-logo-mu.jpg',
+    'patent-ve-faydali-modelde-yenilik-ve-teknigin-bilinen-durumu': './images/blog-07-patent-yenilik.jpg',
+    'endustriyel-tasarim-tescili-ve-locarno-siniflandirmasi': './images/blog-08-tasarim-locarno.jpg',
+    'yazilim-ve-dijital-urunlerde-telif-marka-ve-patent': './images/blog-09-yazilim-telif.jpg',
+    'uluslararasi-marka-tescili-madrid-protokolu-ve-euipo': './images/blog-10-uluslararasi-tescil.jpg'
+  };
+
+  // Bespoke 4K (3840x2160) architectural studio covers per blog theme (for custom posts)
   const THEME_IMAGES = {
     cobalt: './images/cover-marka-4k.jpg',
     obsidian: './images/cover-patent-4k.jpg',
@@ -409,6 +425,13 @@
     slate: './images/cover-rehber-4k.jpg',
     teal: './images/cover-telif-4k.jpg',
     indigo: './images/cover-uluslararasi-4k.jpg'
+  };
+
+  const getCoverImage = (post) => {
+    if (!post) return THEME_IMAGES.cobalt;
+    if (post.coverImage) return post.coverImage;
+    if (post.slug && SLUG_IMAGES[post.slug]) return SLUG_IMAGES[post.slug];
+    return THEME_IMAGES[post.coverTheme] || THEME_IMAGES.cobalt;
   };
 
   const createCoverElement = (post, compact = false) => {
@@ -419,10 +442,10 @@
 
     const img = document.createElement('img');
     img.className = 'blog-cover__img';
-    img.src = THEME_IMAGES[theme] || THEME_IMAGES.cobalt;
+    img.src = getCoverImage(post);
     img.alt = '';
-    img.width = 3840;
-    img.height = 2160;
+    img.width = 1344;
+    img.height = 756;
     img.loading = 'lazy';
     img.decoding = 'async';
 
@@ -462,6 +485,7 @@
     estimateReadTime,
     formatDateTR,
     renderContent,
+    getCoverImage,
     createCoverElement
   };
 })();

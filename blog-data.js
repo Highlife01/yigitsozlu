@@ -11,6 +11,7 @@ window.DEFAULT_BLOG_POSTS = [
     author: 'Av. Oğuz Yiğitsözlü',
     status: 'published',
     coverTheme: 'cobalt',
+    coverImage: './images/blog-01-on-arastirma.jpg',
     featured: true,
     content: `Türkiye’de sınai mülkiyet hukukunda **ilk başvuran ilkesi** uygulanır. Ticari olarak kullanmaya başladığınız, ambalaj ya da tabela yaptırdığınız bir markayı tescil ettirmeden önce ön araştırma yapmak, hem zaman hem de mali kayıp riskini azaltır.
 
@@ -48,6 +49,7 @@ Araştırma sırasında karşılaşılan kayıtların hukuki statüsü dikkatle 
     author: 'Av. Oğuz Yiğitsözlü',
     status: 'published',
     coverTheme: 'obsidian',
+    coverImage: './images/blog-02-farklar-rehberi.jpg',
     featured: false,
     content: `Günlük ticari hayatta işletmeler çoğu zaman marka tescilini **“marka patenti”** olarak adlandırır. Oysa hukukumuzda **marka, patent, faydalı model ve endüstriyel tasarım** birbirinden tamamen farklı koruma araçlarıdır ve her biri ayrı başvuru gerektirir.
 
@@ -90,6 +92,7 @@ Başvuru öncesinde ürünün teknik özelliği, görsel özgünlüğü ve ticar
     author: 'Av. Oğuz Yiğitsözlü',
     status: 'published',
     coverTheme: 'teal',
+    coverImage: './images/blog-03-nice-siniflari.jpg',
     featured: false,
     content: `Marka tescili, markanın tüm sektörlerde değil; başvuruda belirtilen **mal ve hizmet sınıflarında** korunmasını sağlar. Bu sınıflandırma uluslararası **Nice Anlaşması** çerçevesinde 45 sınıfa ayrılır.
 
@@ -120,6 +123,7 @@ Ticaret siciline kayıtlı şirket unvanı, başlı başına marka tescili korum
     author: 'Av. Oğuz Yiğitsözlü',
     status: 'published',
     coverTheme: 'indigo',
+    coverImage: './images/blog-04-benzerlik-kriterleri.jpg',
     featured: false,
     content: `6769 sayılı SMK m. 6/1 uyarınca, tescil başvurusu yapılan bir marka; tescilli veya başvurusu daha önce yapılmış bir markayla **aynı ya da benzer** ise ve ilişkili mal/hizmetlerde **halk tarafından karıştırılma ihtimali** (bağlantı kurma ihtimali dahil) bulunuyorsa itiraz üzerine reddedilir.
 
@@ -152,6 +156,7 @@ Yeni bir marka seçerken jenerik veya betimleyici kelimelere yaklaşmak yerine *
     author: 'Av. Oğuz Yiğitsözlü',
     status: 'published',
     coverTheme: 'slate',
+    coverImage: './images/blog-05-bulten-itiraz.jpg',
     featured: false,
     content: `Şekli ve mutlak ret nedenleri incelemesini geçen bir marka başvurusu, **Resmî Marka Bülteni**’nde yayımlanır. Bu yayım, markanın tescil yolculuğundaki en kritik yasal aşamadır.
 
@@ -179,6 +184,7 @@ Markalar Dairesi kararına karşı tarafların tebliğden itibaren **2 ay içind
     author: 'Av. Oğuz Yiğitsözlü',
     status: 'published',
     coverTheme: 'cobalt',
+    coverImage: './images/blog-06-kelime-mi-logo-mu.jpg',
     featured: false,
     content: `Marka başvurusunda en sık sorulan sorulardan biri şudur: **“İsmi sade kelime olarak mı, yoksa tasarlanan logoyla birlikte mi tescil ettirmeliyiz?”** Doğru yanıt, işletmenin kullanım planına ve işaretin ayırt edicilik gücüne bağlıdır.
 
@@ -210,6 +216,7 @@ Mevcut tescilli logonuzda köklü değişiklik planlıyorsanız, eski kaydı bı
     author: 'Av. Oğuz Yiğitsözlü',
     status: 'published',
     coverTheme: 'obsidian',
+    coverImage: './images/blog-07-patent-yenilik.jpg',
     featured: false,
     content: `Patent hukukunda **mutlak yenilik** esastır. Buluş başvuru tarihinden önce Türkiye’de veya dünyanın herhangi bir yerinde yazılı, sözlü, fuar sergisi, video ya da satış yoluyla kamuya açıklanmışsa, kural olarak yenilik niteliğini kaybeder.
 
@@ -240,6 +247,7 @@ Patent belgesinin sağladığı hukuki korumanın sınırlarını teknik çiziml
     author: 'Av. Oğuz Yiğitsözlü',
     status: 'published',
     coverTheme: 'bronze',
+    coverImage: './images/blog-08-tasarim-locarno.jpg',
     featured: false,
     content: `Endüstriyel tasarım tescili; mobilya, ambalaj, aydınlatma, makine gövdesi, tekstil deseni veya dijital arayüz gibi ürünlerin **dış görünümünü** taklide karşı koruyan etkili bir haktır.
 
@@ -268,6 +276,7 @@ Korumanın kapsamını başvuruya eklenen teknik çizimler veya stüdyo fotoğra
     author: 'Av. Oğuz Yiğitsözlü',
     status: 'published',
     coverTheme: 'teal',
+    coverImage: './images/blog-09-yazilim-telif.jpg',
     featured: false,
     content: `Yazılım şirketleri ve dijital girişimler için tek bir fikri mülkiyet hakkı genellikle yeterli olmaz. Bir mobil uygulama veya SaaS platformu; **kod, görünüm, isim ve teknik çözüm** olmak üzere farklı katmanlarda korunur.
 
@@ -298,6 +307,7 @@ Soyut yazılım kodları ve iş yöntemleri tek başına patentlenemez; ancak ya
     author: 'Av. Oğuz Yiğitsözlü',
     status: 'published',
     coverTheme: 'indigo',
+    coverImage: './images/blog-10-uluslararasi-tescil.jpg',
     featured: false,
     content: `Marka koruması **ülkeseldir (mülkilik ilkesi)**. Türkiye’de tescilli bir marka, yalnızca Türkiye sınırları içinde koruma sağlar; Avrupa Birliği, ABD, İngiltere veya Orta Doğu pazarlarında otomatik koruma doğurmaz.
 
