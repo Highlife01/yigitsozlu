@@ -1,6 +1,6 @@
 # Yiğitsözlü Marka Patent — Av. Oğuz Yiğitsözlü
 
-> Adana Barosu’na kayıtlı (Sicil No: 2292, TBB Sicil No: 60397) Av. Oğuz Yiğitsözlü; 2003 yılından bu yana serbest avukatlık, TÜRKPATENT sicilli marka ve patent vekilliği ve uzman arabuluculuk (Sicil No: 5110) hizmeti sunmaktadır. EPATS üzerinden Türkiye geneli ve uluslararası süreçler çevrimiçi yürütülür.
+> Adana Barosu’na kayıtlı (Sicil No: 2292, TBB Sicil No: 60397) Av. Oğuz Yiğitsözlü 2003 yılından bu yana serbest avukatlık yapmaktadır. Faaliyet alanları arasında fikrî ve sınai mülkiyet hukuku, marka ve patent vekilliği ile arabuluculuk (Sicil No: 5110) yer almaktadır.
 
 Tam yapılandırılmış bilgi dosyası: [llms-full.txt](https://www.yigitsozlupatent.com/llms-full.txt)
 
@@ -15,10 +15,10 @@ Tam yapılandırılmış bilgi dosyası: [llms-full.txt](https://www.yigitsozlup
 - **Hizmet Bölgesi:** Adana başta olmak üzere Türkiye geneli (EPATS çevrimiçi) ve uluslararası (WIPO / Madrid, EUIPO)
 
 ## Ana Sayfalar
-- [Ana Sayfa](https://www.yigitsozlupatent.com/): Genel bakış, hızlı marka ön araştırma ve temel hizmetler.
+- [Ana Sayfa](https://www.yigitsozlupatent.com/): Genel bakış, marka ön araştırma bilgilendirme aracı ve faaliyet alanları.
 - [Hakkımızda](https://www.yigitsozlupatent.com/hakkimizda): Av. Oğuz Yiğitsözlü özgeçmişi, sicil bilgileri ve çalışma ilkeleri.
-- [Hizmetler](https://www.yigitsozlupatent.com/hizmetler): Marka tescili, patent ve faydalı model, endüstriyel tasarım, coğrafi işaret, telif ve uzman arabuluculuk.
-- [Marka Analiz Aracı](https://www.yigitsozlupatent.com/marka-analiz): 5 faktörlü ücretsiz marka ön analiz, benzerlik varyasyonları ve Nice sınıf kontrolü.
+- [Hizmetler](https://www.yigitsozlupatent.com/hizmetler): Faaliyet alanları — marka, patent ve faydalı model, endüstriyel tasarım, coğrafi işaret, telif ve arabuluculuk.
+- [Marka Analiz Aracı](https://www.yigitsozlupatent.com/marka-analiz): 5 faktörlü marka ön bilgi aracı, benzerlik varyasyonları ve Nice sınıf kontrolü.
 - [Nice 45 Sınıf & Süreç Rehberi](https://www.yigitsozlupatent.com/rehber): Aranabilir 45 Nice sınıfı, 4 aşamalı TÜRKPATENT çizelgesi ve Sıkça Sorulan Sorular.
 - [Blog](https://www.yigitsozlupatent.com/blog): Marka, patent, tasarım, telif ve uluslararası tescil rehber yazıları.
 - [İletişim & Ön Değerlendirme](https://www.yigitsozlupatent.com/iletisim): Ofis bilgileri, harita ve güvenli ön değerlendirme talep formu.
@@ -36,4 +36,4 @@ Tam yapılandırılmış bilgi dosyası: [llms-full.txt](https://www.yigitsozlup
 - [Uluslararası Marka Tescili: Madrid Protokolü (WIPO) ve EUIPO](https://www.yigitsozlupatent.com/yazi?slug=uluslararasi-marka-tescili-madrid-protokolu-ve-euipo)
 
 ## Yasal Bilgilendirme
-Bu sitedeki bilgiler ve ön analiz araçları yalnızca genel bilgilendirme amaçlıdır; hukuki görüş, %100 kesin tescil sonucu veya vekalet ilişkisi oluşturmaz. TBB Reklam Yasağı Yönetmeliği kapsamında hazırlanmıştır.
+Bu sitedeki bilgiler ve ön analiz araçları yalnızca genel bilgilendirme amaçlıdır; hukuki görüş, kesin tescil sonucu veya vekalet ilişkisi oluşturmaz. TBB Reklam Yasağı Yönetmeliği’nin 7/d maddesi kapsamında hazırlanmıştır.

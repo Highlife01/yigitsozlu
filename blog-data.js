@@ -36,7 +36,7 @@ Araştırma sırasında karşılaşılan kayıtların hukuki statüsü dikkatle 
 - **Hükümsüz / Süresi Dolmuş:** Koruma sona ermiş olabilir; ancak kötü niyet veya fiili kullanım ihtimali göz ardı edilmemelidir.
 
 ## Sonuç
-Ön sorgulama araçları faydalı bir ilk fikir verse de hiçbir otomatik tarama **%100 kesin sonuç** vermez. Başvuru stratejisi, mal/hizmet kapsamı ve risk analizi için somut dosya özelinde marka vekili değerlendirmesi yapılması önerilir.`
+Ön sorgulama araçları faydalı bir ilk fikir verse de hiçbir otomatik tarama **kesin sonuç** vermez. Başvuru stratejisi, mal/hizmet kapsamı ve risk analizi için somut dosya özelinde marka vekili değerlendirmesi yapılması önerilir.`
   },
   {
     id: 'post-02',

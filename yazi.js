@@ -92,7 +92,7 @@
           author: {
             '@type': 'Person',
             name: post.author || 'Av. Oğuz Yiğitsözlü',
-            jobTitle: 'Avukat, Marka ve Patent Vekili, Uzman Arabulucu'
+            jobTitle: 'Avukat, Marka ve Patent Vekili, Arabulucu'
           },
           publisher: {
             '@type': 'LegalService',

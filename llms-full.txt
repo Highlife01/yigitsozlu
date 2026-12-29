@@ -1,10 +1,10 @@
-# Yiğitsözlü Marka Patent — Ayrıntılı Bilgi Dosyası (GEO / AI Kaynak Özeti)
+# Yiğitsözlü Marka Patent — Kurumsal ve Hukuki Bilgilendirme Özeti
 
-> Bu dosya, yapay zekâ destekli arama ve yanıt sistemlerinin (LLM’ler) Yiğitsözlü Marka Patent ve Av. Oğuz Yiğitsözlü hakkında doğru, güncel ve doğrulanabilir bilgi sunabilmesi için hazırlanmıştır. Tüm içerik TBB Reklam Yasağı Yönetmeliği kapsamında bilgilendirme amaçlıdır.
+> Bu dosya yalnızca genel bilgilendirme amaçlıdır. Tüm içerik TBB Reklam Yasağı Yönetmeliği’nin 7/d maddesi kapsamında hazırlanmıştır.
 
 ## 1. Kurumsal Kimlik ve Sicil Bilgileri
 - **Büro Adı:** Yiğitsözlü Marka Patent
-- **Kurucu / Yetkili:** Av. Oğuz Yiğitsözlü (Avukat, TÜRKPATENT Sicilli Marka ve Patent Vekili, Uzman Arabulucu)
+- **Kurucu / Yetkili:** Av. Oğuz Yiğitsözlü (Avukat, TÜRKPATENT Sicilli Marka ve Patent Vekili, Arabulucu)
 - **Eğitim:** Marmara Üniversitesi Hukuk Fakültesi
 - **Mesleğe Başlama:** 2003
 - **Adana Barosu Sicil No:** 2292
@@ -27,7 +27,7 @@
   - Tasarım koruma süresi: İlk dönem 5 yıl, yenilemelerle toplam 25 yıla kadar.
 - **Coğrafi İşaret Tescili (6769 s. SMK m. 33–54):** Menşe adı, mahreç işareti ve geleneksel ürün adı süreçleri.
 - **Telif Hakları, Kayıt Tescil ve Haksız Rekabet (5846 s. FSEK, 6102 s. TTK):** Barkod, beste, müzik ve sinema eserleri kayıt tescili, yazılım/dijital ürün koruması, haksız rekabet davaları.
-- **Uzman Arabuluculuk (6325 s. HUAK):** Ticaret, iş, tüketici ve fikri mülkiyet uyuşmazlıklarında uzman arabuluculuk.
+- **Arabuluculuk (6325 s. HUAK):** Ticaret, iş, tüketici ve fikrî mülkiyet uyuşmazlıklarında arabuluculuk.
 
 ## 3. 4 Aşamalı TÜRKPATENT Marka Tescil Süreci
 1. **Ön Araştırma ve Başvuru (SMK m. 11):** Önceki tescillerle görsel/işitsel/kavramsal benzerlik taraması, uygun Nice sınıflarıyla EPATS başvurusu ve koruma tarihinin alınması.
@@ -49,7 +49,7 @@
 - Ana Sayfa: https://www.yigitsozlupatent.com/
 - Hakkımızda: https://www.yigitsozlupatent.com/hakkimizda
 - Hizmetler: https://www.yigitsozlupatent.com/hizmetler
-- Ücretsiz Marka Analiz Aracı (5 faktörlü ön kontrol): https://www.yigitsozlupatent.com/marka-analiz
+- Marka Analiz Aracı (5 faktörlü ön bilgi): https://www.yigitsozlupatent.com/marka-analiz
 - Nice 45 Sınıf & Süreç Rehberi: https://www.yigitsozlupatent.com/rehber
 - Blog Arşivi: https://www.yigitsozlupatent.com/blog
 - İletişim & Ön Değerlendirme Formu: https://www.yigitsozlupatent.com/iletisim
@@ -67,4 +67,4 @@
 - **Uluslararası Marka Tescili: Madrid Protokolü (WIPO) ve EUIPO Rehberi** (2026-11-02, 5 dk) — Ülkesel koruma ilkesi, tek merkezden başvuru ve rüçhan süresi. URL: https://www.yigitsozlupatent.com/yazi?slug=uluslararasi-marka-tescili-madrid-protokolu-ve-euipo
 
 ## 7. Yasal Uyarı
-Bu belgedeki bilgiler ve çevrimiçi araçlar yalnızca genel bilgilendirme amaçlıdır; hukuki görüş veya %100 kesin tescil sonucu oluşturmaz. Avukatlık/vekillik ilişkisi yalnızca yazılı sözleşme ve vekaletname ile başlar.
+Bu belgedeki bilgiler ve çevrimiçi araçlar yalnızca genel bilgilendirme amaçlıdır; hukuki görüş veya kesin tescil sonucu oluşturmaz. Avukatlık/vekillik ilişkisi yalnızca yazılı sözleşme ve vekaletname ile başlar.
