@@ -2,8 +2,12 @@ import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebase
 import {
   getAuth,
   GoogleAuthProvider,
+  EmailAuthProvider,
   signInWithPopup,
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  reauthenticateWithCredential,
+  updatePassword,
   onAuthStateChanged,
   signOut
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
@@ -11,8 +15,10 @@ import {
   getFirestore,
   collection,
   doc,
+  getDoc,
   query,
   orderBy,
+  limit,
   onSnapshot,
   setDoc,
   addDoc,
@@ -31,6 +37,7 @@ const FIREBASE_CONFIG = {
   measurementId: "G-6M7BTNVT2E"
 };
 
+const PRIMARY_SUPERADMIN_EMAIL = "cebrailkara@gmail.com";
 const STORE_KEY = "oy_ip_suite_v2";
 const BLOG_STORE_KEY = "yigitsozlu_blog_posts_v1";
 const DAY_MS = 86400000;
@@ -44,6 +51,8 @@ const PIPELINE_STATUSES = [
   { id: "won", label: "Tescil Edildi", badge: "pill-green" },
   { id: "lost", label: "Olumsuz / İptal", badge: "pill-red" }
 ];
+
+const QUOTE_STATUSES = ["Taslak", "Gönderildi", "Ödeme Bekliyor", "Tahsil Edildi"];
 
 const TOPIC_LABELS = {
   marka: "Marka Tescili ve İtiraz",
@@ -61,6 +70,15 @@ const PORTFOLIO_STAGES = [
   "Tescil Bekliyor",
   "Tescilli",
   "Yenileme Yaklaşıyor"
+];
+
+const COVER_THEMES = [
+  { key: "cobalt", label: "Petrol & Altın" },
+  { key: "obsidian", label: "Koyu Çam" },
+  { key: "teal", label: "Zümrüt" },
+  { key: "indigo", label: "Derin Teal" },
+  { key: "slate", label: "Arduvaz" },
+  { key: "bronze", label: "Bronz" }
 ];
 
 const QUICK_TAGS = ["Acil", "Marka", "Patent", "Bülten İtirazı", "Kurumsal", "Tekrar Ara", "WhatsApp"];
@@ -98,6 +116,29 @@ const DEFAULT_TEMPLATES = [
   }
 ];
 
+const VIEW_TITLES = {
+  overview: "Genel Bakış",
+  inbox: "Gelen Kutusu",
+  crm: "CRM Panosu",
+  clients: "Müvekkiller",
+  portfolio: "Dosya Portföyü",
+  deadlines: "Süre ve Takvim",
+  finance: "Teklif ve Harç",
+  emails: "E-posta ve İmza",
+  cms: "Blog ve SSS",
+  seo: "SEO ve GEO Skoru",
+  access: "Yetki ve Güvenlik",
+  notifications: "Bildirimler",
+  settings: "Ayarlar ve Yedek"
+};
+
+const ROLE_LABELS = {
+  superadmin: "Süperadmin",
+  admin: "Yönetici",
+  editor: "Editör",
+  local: "Yerel"
+};
+
 function escapeHtml(v) {
   return String(v ?? "")
     .replaceAll("&", "&amp;")
@@ -126,6 +167,14 @@ function formatDate(iso) {
   return parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : String(iso);
 }
 
+function toTimestampMs(val) {
+  if (!val) return 0;
+  if (typeof val.toMillis === "function") return val.toMillis();
+  if (typeof val.seconds === "number") return val.seconds * 1000;
+  const ms = new Date(val).getTime();
+  return Number.isFinite(ms) ? ms : 0;
+}
+
 function money(val) {
   return `₺${Number(val || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
@@ -135,6 +184,27 @@ function phoneClean(raw) {
   if (digits.startsWith("0") && digits.length === 11) return "90" + digits.slice(1);
   if (digits.length === 10) return "90" + digits;
   return digits;
+}
+
+function slugifyTr(title) {
+  return String(title || "")
+    .replace(/[çÇ]/g, "c")
+    .replace(/[ğĞ]/g, "g")
+    .replace(/[ıİI]/g, "i")
+    .replace(/[öÖ]/g, "o")
+    .replace(/[şŞ]/g, "s")
+    .replace(/[üÜ]/g, "u")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80) || ("yazi-" + Date.now());
+}
+
+function estimateReadTime(content) {
+  const words = String(content || "").trim().split(/\s+/).filter(Boolean).length;
+  return `${Math.max(1, Math.round(words / 185))} dk`;
 }
 
 function slaInfo(isoDate) {
@@ -229,10 +299,12 @@ function makeSeedState() {
       { id: "em-1", to: "ornek@example.com", subject: "Marka Benzerlik Araştırması Özeti", ref: "OY-2602", date: dateOffset(-3) }
     ],
     templates: DEFAULT_TEMPLATES.map((t) => ({ ...t })),
+    cloudPosts: [],
     faqs: [
       { id: "f-1", q: "Marka tescil koruması kaç yıl sürer?", a: "Başvuru tarihinden itibaren 10 yıl sürer ve her 10 yılda bir yenilenebilir (6769 s. SMK m. 23).", status: "Yayında" },
       { id: "f-2", q: "Yayımlanan bir markaya itiraz süresi ne kadardır?", a: "Resmi Marka Bülteni’nde yayım tarihinden itibaren 2 aydır (SMK m. 18).", status: "Yayında" }
     ],
+    admins: [],
     audit: [
       { at: new Date().toLocaleString("tr-TR"), actor: "Sistem", action: "Örnek önizleme verileri yüklendi." }
     ],
@@ -249,13 +321,31 @@ function makeSeedState() {
       vatRate: 20,
       urgentDays: 30,
       soundEnabled: true,
-      autoReply: false
+      autoReply: false,
+      postsAuthoritative: false
     },
     widgets: {
       showFunnel: true,
       showCities: true,
       showTrend: true
     }
+  };
+}
+
+function makeEmptyCloudState() {
+  const base = makeSeedState();
+  return {
+    ...base,
+    isSampleSeeded: false,
+    leads: [],
+    portfolio: [],
+    reminders: [],
+    quotes: [],
+    emails: [],
+    cloudPosts: [],
+    faqs: [],
+    admins: [],
+    audit: []
   };
 }
 
@@ -270,7 +360,8 @@ function loadLocalState() {
         settings: { ...def.settings, ...(raw.settings || {}) },
         widgets: { ...def.widgets, ...(raw.widgets || {}) },
         templates: Array.isArray(raw.templates) && raw.templates.length ? raw.templates : def.templates,
-        reminders: Array.isArray(raw.reminders) ? raw.reminders : []
+        reminders: Array.isArray(raw.reminders) ? raw.reminders : [],
+        admins: Array.isArray(raw.admins) ? raw.admins : []
       };
     }
   } catch {}
@@ -288,7 +379,7 @@ function readSharedBlogPosts() {
     const saved = JSON.parse(localStorage.getItem(BLOG_STORE_KEY) || "null");
     if (Array.isArray(saved)) return saved;
   } catch {}
-  return [];
+  return Array.isArray(window.DEFAULT_BLOG_POSTS) ? window.DEFAULT_BLOG_POSTS.map((p) => ({ ...p })) : [];
 }
 
 function buildSignatureHtml(s) {
@@ -313,6 +404,29 @@ function playChime() {
   } catch {}
 }
 
+function notifyDesktop(title, body) {
+  try {
+    if ("Notification" in window && Notification.permission === "granted") {
+      new Notification(title, { body });
+    }
+  } catch {}
+}
+
+function mapAuthError(err) {
+  const code = err?.code || "";
+  if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+    return "E-posta veya şifre hatalı.";
+  }
+  if (code === "auth/invalid-email") return "Geçerli bir e-posta adresi girin.";
+  if (code === "auth/too-many-requests") return "Çok fazla deneme yapıldı. Lütfen birkaç dakika bekleyin.";
+  if (code === "auth/user-disabled") return "Bu hesap devre dışı bırakılmış.";
+  if (code === "auth/popup-closed-by-user") return "Google giriş penceresi kapatıldı.";
+  if (code === "auth/network-request-failed") return "Ağ bağlantısı kurulamadı. İnternet bağlantınızı kontrol edin.";
+  if (code === "auth/requires-recent-login") return "Güvenlik için lütfen mevcut şifrenizi doğrulayın veya tekrar giriş yapın.";
+  if (code === "auth/weak-password") return "Yeni şifre en az 6 karakter olmalıdır.";
+  return "Giriş işlemi tamamlanamadı. Bilgilerinizi ve bağlantınızı kontrol edin.";
+}
+
 const fbApp = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);
 const auth = getAuth(fbApp);
 auth.languageCode = "tr";
@@ -322,6 +436,8 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
 
 let mode = "local";
 let currentUser = null;
+let currentRole = "local"; // "superadmin" | "admin" | "editor" | "local"
+let currentClaims = {};
 let state = loadLocalState();
 let activeView = "overview";
 let rangeFilter = "all";
@@ -333,10 +449,20 @@ let selectedLeadId = state.leads[0]?.id || null;
 let bulkSelected = new Set();
 let pfFilterType = "all";
 let pfSearch = "";
+let cmsSearch = "";
+let cmsStatusFilter = "all";
 let deadlineRange = 60;
 let unsubs = [];
+let seenSubmissions = new Set();
+let submissionsLoadedOnce = false;
+let pendingRender = false;
+let isExplicitSignOut = false;
 
 const $ = (id) => document.getElementById(id);
+
+const isSuperAdminRole = () => mode === "cloud" && currentRole === "superadmin";
+const isAdminRole = () => mode === "local" || currentRole === "superadmin" || currentRole === "admin";
+const canManageContent = () => mode === "local" || ["superadmin", "admin", "editor"].includes(currentRole);
 
 function toast(msg, isErr = false) {
   const el = $("toast");
@@ -344,11 +470,15 @@ function toast(msg, isErr = false) {
   el.textContent = msg;
   el.className = "toast show" + (isErr ? " err" : "");
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => { el.className = "toast"; }, 3000);
+  toast._t = setTimeout(() => { el.className = "toast"; }, 3200);
 }
 
 function logAudit(action) {
-  const entry = { at: new Date().toLocaleString("tr-TR"), actor: currentUser?.email || "Yerel Önizleme", action };
+  const entry = {
+    at: new Date().toLocaleString("tr-TR"),
+    actor: currentUser?.email || "Yerel Önizleme",
+    action
+  };
   state.audit.unshift(entry);
   state.audit = state.audit.slice(0, 100);
   if (mode === "local") saveLocalState(state);
@@ -373,6 +503,26 @@ function updateSidebarBadges() {
   const uEl = $("sbUnread"); if (uEl) { uEl.hidden = unread === 0; uEl.textContent = String(unread); }
   const pEl = $("sbPortfolioCount"); if (pEl) { pEl.hidden = state.portfolio.length === 0; pEl.textContent = String(state.portfolio.length); }
   const sEl = $("sbUrgent"); if (sEl) { sEl.hidden = urgent === 0; sEl.textContent = String(urgent); }
+  const aEl = $("sbAdminsCount"); if (aEl) { aEl.hidden = !state.admins.length; aEl.textContent = String(state.admins.length); }
+}
+
+function applyRoleBadges() {
+  const sbRole = $("sbRoleBadge");
+  const tbRole = $("tbRole");
+  const label = ROLE_LABELS[currentRole] || "Yerel";
+  const cls = `role-badge role-${currentRole}`;
+  if (sbRole) { sbRole.textContent = label; sbRole.className = cls; }
+  if (tbRole) { tbRole.textContent = label; tbRole.className = `${cls} hide-sm`; tbRole.hidden = mode !== "cloud"; }
+
+  const adminOnlyViews = new Set(["inbox", "crm", "clients", "portfolio", "deadlines", "finance", "emails", "settings"]);
+  document.querySelectorAll(".sb-btn").forEach((btn) => {
+    const v = btn.dataset.view;
+    if (mode === "cloud" && currentRole === "editor") {
+      btn.hidden = adminOnlyViews.has(v);
+    } else {
+      btn.hidden = false;
+    }
+  });
 }
 
 function statusMeta(id) { return PIPELINE_STATUSES.find((s) => s.id === id) || PIPELINE_STATUSES[0]; }
@@ -390,7 +540,8 @@ function filterByRange(items, dateKey = "createdAt") {
   const cutoff = Date.now() - days * DAY_MS;
   return items.filter((item) => {
     const val = item[dateKey]; if (!val) return true;
-    const ms = new Date(val).getTime(); return Number.isFinite(ms) ? ms >= cutoff : true;
+    const ms = toTimestampMs(val);
+    return ms ? ms >= cutoff : true;
   });
 }
 
@@ -428,11 +579,30 @@ function openModal(title, bodyHtml, onMount) {
   if (onMount) onMount(box);
 }
 
-function closeModal() { $("modalRoot").hidden = true; $("modalBox").innerHTML = ""; }
+function closeModal() {
+  $("modalRoot").hidden = true;
+  $("modalBox").innerHTML = "";
+  if (pendingRender) {
+    pendingRender = false;
+    render();
+  }
+}
 
 function demoBannerHtml() {
   if (mode === "cloud" || !state.isSampleSeeded) return "";
   return `<div class="demo-banner"><span><strong>Yerel Önizleme (ÖRNEK VERİ):</strong> Değişiklikler bu tarayıcıda saklanır. Gerçek bulut senkronu için Firebase Auth ile giriş yapın.</span><button type="button" class="btn btn-outline btn-sm" id="clearSampleBtn">Örnek Verileri Temizle</button></div>`;
+}
+
+function scheduleSnapshotRender() {
+  updateSidebarBadges();
+  const modalOpen = $("modalRoot") && !$("modalRoot").hidden;
+  const active = document.activeElement;
+  const isTyping = active && $("content")?.contains(active) && ["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName);
+  if (modalOpen || isTyping) {
+    pendingRender = true;
+    return;
+  }
+  render();
 }
 
 function renderOverview() {
@@ -485,12 +655,13 @@ function renderOverview() {
     <div class="exec-hero">
       <div>
         <h2>${escapeHtml(state.settings.lawyerName)} — Komuta Merkezi</h2>
-        <p>${new Date().toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} • ${urgentCount} kritik süre, ${state.leads.filter((l) => l.unread).length} okunmamış talep.</p>
+        <p>${new Date().toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} • ${urgentCount} kritik süre, ${state.leads.filter((l) => l.unread).length} okunmamış talep${isSuperAdminRole() ? " • Süperadmin oturumu aktif" : ""}.</p>
       </div>
       <div class="exec-hero__actions">
         <button type="button" class="btn btn-gold btn-sm" id="heroAddLead">+ Başvuru</button>
         <button type="button" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.22);color:#fff;" id="heroAddPf">+ Dosya</button>
         <button type="button" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.22);color:#fff;" id="heroAddQuote">+ Teklif</button>
+        ${isSuperAdminRole() ? `<button type="button" class="btn btn-outline btn-sm" style="background:rgba(242,190,45,0.16);border-color:rgba(242,190,45,0.45);color:#f2be2d;" data-go="access">Yetki Paneli</button>` : ""}
       </div>
     </div>
 
@@ -571,7 +742,7 @@ function renderOverview() {
             ${state.leads.slice(0, 5).map((l) => {
               const sla = slaInfo(l.createdAt);
               return `<tr data-open-lead="${escapeHtml(l.id)}" style="cursor:pointer;"><td><strong>${escapeHtml(l.fullName)}</strong><div class="mono" style="font-size:11px;color:var(--muted);">${escapeHtml(l.ref)}</div></td><td><span class="pill ${statusMeta(l.status).badge}">${escapeHtml(statusMeta(l.status).label)}</span></td><td><span class="pill ${sla.cls}">${sla.text}</span></td></tr>`;
-            }).join("") || `<tr><td colspan="3" class="empty">Başvuru yok.</td></tr>`}
+            }).join("") || `<tr><td colspan="3" class="empty">Henüz başvuru yok.</td></tr>`}
           </tbody>
         </table></div>
       </div>
@@ -595,7 +766,7 @@ function renderInbox() {
   return `
     ${demoBannerHtml()}
     <div class="page-head">
-      <div><h1>Gelen Kutusu</h1><p>Toplu işlem, SLA süresi, WhatsApp yanıtı ve tek tıkla dosyaya dönüştürme.</p></div>
+      <div><h1>Gelen Kutusu</h1><p>Canlı web formu başvuruları, SLA süresi, WhatsApp yanıtı ve tek tıkla dosyaya dönüştürme.</p></div>
       <div class="head-actions">
         <button type="button" class="r-pill ${inboxFilter === "active" ? "active" : ""}" data-inbox-filter="active">Tümü (${state.leads.length})</button>
         <button type="button" class="r-pill ${inboxFilter === "unread" ? "active" : ""}" data-inbox-filter="unread">Okunmamış (${state.leads.filter((l) => l.unread).length})</button>
@@ -614,7 +785,7 @@ function renderInbox() {
               <button type="button" style="border:0;background:transparent;padding:0;text-align:left;flex:1;min-width:0;cursor:pointer;" data-pick-lead="${escapeHtml(l.id)}">
                 <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;"><strong style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(l.fullName)}</strong><span class="mono" style="font-size:10.5px;color:var(--muted);">${escapeHtml(formatDate(l.createdAt))}</span></div>
                 <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${escapeHtml(TOPIC_LABELS[l.topic] || l.topic)}</div>
-                <div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;"><span class="pill ${statusMeta(l.status).badge}">${escapeHtml(statusMeta(l.status).label)}</span>${l.priority === "urgent" ? `<span class="pill pill-red">Acil</span>` : ""}</div>
+                <div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;"><span class="pill ${statusMeta(l.status).badge}">${escapeHtml(statusMeta(l.status).label)}</span>${l.priority === "urgent" ? `<span class="pill pill-red">Acil</span>` : ""}${l.source === "web_form" ? `<span class="pill pill-teal">Web</span>` : ""}</div>
               </button>
             </div>
           `).join("") || `<div class="empty">Başvuru bulunamadı.</div>`}
@@ -642,7 +813,7 @@ function renderInbox() {
             <div class="field"><label for="leadStatusSel">Aşama</label><select id="leadStatusSel" class="select" data-status-lead="${escapeHtml(active.id)}">${PIPELINE_STATUSES.map((s) => `<option value="${s.id}" ${active.status === s.id ? "selected" : ""}>${s.label}</option>`).join("")}</select></div>
             <div class="field"><label for="leadPrioSel">Öncelik</label><select id="leadPrioSel" class="select" data-prio-lead="${escapeHtml(active.id)}"><option value="normal" ${active.priority === "normal" ? "selected" : ""}>Normal</option><option value="high" ${active.priority === "high" ? "selected" : ""}>Yüksek</option><option value="urgent" ${active.priority === "urgent" ? "selected" : ""}>Acil</option></select></div>
           </div>
-          <div style="padding:14px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:14px;"><div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:6px;">Başvuru Özeti</div><p style="font-size:13.5px;line-height:1.6;">${escapeHtml(active.message)}</p></div>
+          <div style="padding:14px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:14px;"><div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:6px;">Başvuru Özeti</div><p style="font-size:13.5px;line-height:1.6;white-space:pre-wrap;">${escapeHtml(active.message)}</p></div>
           <div style="margin-bottom:16px;"><div style="font-size:12px;font-weight:700;color:var(--ink-2);">Etiketler</div><div class="tag-row">${QUICK_TAGS.map((t) => `<button type="button" class="tag-chip ${(active.tags || []).includes(t) ? "active" : ""}" data-toggle-tag="${escapeHtml(t)}" data-tag-lead="${escapeHtml(active.id)}">${escapeHtml(t)}</button>`).join("")}</div></div>
           <div><div style="font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:6px;">Dahili Dosya Notları</div><div class="note-list">${(active.notes || []).map((n) => `<div class="note-item"><div>${escapeHtml(n.text)}</div><div class="mono" style="font-size:11px;color:var(--muted);margin-top:4px;">${escapeHtml(formatDate(n.at))}</div></div>`).join("") || `<div style="font-size:12.5px;color:var(--muted);">Henüz dahili not eklenmemiş.</div>`}</div><form id="addNoteForm" style="display:flex;gap:8px;margin-top:10px;" data-note-lead="${escapeHtml(active.id)}"><input class="input" name="note" placeholder="Görüşme veya araştırma notu ekleyin…" required><button class="btn btn-dark btn-sm" type="submit">Ekle</button></form></div>
         ` : `<div class="empty">Soldaki listeden bir başvuru seçin.</div>`}
@@ -723,7 +894,7 @@ function renderDeadlines() {
   const shown = deadlineRange === 9999 ? combined : combined.filter((x) => x.days <= deadlineRange);
   return `
     ${demoBannerHtml()}
-    <div class="page-head"><div><h1>Süre ve Arabuluculuk Takvimi</h1><p>Bülten itiraz, yenileme ve arabuluculuk oturumları tek kronolojik listede.</p></div><div class="head-actions">${[[15, "≤ 15 Gün"], [30, "≤ 30 Gün"], [60, "≤ 60 Gün"], [9999, "Tümü"]].map(([d, lbl]) => `<button type="button" class="r-pill ${deadlineRange === d ? "active" : ""}" data-dl-range="${d}">${lbl}</button>`).join("")}<button type="button" class="btn btn-gold btn-sm" id="addReminderBtn">+ Hatırlatma / Oturum</button></div></div>
+    <div class="page-head"><div><h1>Süre ve Arabuluculuk Takvimi</h1><p>Bülten itiraz, yenileme ve arabuluculuk oturumları bulut senkronlu tek listede.</p></div><div class="head-actions">${[[15, "≤ 15 Gün"], [30, "≤ 30 Gün"], [60, "≤ 60 Gün"], [9999, "Tümü"]].map(([d, lbl]) => `<button type="button" class="r-pill ${deadlineRange === d ? "active" : ""}" data-dl-range="${d}">${lbl}</button>`).join("")}<button type="button" class="btn btn-gold btn-sm" id="addReminderBtn">+ Hatırlatma / Oturum</button></div></div>
     <div class="card"><div class="table-wrap"><table><thead><tr><th>Tür</th><th>Başlık</th><th>Açıklama</th><th>Tarih</th><th>Kalan</th><th>İşlem</th></tr></thead><tbody>
       ${shown.map((x) => `<tr><td><span class="pill ${x.isRem ? "pill-teal" : "pill"}">${escapeHtml(x.kind)}</span></td><td><strong>${escapeHtml(x.title)}</strong></td><td style="color:var(--muted);">${escapeHtml(x.sub)}</td><td class="mono nowrap">${escapeHtml(formatDate(x.date))}</td><td><span class="pill ${x.days < 0 ? "pill-red" : x.days <= 15 ? "pill-gold" : "pill-green"}">${x.days < 0 ? `${Math.abs(x.days)} gün geçti` : `${x.days} gün kaldı`}</span></td><td class="td-actions"><div class="row-actions"><button type="button" class="btn btn-outline btn-sm" data-ics-raw="${escapeHtml(x.title)}" data-ics-date="${escapeHtml(x.date)}" data-ics-note="${escapeHtml(x.sub)}">.ics</button>${x.isRem ? `<button type="button" class="btn btn-danger btn-sm" data-del-rem="${escapeHtml(x.id)}">Sil</button>` : ""}</div></td></tr>`).join("") || `<tr><td colspan="6" class="empty">Seçili aralıkta süre yok.</td></tr>`}
     </tbody></table></div></div>
@@ -748,8 +919,8 @@ function renderFinance() {
     <div class="card"><div class="table-wrap"><table><thead><tr><th>No</th><th>Müvekkil</th><th>Konu</th><th>Harç</th><th>Vekalet</th><th>Genel Toplam</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
       ${state.quotes.map((q) => {
         const t = quoteTotal(q);
-        return `<tr><td class="mono nowrap">${escapeHtml(q.no)}</td><td><strong>${escapeHtml(q.client)}</strong></td><td>${escapeHtml(q.subject)}</td><td class="mono nowrap">${money(t.official)}</td><td class="mono nowrap">${money(t.attorney)}</td><td class="mono nowrap"><strong>${money(t.grand)}</strong></td><td><span class="pill ${q.status === "Tahsil Edildi" ? "pill-green" : "pill-gold"}">${escapeHtml(q.status)}</span></td><td class="td-actions"><div class="row-actions"><button type="button" class="btn btn-outline btn-sm" data-print-quote="${escapeHtml(q.id)}">A4 Teklif</button>${q.status !== "Tahsil Edildi" ? `<button type="button" class="btn btn-teal btn-sm" data-paid-quote="${escapeHtml(q.id)}">Tahsil</button>` : ""}<button type="button" class="btn btn-danger btn-sm" data-del-quote="${escapeHtml(q.id)}">Sil</button></div></td></tr>`;
-      }).join("") || `<tr><td colspan="8" class="empty">Teklif yok.</td></tr>`}
+        return `<tr><td class="mono nowrap">${escapeHtml(q.no)}</td><td><strong>${escapeHtml(q.client)}</strong></td><td>${escapeHtml(q.subject)}</td><td class="mono nowrap">${money(t.official)}</td><td class="mono nowrap">${money(t.attorney)}</td><td class="mono nowrap"><strong>${money(t.grand)}</strong></td><td><select class="select inline-select" data-quote-status="${escapeHtml(q.id)}" aria-label="Teklif durumu">${QUOTE_STATUSES.map((st) => `<option value="${escapeHtml(st)}" ${q.status === st ? "selected" : ""}>${escapeHtml(st)}</option>`).join("")}</select></td><td class="td-actions"><div class="row-actions"><button type="button" class="btn btn-outline btn-sm" data-edit-quote="${escapeHtml(q.id)}">Düzenle</button><button type="button" class="btn btn-outline btn-sm" data-print-quote="${escapeHtml(q.id)}">A4</button><button type="button" class="btn btn-danger btn-sm" data-del-quote="${escapeHtml(q.id)}">Sil</button></div></td></tr>`;
+      }).join("") || `<tr><td colspan="8" class="empty">Henüz teklif kaydı yok.</td></tr>`}
     </tbody></table></div></div>
   `;
 }
@@ -757,54 +928,99 @@ function renderFinance() {
 function renderEmails() {
   return `
     ${demoBannerHtml()}
-    <div class="page-head"><div><h1>E-posta ve İmza Merkezi</h1><p>Hukuki şablonlar, özel şablon ekleme ve Gmail/Outlook uyumlu HTML imza.</p></div><div class="head-actions"><button type="button" class="btn btn-outline btn-sm" id="addTemplateBtn">+ Yeni Şablon</button><button type="button" class="btn btn-gold btn-sm" id="composeEmailBtn">+ E-posta Hazırla</button></div></div>
+    <div class="page-head"><div><h1>E-posta ve İmza Merkezi</h1><p>Bulut senkronlu hukuki şablonlar ve Gmail/Outlook uyumlu HTML imza.</p></div><div class="head-actions"><button type="button" class="btn btn-outline btn-sm" id="addTemplateBtn">+ Yeni Şablon</button><button type="button" class="btn btn-gold btn-sm" id="composeEmailBtn">+ E-posta Hazırla</button></div></div>
     <div class="card card-pad" style="margin-bottom:18px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;"><div><h3 style="font-size:15.5px;color:var(--petrol);">Kurumsal HTML E-posta İmzası</h3><p style="font-size:12.5px;color:var(--muted);">Ayarlardaki bilgilerle otomatik üretilir.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-dark btn-sm" id="copySigHtml">HTML Kodu Kopyala</button><button type="button" class="btn btn-outline btn-sm" id="copySigRich">Zengin İmza Kopyala</button></div></div>
       <div class="sig-preview">${buildSignatureHtml(state.settings)}</div>
     </div>
     <div class="grid-eq">
-      <div class="card"><div class="card-head"><h3>Hazır Yanıt Şablonları (${state.templates.length})</h3></div><div class="card-pad" style="display:grid;gap:10px;">${state.templates.map((t) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);"><div style="min-width:0;"><strong style="font-size:13.5px;">${escapeHtml(t.name)}</strong><div style="font-size:12px;color:var(--muted);">${escapeHtml(t.subject)}</div></div><button type="button" class="btn btn-outline btn-sm" data-use-tpl="${escapeHtml(t.id)}">Kullan</button></div>`).join("")}</div></div>
+      <div class="card"><div class="card-head"><h3>Hazır Yanıt Şablonları (${state.templates.length})</h3></div><div class="card-pad" style="display:grid;gap:10px;">${state.templates.map((t) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);"><div style="min-width:0;"><strong style="font-size:13.5px;">${escapeHtml(t.name)}</strong><div style="font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(t.subject)}</div></div><div class="row-actions"><button type="button" class="btn btn-outline btn-sm" data-use-tpl="${escapeHtml(t.id)}">Kullan</button><button type="button" class="btn btn-outline btn-sm" data-edit-tpl="${escapeHtml(t.id)}">Düzenle</button><button type="button" class="btn btn-danger btn-sm" data-del-tpl="${escapeHtml(t.id)}">Sil</button></div></div>`).join("") || `<div class="empty">Şablon yok.</div>`}</div></div>
       <div class="card"><div class="card-head"><h3>Gönderim Kayıt Geçmişi</h3></div><div class="table-wrap"><table><thead><tr><th>Alıcı</th><th>Konu</th><th>Tarih</th></tr></thead><tbody>${state.emails.map((e) => `<tr><td class="mono">${escapeHtml(e.to)}</td><td>${escapeHtml(e.subject)}</td><td class="mono">${escapeHtml(formatDate(e.date))}</td></tr>`).join("") || `<tr><td colspan="3" class="empty">Henüz kayıt yok.</td></tr>`}</tbody></table></div></div>
     </div>
   `;
 }
 
-function slugifyTr(title) {
-  return String(title || "").toLowerCase()
-    .replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u")
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || ("yazi-" + Date.now());
-}
-
 function getCmsPosts() {
-  if (mode === "cloud" && Array.isArray(state.cloudPosts) && state.cloudPosts.length) {
-    return state.cloudPosts;
-  }
+  if (mode === "cloud") return Array.isArray(state.cloudPosts) ? state.cloudPosts : [];
   return readSharedBlogPosts();
 }
 
 function renderCms() {
-  const posts = getCmsPosts();
+  const allPosts = getCmsPosts();
   const isPub = (st) => st === "published" || st === "Yayında";
+  const q = cmsSearch.trim().toLocaleLowerCase("tr-TR");
+  const filteredPosts = allPosts.filter((p) => {
+    if (cmsStatusFilter === "published" && !isPub(p.status)) return false;
+    if (cmsStatusFilter === "draft" && isPub(p.status)) return false;
+    if (q && !`${p.title} ${p.category} ${p.slug || ""}`.toLocaleLowerCase("tr-TR").includes(q)) return false;
+    return true;
+  });
+
   return `
     ${demoBannerHtml()}
-    <div class="page-head"><div><h1>Blog ve SSS Yönetimi</h1><p>Canlı blog deposu (<code>posts</code> / <code>blog-yonetimi.html</code>) ile entegre içerik merkezi.</p></div><div class="head-actions"><a class="btn btn-outline btn-sm" href="/blog.html" target="_blank" rel="noopener">Blogu Gör</a><a class="btn btn-dark btn-sm" href="/blog-yonetimi.html">Klasik Blog Editörü</a><button type="button" class="btn btn-outline btn-sm" id="addFaqBtn">+ SSS Ekle</button><button type="button" class="btn btn-gold btn-sm" id="addPostBtn">+ Yazı Ekle</button></div></div>
-    <div class="grid-eq">
-      <div class="card"><div class="card-head"><h3>Blog Yazıları (${mode === "cloud" ? "Firestore" : "Ortak Depo"})</h3></div><div class="card-pad">${posts.length ? `<div style="display:grid;gap:8px;">${posts.slice(0, 12).map((p) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);"><div style="min-width:0;"><strong>${escapeHtml(p.title)}</strong><div style="font-size:11.5px;color:var(--muted);">${escapeHtml(p.category || "")} • ${escapeHtml(p.date || "")}</div></div><div style="display:flex;gap:6px;align-items:center;flex-shrink:0;"><span class="pill ${isPub(p.status) ? "pill-green" : "pill-muted"}">${isPub(p.status) ? "Yayında" : "Taslak"}</span><button type="button" class="btn btn-danger btn-sm" data-del-post="${escapeHtml(p.id || p.slug)}">Sil</button></div></div>`).join("")}</div>` : `<p style="font-size:13px;color:var(--muted);line-height:1.6;">Canlı varsayılan blog yazıları <strong>blog-data.js</strong> içinden yayınlanıyor. Yeni yazı eklemek için <strong>+ Yazı Ekle</strong> düğmesini veya ayrıntılı düzenleme için <strong>Klasik Blog Editörü</strong> sayfasını kullanabilirsiniz.</p>`}</div></div>
-      <div class="card"><div class="card-head"><h3>SSS Yönetimi</h3></div><div class="table-wrap"><table><thead><tr><th>Soru</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>${state.faqs.map((f) => `<tr><td><strong>${escapeHtml(f.q)}</strong><div style="font-size:12px;color:var(--muted);margin-top:3px;">${escapeHtml(f.a)}</div></td><td><span class="pill pill-green">${escapeHtml(f.status)}</span></td><td class="td-actions"><button type="button" class="btn btn-danger btn-sm" data-del-faq="${escapeHtml(f.id)}">Sil</button></td></tr>`).join("") || `<tr><td colspan="3" class="empty">SSS yok.</td></tr>`}</tbody></table></div></div>
+    <div class="page-head">
+      <div><h1>Blog ve SSS Yönetimi</h1><p>Canlı blog deposu (<code>posts</code>) ve SSS kayıtlarıyla doğrudan senkronize içerik merkezi.</p></div>
+      <div class="head-actions">
+        <a class="btn btn-outline btn-sm" href="/blog.html" target="_blank" rel="noopener">Blogu Gör</a>
+        <a class="btn btn-dark btn-sm" href="/blog-yonetimi.html">Tam Editör</a>
+        ${mode === "cloud" && allPosts.length === 0 ? `<button type="button" class="btn btn-teal btn-sm" id="seedDefaultPostsBtn">Varsayılan 10 Yazıyı Aktar</button>` : ""}
+        <button type="button" class="btn btn-outline btn-sm" id="addFaqBtn">+ SSS Ekle</button>
+        <button type="button" class="btn btn-gold btn-sm" id="addPostBtn">+ Yazı Ekle</button>
+      </div>
+    </div>
+    <div class="grid-2" style="grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);">
+      <div class="card">
+        <div class="card-head">
+          <h3>Blog Yazıları (${mode === "cloud" ? `Firestore • ${allPosts.length}` : `Yerel • ${allPosts.length}`})</h3>
+        </div>
+        <div class="toolbar">
+          <input class="input" id="cmsSearchInput" placeholder="Başlık veya kategori ara…" value="${escapeHtml(cmsSearch)}">
+          <select class="select" id="cmsStatusSel">
+            <option value="all" ${cmsStatusFilter === "all" ? "selected" : ""}>Tümü</option>
+            <option value="published" ${cmsStatusFilter === "published" ? "selected" : ""}>Yayında</option>
+            <option value="draft" ${cmsStatusFilter === "draft" ? "selected" : ""}>Taslak</option>
+          </select>
+        </div>
+        <div class="card-pad">
+          ${filteredPosts.length ? `<div style="display:grid;gap:8px;">${filteredPosts.map((p) => {
+            const pub = isPub(p.status);
+            const pid = p.id || p.slug;
+            return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);flex-wrap:wrap;">
+              <div style="min-width:0;flex:1;">
+                <strong style="font-size:13.5px;display:block;">${escapeHtml(p.title)}${p.featured ? ` <span class="pill pill-gold" style="margin-left:4px;">Öne Çıkan</span>` : ""}</strong>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${escapeHtml(p.category || "")} • ${escapeHtml(formatDate(p.date))} • ${escapeHtml(p.readTime || estimateReadTime(p.content))}</div>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="pill status-toggle ${pub ? "pill-green" : "pill-gold"}" data-toggle-post="${escapeHtml(pid)}" title="Durumu değiştir">${pub ? "Yayında" : "Taslak"}</button>
+                <a class="btn btn-outline btn-sm" href="/yazi.html?slug=${encodeURIComponent(p.slug || "")}${pub ? "" : "&preview=1"}" target="_blank" rel="noopener">Gör</a>
+                <button type="button" class="btn btn-outline btn-sm" data-edit-post="${escapeHtml(pid)}">Düzenle</button>
+                <button type="button" class="btn btn-danger btn-sm" data-del-post="${escapeHtml(pid)}">Sil</button>
+              </div>
+            </div>`;
+          }).join("")}</div>` : `<div class="empty">${mode === "cloud" && allPosts.length === 0 ? `Firestore henüz boş. Canlı sitede şu an varsayılan <strong>blog-data.js</strong> yazıları görünüyor; tümünü Firestore’dan yönetmek için yukarıdaki <strong>Varsayılan 10 Yazıyı Aktar</strong> düğmesine tıklayın veya <strong>+ Yazı Ekle</strong> ile başlayın.` : "Filtreye uygun blog yazısı bulunamadı."}</div>`}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>SSS Yönetimi (${state.faqs.length})</h3></div>
+        <div class="table-wrap"><table><thead><tr><th>Soru</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>${state.faqs.map((f) => {
+          const pub = isPub(f.status);
+          return `<tr><td><strong>${escapeHtml(f.q)}</strong><div style="font-size:12px;color:var(--muted);margin-top:3px;">${escapeHtml(f.a)}</div></td><td><button type="button" class="pill status-toggle ${pub ? "pill-green" : "pill-gold"}" data-toggle-faq="${escapeHtml(f.id)}">${pub ? "Yayında" : "Taslak"}</button></td><td class="td-actions"><div class="row-actions"><button type="button" class="btn btn-outline btn-sm" data-edit-faq="${escapeHtml(f.id)}">Düzenle</button><button type="button" class="btn btn-danger btn-sm" data-del-faq="${escapeHtml(f.id)}">Sil</button></div></td></tr>`;
+        }).join("") || `<tr><td colspan="3" class="empty">Henüz SSS kaydı yok.</td></tr>`}</tbody></table></div>
+      </div>
     </div>
   `;
 }
 
 function renderSeo() {
   const checks = [
-    ["robots.txt ve sitemap.xml", true, 15, "Panel dizini arama motorlarından hariç tutuldu."],
+    ["robots.txt ve sitemap.xml", true, 15, "Panel dizini arama motorlarından hariç; blog URL’leri sitemap’e eklendi."],
     ["llms.txt (Yapay Zeka Özeti)", true, 15, "Büro profili ve yasal dayanaklar AI tarayıcılara hazır."],
-    ["JSON-LD LegalService Şeması", true, 15, "Ana sayfada yapısal veri etkin."],
-    ["Gerçek Avukat Portresi", true, 15, "av-oguz-yigitsozlu.jpg aktif ve 4K mimari kart eklendi."],
+    ["JSON-LD / Canlı Form & Bulut Senkronu", true, 15, "Ana sayfa talep formu doğrudan Firestore’a yazılıyor."],
+    ["Gerçek Avukat Portresi & 4K Görseller", true, 15, "av-oguz-yigitsozlu.jpg ve özgün kapaklar aktif."],
     ["TBB Reklam Yasağı Uyumu", true, 15, "Bilgilendirme odaklı dil, sahte yorum/istatistik yok."],
-    ["Resmi E-posta Adresi", Boolean(state.settings.email), 15, state.settings.email || "Ayarlar bölümünden ekleyin."],
-    ["Çalışma Saatleri", Boolean(state.settings.hours), 10, state.settings.hours || "Ayarlar bölümünden ekleyin."]
+    ["Resmi E-posta Adresi", Boolean(state.settings.email), 15, state.settings.email || "Ayarlar bölümünden eklendiğinde canlı sitede otomatik görünür."],
+    ["Çalışma Saatleri", Boolean(state.settings.hours), 10, state.settings.hours || "Ayarlar bölümünden eklendiğinde canlı sitede otomatik görünür."]
   ];
   const score = checks.reduce((s, [, ok, pts]) => s + (ok ? pts : 0), 0);
   const r = 46, circ = 2 * Math.PI * r, dash = (score / 100) * circ;
@@ -813,11 +1029,105 @@ function renderSeo() {
     <div class="grid-2">
       <div class="card card-pad" style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;">
         <svg width="124" height="124" viewBox="0 0 120 120"><circle cx="60" cy="60" r="${r}" fill="none" stroke="#dce5e5" stroke-width="12"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="${score >= 85 ? "#15803d" : "#f2be2d"}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 60 60)"/><text x="60" y="66" text-anchor="middle" font-family="Plus Jakarta Sans" font-weight="800" font-size="24" fill="#0b262e">${score}</text></svg>
-        <div><h2 style="font-size:20px;color:var(--petrol);">Genel Teknik Sağlık: ${score}/100</h2><p style="font-size:13px;color:var(--muted);margin-top:4px;">E-posta ve çalışma saatleri girildiğinde skor otomatik 100/100 olur.</p></div>
+        <div><h2 style="font-size:20px;color:var(--petrol);">Genel Teknik Sağlık: ${score}/100</h2><p style="font-size:13px;color:var(--muted);margin-top:4px;">E-posta ve çalışma saatleri girildiğinde skor otomatik 100/100 olur ve canlı site güncellenir.</p></div>
       </div>
-      <div class="card card-pad"><div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:8px;">Google Arama Önizlemesi</div><div class="serp-box"><div class="serp-url">https://markapatent-68356.web.app</div><div class="serp-title">Av. Oğuz Yiğitsözlü | Marka ve Patent Vekili, Adana</div><div class="serp-desc">Adana Barosu’na kayıtlı Av. Oğuz Yiğitsözlü: marka tescili, patent, endüstriyel tasarım, fikri mülkiyet hukuku ve uzman arabuluculuk.</div></div></div>
+      <div class="card card-pad"><div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:8px;">Google Arama Önizlemesi</div><div class="serp-box"><div class="serp-url">https://markapatent-68356.web.app</div><div class="serp-title">Yiğitsözlü Marka Patent | Marka ve Patent Vekili, Adana</div><div class="serp-desc">Adana Barosu’na kayıtlı Av. Oğuz Yiğitsözlü: marka tescili, patent, endüstriyel tasarım, fikri mülkiyet hukuku ve uzman arabuluculuk.</div></div></div>
     </div>
     <div class="card"><div class="table-wrap"><table><thead><tr><th>Kontrol</th><th>Puan</th><th>Durum</th><th>Not</th></tr></thead><tbody>${checks.map(([name, ok, pts, note]) => `<tr><td><strong>${escapeHtml(name)}</strong></td><td class="mono">${pts}</td><td><span class="pill ${ok ? "pill-green" : "pill-gold"}">${ok ? "Tamam" : "Bekliyor"}</span></td><td>${escapeHtml(note)}</td></tr>`).join("")}</tbody></table></div></div>
+  `;
+}
+
+function renderAccess() {
+  const isSA = isSuperAdminRole();
+  const counts = [
+    ["Başvurular", state.leads.length],
+    ["Portföy", state.portfolio.length],
+    ["Teklifler", state.quotes.length],
+    ["Hatırlatma", state.reminders.length],
+    ["Blog Yazısı", mode === "cloud" ? state.cloudPosts.length : readSharedBlogPosts().length],
+    ["SSS", state.faqs.length],
+    ["Şablon", state.templates.length],
+    ["E-posta Kaydı", state.emails.length],
+    ["Yetkililer", state.admins.length],
+    ["Denetim Kaydı", state.audit.length]
+  ];
+  return `
+    ${demoBannerHtml()}
+    <div class="page-head">
+      <div>
+        <h1>Yetki, Güvenlik ve Sistem Sağlığı</h1>
+        <p>Süperadmin oturumu, rol bazlı erişim (RBAC), şifre güncelleme ve Firestore koleksiyon durumu.</p>
+      </div>
+      <div class="head-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="exportAuditCsv">Denetim Logu CSV</button>
+        ${isSA ? `<button type="button" class="btn btn-teal btn-sm" id="seedDefaultPostsBtn2">10 Blog Yazısını Aktar</button>` : ""}
+        ${isSA ? `<button type="button" class="btn btn-gold btn-sm" id="addAdminBtn">+ Yetkili Ekle</button>` : ""}
+      </div>
+    </div>
+
+    <div class="grid-eq">
+      <div class="card card-pad" style="display:grid;gap:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <h3 style="font-size:15.5px;color:var(--petrol);">Aktif Oturum Bilgisi</h3>
+          <span class="role-badge role-${escapeHtml(currentRole)}">${escapeHtml(ROLE_LABELS[currentRole] || "Yerel")}</span>
+        </div>
+        <div class="access-kv">
+          <div class="meta-box"><span>E-posta</span><strong class="mono">${escapeHtml(currentUser?.email || "Yerel Önizleme")}</strong></div>
+          <div class="meta-box"><span>Doğrulama</span><strong>${currentUser?.emailVerified ? "Doğrulandı ✓" : mode === "cloud" ? "Doğrulanmadı" : "Çevrimdışı"}</strong></div>
+          <div class="meta-box"><span>UID</span><strong class="mono">${escapeHtml(currentUser?.uid ? currentUser.uid.slice(0, 14) + "…" : "—")}</strong></div>
+          <div class="meta-box"><span>Firebase Projesi</span><strong class="mono">${escapeHtml(FIREBASE_CONFIG.projectId)}</strong></div>
+          <div class="meta-box"><span>Custom Claim</span><strong class="mono">${escapeHtml(currentClaims.superadmin ? "superadmin=true" : currentClaims.admin ? "admin=true" : currentClaims.role || "—")}</strong></div>
+          <div class="meta-box"><span>Mod</span><strong>${mode === "cloud" ? "Canlı Firestore Senkron" : "Yerel Tarayıcı"}</strong></div>
+        </div>
+      </div>
+
+      <div class="card card-pad" style="display:grid;gap:12px;">
+        <h3 style="font-size:15.5px;color:var(--petrol);">Şifre Değiştir</h3>
+        ${mode === "cloud" ? `
+          <form id="changePasswordForm" style="display:grid;gap:10px;">
+            <div class="field"><label for="cpCurrent">Mevcut Şifre</label><input id="cpCurrent" type="password" class="input" autocomplete="current-password" required></div>
+            <div class="form-grid">
+              <div class="field"><label for="cpNew">Yeni Şifre (en az 8 karakter)</label><input id="cpNew" type="password" class="input" autocomplete="new-password" minlength="8" required></div>
+              <div class="field"><label for="cpConfirm">Yeni Şifre (Tekrar)</label><input id="cpConfirm" type="password" class="input" autocomplete="new-password" minlength="8" required></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;"><button type="submit" class="btn btn-dark btn-sm">Şifreyi Güncelle</button></div>
+          </form>
+        ` : `<p style="font-size:13px;color:var(--muted);line-height:1.6;">Şifre değişikliği için Firebase Auth ile bulut oturumu açmalısınız.</p>`}
+      </div>
+    </div>
+
+    <div class="card card-pad" style="margin-bottom:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap;">
+        <h3 style="font-size:15.5px;color:var(--petrol);">Koleksiyon Sağlık Özeti</h3>
+        <span class="pill ${mode === "cloud" ? "pill-green" : "pill-gold"}">${mode === "cloud" ? "Canlı Bağlantı Aktif" : "Yerel Önizleme"}</span>
+      </div>
+      <div class="health-grid">
+        ${counts.map(([lbl, n]) => `<div class="health-card"><span>${escapeHtml(lbl)}</span><strong>${n}</strong></div>`).join("")}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Yetkili Kullanıcı Dizini (<code>admins</code>)</h3>
+        ${!isSA ? `<span class="pill pill-muted">Yalnızca Süperadmin düzenleyebilir</span>` : `<span class="pill pill-gold">Tam Yetki</span>`}
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>E-posta</th><th>Ad Soyad</th><th>Rol</th><th>Durum</th><th>İşlem</th></tr></thead>
+        <tbody>
+          ${state.admins.length ? state.admins.map((a) => {
+            const locked = String(a.id || a.email || "").toLowerCase() === PRIMARY_SUPERADMIN_EMAIL;
+            const disabled = a.status === "disabled";
+            return `<tr>
+              <td class="mono"><strong>${escapeHtml(a.email || a.id)}</strong>${locked ? ` <span class="pill pill-gold">Ana Süperadmin</span>` : ""}</td>
+              <td>${escapeHtml(a.displayName || "—")}</td>
+              <td>${isSA && !locked ? `<select class="select inline-select" data-admin-role="${escapeHtml(a.id)}"><option value="superadmin" ${a.role === "superadmin" ? "selected" : ""}>Süperadmin</option><option value="admin" ${a.role === "admin" ? "selected" : ""}>Yönetici</option><option value="editor" ${a.role === "editor" ? "selected" : ""}>Editör</option></select>` : `<span class="role-badge role-${escapeHtml(a.role || "admin")}">${escapeHtml(ROLE_LABELS[a.role] || a.role)}</span>`}</td>
+              <td><span class="pill ${disabled ? "pill-red" : "pill-green"}">${disabled ? "Pasif" : "Aktif"}</span></td>
+              <td class="td-actions">${isSA && !locked ? `<div class="row-actions"><button type="button" class="btn btn-outline btn-sm" data-toggle-admin="${escapeHtml(a.id)}">${disabled ? "Aktifleştir" : "Durdur"}</button><button type="button" class="btn btn-danger btn-sm" data-del-admin="${escapeHtml(a.id)}">Kaldır</button></div>` : `<span style="font-size:12px;color:var(--muted);">Korumalı</span>`}</td>
+            </tr>`;
+          }).join("") : `<tr><td colspan="5" class="empty">${isSA ? "Henüz yetkili dizini kaydı yok. Yukarıdan yeni yönetici veya editör ekleyebilirsiniz." : "Bu alanı yalnızca süperadmin görüntüleyebilir."}</td></tr>`}
+        </tbody>
+      </table></div>
+    </div>
   `;
 }
 
@@ -827,10 +1137,10 @@ function renderNotifications() {
     <div class="grid-eq">
       <div class="card card-pad" style="display:grid;gap:14px;">
         <div class="field"><label for="urgentThreshSel">Kritik Süre Uyarı Eşiği (gün)</label><select id="urgentThreshSel" class="select">${[15, 30, 45, 60].map((d) => `<option value="${d}" ${Number(state.settings.urgentDays) === d ? "selected" : ""}>${d} gün</option>`).join("")}</select></div>
-        <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;"><input type="checkbox" id="soundToggle" ${state.settings.soundEnabled ? "checked" : ""} style="width:18px;height:18px;accent-color:var(--petrol);">Yeni işlem ve hatırlatmalarda sesli uyarı çal</label>
+        <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;"><input type="checkbox" id="soundToggle" ${state.settings.soundEnabled ? "checked" : ""} style="width:18px;height:18px;accent-color:var(--petrol);">Yeni başvuru ve hatırlatmalarda sesli uyarı çal</label>
         <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-dark btn-sm" id="testChimeBtn">Test Sesi Çal</button><button type="button" class="btn btn-outline btn-sm" id="reqNotifPermBtn">Tarayıcı Bildirim İzni İste</button></div>
       </div>
-      <div class="card card-pad"><h3 style="font-size:15px;margin-bottom:8px;">Otomasyon Notu</h3><p style="font-size:13px;color:var(--muted);line-height:1.6;">2 aylık Resmi Marka Bülteni itiraz süreleri ve 10 yıllık yenileme tarihleri belirlediğiniz eşik altına indiğinde sol menüdeki <strong>Süre ve Takvim</strong> rozetinde kırmızı uyarı gösterir.</p></div>
+      <div class="card card-pad"><h3 style="font-size:15px;margin-bottom:8px;">Canlı Otomasyon Notu</h3><p style="font-size:13px;color:var(--muted);line-height:1.6;">Ana sayfadaki talep formundan yeni bir başvuru geldiğinde panel açıksa anında sesli ve görsel uyarı üretilir. 2 aylık Resmi Marka Bülteni itiraz süreleri ve 10 yıllık yenilemeler eşik altına indiğinde kırmızı rozet gösterilir.</p></div>
     </div>
   `;
 }
@@ -838,10 +1148,11 @@ function renderNotifications() {
 function renderSettings() {
   const s = state.settings;
   return `
-    <div class="page-head"><div><h1>Ayarlar, Yedekleme ve Kayıtlar</h1><p>Büro kimliği, JSON tam yedek indir / geri yükle ve sistem işlem günlüğü.</p></div><div class="head-actions"><button type="button" class="btn btn-outline btn-sm" id="exportBackupBtn">JSON Yedek İndir</button><label class="btn btn-outline btn-sm" style="cursor:pointer;">Yedek Yükle<input type="file" id="importBackupInput" accept="application/json" hidden></label><button type="button" class="btn btn-outline btn-sm" id="resetSampleBtn">Örnek Veriyi Sıfırla</button></div></div>
+    <div class="page-head"><div><h1>Ayarlar, Yedekleme ve Kayıtlar</h1><p>Büro kimliği, JSON tam yedek indir / geri yükle ve sistem işlem günlüğü.</p></div><div class="head-actions"><button type="button" class="btn btn-outline btn-sm" id="exportBackupBtn">JSON Yedek İndir</button><label class="btn btn-outline btn-sm" style="cursor:pointer;">Yedek Yükle<input type="file" id="importBackupInput" accept="application/json" hidden></label>${mode === "local" ? `<button type="button" class="btn btn-outline btn-sm" id="resetSampleBtn">Örnek Veriyi Sıfırla</button>` : ""}</div></div>
     <div class="grid-eq">
       <form id="settingsForm" class="card card-pad" style="display:grid;gap:12px;">
         <h3 style="font-size:15.5px;color:var(--petrol);">Büro ve Sicil Bilgileri</h3>
+        <p style="font-size:12px;color:var(--muted);">E-posta ve çalışma saatleri kaydedildiğinde canlı web sitesindeki iletişim kartlarına otomatik yansır.</p>
         <div class="field"><label>Büro Adı</label><input class="input" name="officeName" value="${escapeHtml(s.officeName)}"></div>
         <div class="field"><label>Avukat Adı</label><input class="input" name="lawyerName" value="${escapeHtml(s.lawyerName)}"></div>
         <div class="field"><label>Adres</label><input class="input" name="address" value="${escapeHtml(s.address)}"></div>
@@ -850,7 +1161,7 @@ function renderSettings() {
         <div class="form-grid"><div class="field"><label>Baro Sicil</label><input class="input mono" name="barNo" value="${escapeHtml(s.barNo)}"></div><div class="field"><label>Arabuluculuk Sicil</label><input class="input mono" name="mediationNo" value="${escapeHtml(s.mediationNo)}"></div></div>
         <div><button class="btn btn-gold" type="submit">Bilgileri Kaydet</button></div>
       </form>
-      <div class="card"><div class="card-head"><h3>Denetim Kaydı (Audit Log)</h3></div><div class="table-wrap" style="max-height:480px;overflow-y:auto;"><table><thead><tr><th>Zaman</th><th>Kullanıcı</th><th>İşlem</th></tr></thead><tbody>${state.audit.slice(0, 20).map((a) => `<tr><td class="mono" style="font-size:11px;">${escapeHtml(a.at)}</td><td style="font-size:12px;">${escapeHtml(a.actor)}</td><td>${escapeHtml(a.action)}</td></tr>`).join("") || `<tr><td colspan="3" class="empty">Kayıt yok.</td></tr>`}</tbody></table></div></div>
+      <div class="card"><div class="card-head"><h3>Denetim Kaydı (Audit Log)</h3><button type="button" class="btn btn-outline btn-sm" id="exportAuditCsv2">CSV</button></div><div class="table-wrap" style="max-height:480px;overflow-y:auto;"><table><thead><tr><th>Zaman</th><th>Kullanıcı</th><th>İşlem</th></tr></thead><tbody>${state.audit.slice(0, 40).map((a) => `<tr><td class="mono" style="font-size:11px;white-space:nowrap;">${escapeHtml(a.at)}</td><td style="font-size:12px;">${escapeHtml(a.actor)}</td><td>${escapeHtml(a.action)}</td></tr>`).join("") || `<tr><td colspan="3" class="empty">Kayıt yok.</td></tr>`}</tbody></table></div></div>
     </div>
   `;
 }
@@ -860,11 +1171,27 @@ function openNewLeadModal() {
     box.querySelector("[data-cancel]").onclick = closeModal;
     box.querySelector("#mLeadForm").onsubmit = async (e) => {
       e.preventDefault(); const fd = new FormData(e.target);
-      const item = { id: "lead-" + Date.now(), ref: "OY-" + String(Date.now()).slice(-4), fullName: String(fd.get("fullName")).trim(), contact: String(fd.get("contact")).trim(), city: String(fd.get("city")).trim(), topic: String(fd.get("topic")), priority: String(fd.get("priority")), status: String(fd.get("status")), unread: true, tags: [], message: String(fd.get("message")).trim(), notes: [], createdAt: new Date().toISOString().slice(0, 10) };
-      if (mode === "cloud") await addDoc(collection(db, "submissions"), { ...item, serverTime: serverTimestamp() });
-      else { state.leads.unshift(item); selectedLeadId = item.id; }
+      const id = "lead-" + Date.now();
+      const payload = {
+        ref: "OY-" + String(Date.now()).slice(-4),
+        fullName: String(fd.get("fullName")).trim(),
+        contact: String(fd.get("contact")).trim(),
+        city: String(fd.get("city")).trim(),
+        topic: String(fd.get("topic")),
+        priority: String(fd.get("priority")),
+        status: String(fd.get("status")),
+        unread: true, tags: [], source: "dashboard",
+        message: String(fd.get("message")).trim(),
+        notes: [], createdAt: new Date().toISOString().slice(0, 10)
+      };
+      if (mode === "cloud") {
+        await setDoc(doc(db, "submissions", id), { ...payload, serverTime: serverTimestamp() }).catch(() => toast("Firestore yazma hatası.", true));
+      } else {
+        state.leads.unshift({ id, ...payload });
+        selectedLeadId = id;
+      }
       if (state.settings.soundEnabled) playChime();
-      logAudit(`Başvuru eklendi: ${item.fullName}`); persist(); closeModal(); render(); toast("Başvuru kaydedildi.");
+      logAudit(`Başvuru eklendi: ${payload.fullName}`); persist(); closeModal(); render(); toast("Başvuru kaydedildi.");
     };
   });
 }
@@ -875,23 +1202,202 @@ function openPortfolioModal(existing = null) {
     box.querySelector("#mPfForm").onsubmit = async (e) => {
       e.preventDefault(); const fd = new FormData(e.target);
       const data = { fileNo: String(fd.get("fileNo")).trim(), type: String(fd.get("type")), title: String(fd.get("title")).trim(), client: String(fd.get("client")).trim(), classes: String(fd.get("classes")).trim(), stage: String(fd.get("stage")), deadlineDate: String(fd.get("deadlineDate")), renewalDate: String(fd.get("renewalDate")), notes: String(fd.get("notes")).trim() };
-      if (existing) { Object.assign(existing, data); if (mode === "cloud") await updateDoc(doc(db, "portfolio", existing.id), data).catch(() => {}); logAudit(`Dosya güncellendi: ${data.fileNo}`); }
-      else { const item = { id: "pf-" + Date.now(), filingDate: new Date().toISOString().slice(0, 10), ...data }; if (mode === "cloud") await addDoc(collection(db, "portfolio"), item); else state.portfolio.unshift(item); logAudit(`Dosya eklendi: ${data.fileNo}`); }
+      if (existing) {
+        Object.assign(existing, data);
+        if (mode === "cloud") await updateDoc(doc(db, "portfolio", existing.id), data).catch(() => toast("Dosya güncellenemedi.", true));
+        logAudit(`Dosya güncellendi: ${data.fileNo}`);
+      } else {
+        const id = "pf-" + Date.now();
+        const payload = { filingDate: new Date().toISOString().slice(0, 10), ...data };
+        if (mode === "cloud") await setDoc(doc(db, "portfolio", id), payload).catch(() => toast("Dosya eklenemedi.", true));
+        else state.portfolio.unshift({ id, ...payload });
+        logAudit(`Dosya eklendi: ${data.fileNo}`);
+      }
       persist(); closeModal(); render(); toast(existing ? "Dosya güncellendi." : "Dosya eklendi.");
     };
   });
 }
 
-function openQuoteModal() {
-  openModal("Yeni Teklif ve Harç Kaydı", `<form id="mQForm" class="form-grid"><div class="field"><label>Müvekkil *</label><input class="input" name="client" required></div><div class="field"><label>Durum</label><select class="select" name="status"><option>Taslak</option><option>Gönderildi</option><option>Ödeme Bekliyor</option><option>Tahsil Edildi</option></select></div><div class="field full"><label>Konu *</label><input class="input" name="subject" required></div><div class="field"><label>Resmi Harç (₺)</label><input class="input mono" type="number" min="0" name="officialFee" value="0"></div><div class="field"><label>Vekalet Ücreti (₺)</label><input class="input mono" type="number" min="0" name="attorneyFee" value="0"></div><label class="full" style="display:flex;align-items:center;gap:8px;font-size:13px;"><input type="checkbox" name="includeVat" checked style="width:17px;height:17px;accent-color:var(--petrol);">Vekalet ücretine %${state.settings.vatRate} KDV ekle</label><div class="full" style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn btn-outline" data-cancel>İptal</button><button type="submit" class="btn btn-gold">Kaydet</button></div></form>`, (box) => {
+function openQuoteModal(existing = null) {
+  openModal(existing ? `Teklifi Düzenle — ${existing.no}` : "Yeni Teklif ve Harç Kaydı", `<form id="mQForm" class="form-grid"><div class="field"><label>Müvekkil *</label><input class="input" name="client" value="${escapeHtml(existing?.client || "")}" required></div><div class="field"><label>Durum</label><select class="select" name="status">${QUOTE_STATUSES.map((st) => `<option ${existing?.status === st ? "selected" : ""}>${st}</option>`).join("")}</select></div><div class="field full"><label>Konu *</label><input class="input" name="subject" value="${escapeHtml(existing?.subject || "")}" required></div><div class="field"><label>Resmi Harç (₺)</label><input class="input mono" type="number" min="0" step="0.01" name="officialFee" value="${escapeHtml(existing?.officialFee ?? 0)}"></div><div class="field"><label>Vekalet Ücreti (₺)</label><input class="input mono" type="number" min="0" step="0.01" name="attorneyFee" value="${escapeHtml(existing?.attorneyFee ?? 0)}"></div><label class="full" style="display:flex;align-items:center;gap:8px;font-size:13px;"><input type="checkbox" name="includeVat" ${(existing ? existing.includeVat : true) ? "checked" : ""} style="width:17px;height:17px;accent-color:var(--petrol);">Vekalet ücretine %${state.settings.vatRate} KDV ekle</label><div class="full" style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn btn-outline" data-cancel>İptal</button><button type="submit" class="btn btn-gold">${existing ? "Güncelle" : "Kaydet"}</button></div></form>`, (box) => {
     box.querySelector("[data-cancel]").onclick = closeModal;
     box.querySelector("#mQForm").onsubmit = async (e) => {
       e.preventDefault(); const fd = new FormData(e.target);
-      const item = { id: "q-" + Date.now(), no: "TKL-" + String(Date.now()).slice(-4), client: String(fd.get("client")).trim(), subject: String(fd.get("subject")).trim(), officialFee: Number(fd.get("officialFee") || 0), attorneyFee: Number(fd.get("attorneyFee") || 0), includeVat: fd.get("includeVat") === "on", status: String(fd.get("status")), date: new Date().toISOString().slice(0, 10) };
-      if (mode === "cloud") await addDoc(collection(db, "quotes"), item); else state.quotes.unshift(item);
-      logAudit(`Teklif oluşturuldu: ${item.no}`); persist(); closeModal(); render(); toast("Teklif kaydedildi.");
+      const data = {
+        client: String(fd.get("client")).trim(),
+        subject: String(fd.get("subject")).trim(),
+        officialFee: Number(fd.get("officialFee") || 0),
+        attorneyFee: Number(fd.get("attorneyFee") || 0),
+        includeVat: fd.get("includeVat") === "on",
+        status: String(fd.get("status"))
+      };
+      if (existing) {
+        Object.assign(existing, data);
+        if (mode === "cloud") await updateDoc(doc(db, "quotes", existing.id), data).catch(() => toast("Teklif güncellenemedi.", true));
+        logAudit(`Teklif güncellendi: ${existing.no}`);
+      } else {
+        const id = "q-" + Date.now();
+        const payload = { no: "TKL-" + String(Date.now()).slice(-4), ...data, date: new Date().toISOString().slice(0, 10) };
+        if (mode === "cloud") await setDoc(doc(db, "quotes", id), payload).catch(() => toast("Teklif kaydedilemedi.", true));
+        else state.quotes.unshift({ id, ...payload });
+        logAudit(`Teklif oluşturuldu: ${payload.no}`);
+      }
+      persist(); closeModal(); render(); toast(existing ? "Teklif güncellendi." : "Teklif kaydedildi.");
     };
   });
+}
+
+function openPostModal(existing = null) {
+  openModal(existing ? "Blog Yazısını Düzenle" : "Yeni Blog Yazısı", `
+    <form id="mPostForm" style="display:grid;gap:12px;">
+      <div class="field"><label>Başlık *</label><input class="input" name="title" value="${escapeHtml(existing?.title || "")}" required></div>
+      <div class="form-grid">
+        <div class="field"><label>Slug (URL)</label><input class="input mono" name="slug" value="${escapeHtml(existing?.slug || "")}" placeholder="otomatik-olusturulur"></div>
+        <div class="field"><label>Kategori</label><input class="input" name="category" value="${escapeHtml(existing?.category || "Marka Tescili")}"></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Durum</label><select class="select" name="status"><option value="published" ${(existing?.status !== "draft" && existing?.status !== "Taslak") ? "selected" : ""}>Yayında</option><option value="draft" ${(existing?.status === "draft" || existing?.status === "Taslak") ? "selected" : ""}>Taslak</option></select></div>
+        <div class="field"><label>Kapak Teması</label><select class="select" name="coverTheme">${COVER_THEMES.map((t) => `<option value="${t.key}" ${(existing?.coverTheme || "cobalt") === t.key ? "selected" : ""}>${t.label}</option>`).join("")}</select></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Yazar</label><input class="input" name="author" value="${escapeHtml(existing?.author || state.settings.lawyerName)}"></div>
+        <div class="field"><label>Tarih</label><input class="input" type="date" name="date" value="${escapeHtml(existing?.date || new Date().toISOString().slice(0, 10))}"></div>
+      </div>
+      <div class="field"><label>Kısa Özet *</label><input class="input" name="excerpt" value="${escapeHtml(existing?.excerpt || "")}" maxlength="220" placeholder="Kartlarda görünecek 1–2 cümlelik özet" required></div>
+      <div class="field"><label>İçerik (Markdown destekli) *</label><textarea class="textarea" name="content" rows="8" placeholder="## Başlık&#10;&#10;Bilgilendirici metin..." required>${escapeHtml(existing?.content || "")}</textarea></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;"><input type="checkbox" name="featured" ${existing?.featured ? "checked" : ""} style="width:17px;height:17px;accent-color:var(--petrol);">Blog arşivinde öne çıkan yazı olarak göster</label>
+      <div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn btn-outline" data-cancel>İptal</button><button class="btn btn-gold" type="submit">${existing ? "Güncelle" : "Kaydet"}</button></div>
+    </form>
+  `, (box) => {
+    box.querySelector("[data-cancel]").onclick = closeModal;
+    box.querySelector("#mPostForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const title = String(fd.get("title") || "").trim();
+      const content = String(fd.get("content") || "").trim();
+      const id = existing?.id || ("p-" + Date.now());
+      const post = {
+        slug: slugifyTr(String(fd.get("slug") || "").trim() || title),
+        title,
+        category: String(fd.get("category") || "Marka Tescili").trim(),
+        status: fd.get("status") === "draft" ? "draft" : "published",
+        coverTheme: String(fd.get("coverTheme") || "cobalt"),
+        author: String(fd.get("author") || state.settings.lawyerName).trim(),
+        date: String(fd.get("date") || new Date().toISOString().slice(0, 10)),
+        excerpt: String(fd.get("excerpt") || "").trim(),
+        content,
+        readTime: estimateReadTime(content),
+        featured: fd.get("featured") === "on"
+      };
+      if (mode === "cloud") {
+        await setDoc(doc(db, "posts", id), { ...post, serverTime: serverTimestamp() }).catch(() => toast("Firestore yazma hatası.", true));
+        await markPostsAuthoritative();
+      } else {
+        const list = readSharedBlogPosts();
+        const idx = list.findIndex((p) => (p.id || p.slug) === id);
+        const localObj = { id, ...post };
+        if (post.featured) list.forEach((p) => { p.featured = false; });
+        if (idx >= 0) list[idx] = localObj;
+        else list.unshift(localObj);
+        try { localStorage.setItem(BLOG_STORE_KEY, JSON.stringify(list)); } catch {}
+      }
+      logAudit(`Blog yazısı ${existing ? "güncellendi" : "eklendi"}: ${title}`);
+      closeModal(); render();
+      toast(mode === "cloud" ? `Yazı Firestore’a ${existing ? "güncellendi" : "kaydedildi"}.` : `Yazı ${existing ? "güncellendi" : "eklendi"}.`);
+    };
+  });
+}
+
+function openFaqModal(existing = null) {
+  openModal(existing ? "SSS Düzenle" : "Yeni SSS Kaydı", `<form id="mFaqForm" style="display:grid;gap:12px;"><div class="field"><label>Soru *</label><input class="input" name="q" value="${escapeHtml(existing?.q || "")}" required></div><div class="field"><label>Yanıt *</label><textarea class="textarea" name="a" rows="4" required>${escapeHtml(existing?.a || "")}</textarea></div><div class="field"><label>Durum</label><select class="select" name="status"><option value="published" ${(existing?.status !== "draft" && existing?.status !== "Taslak") ? "selected" : ""}>Yayında</option><option value="draft" ${(existing?.status === "draft" || existing?.status === "Taslak") ? "selected" : ""}>Taslak</option></select></div><div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn btn-outline" data-cancel>İptal</button><button class="btn btn-gold" type="submit">${existing ? "Güncelle" : "Kaydet"}</button></div></form>`, (box) => {
+    box.querySelector("[data-cancel]").onclick = closeModal;
+    box.querySelector("#mFaqForm").onsubmit = async (e) => {
+      e.preventDefault(); const fd = new FormData(e.target);
+      const id = existing?.id || ("f-" + Date.now());
+      const stRaw = String(fd.get("status"));
+      const item = { q: String(fd.get("q")).trim(), a: String(fd.get("a")).trim(), status: stRaw === "draft" ? "Taslak" : "Yayında" };
+      if (mode === "cloud") {
+        await setDoc(doc(db, "faqs", id), { q: item.q, a: item.a, status: stRaw === "draft" ? "draft" : "published" }).catch(() => toast("SSS kaydedilemedi.", true));
+      } else {
+        if (existing) Object.assign(existing, item);
+        else state.faqs.unshift({ id, ...item });
+      }
+      logAudit(`SSS ${existing ? "güncellendi" : "eklendi"}: ${item.q.slice(0, 40)}`);
+      persist(); closeModal(); render(); toast(existing ? "SSS güncellendi." : "SSS eklendi.");
+    };
+  });
+}
+
+function openTemplateModal(existing = null) {
+  openModal(existing ? "Şablonu Düzenle" : "Yeni E-posta Şablonu", `<form id="mTplForm" style="display:grid;gap:12px;"><div class="field"><label>Şablon Adı *</label><input class="input" name="name" value="${escapeHtml(existing?.name || "")}" required></div><div class="field"><label>Konu *</label><input class="input" name="subject" value="${escapeHtml(existing?.subject || "")}" required></div><div class="field"><label>Metin ({{AD}} ve {{REF}} kullanabilirsiniz) *</label><textarea class="textarea" name="body" rows="6" required>${escapeHtml(existing?.body || "")}</textarea></div><div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn btn-outline" data-cancel>İptal</button><button class="btn btn-gold" type="submit">${existing ? "Güncelle" : "Kaydet"}</button></div></form>`, (box) => {
+    box.querySelector("[data-cancel]").onclick = closeModal;
+    box.querySelector("#mTplForm").onsubmit = async (e) => {
+      e.preventDefault(); const fd = new FormData(e.target);
+      const id = existing?.id || ("tpl-" + Date.now());
+      const data = { name: String(fd.get("name")).trim(), subject: String(fd.get("subject")).trim(), body: String(fd.get("body")).trim() };
+      if (mode === "cloud") {
+        await setDoc(doc(db, "emailTemplates", id), data).catch(() => toast("Şablon kaydedilemedi.", true));
+      } else {
+        if (existing) Object.assign(existing, data);
+        else state.templates.push({ id, ...data });
+      }
+      persist(); closeModal(); render(); toast(existing ? "Şablon güncellendi." : "Şablon kaydedildi.");
+    };
+  });
+}
+
+function openAddAdminModal() {
+  openModal("Yetkili Kullanıcı Ekle", `<form id="mAdminForm" style="display:grid;gap:12px;"><div class="field"><label>E-posta Adresi *</label><input class="input" type="email" name="email" placeholder="ornek@alanadi.com" required></div><div class="field"><label>Ad Soyad</label><input class="input" name="displayName" placeholder="Av. ..."></div><div class="field"><label>Yetki Rolü</label><select class="select" name="role"><option value="admin">Yönetici (CRM + Portföy + Blog)</option><option value="editor">Editör (Yalnızca Blog ve SSS)</option><option value="superadmin">Süperadmin (Tam Yetki)</option></select></div><p style="font-size:12px;color:var(--muted);line-height:1.5;">Eklenen kullanıcı Google ile veya Firebase Auth e-posta hesabı doğrulandığında bu rolle giriş yapabilir.</p><div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn btn-outline" data-cancel>İptal</button><button class="btn btn-gold" type="submit">Yetkilendir</button></div></form>`, (box) => {
+    box.querySelector("[data-cancel]").onclick = closeModal;
+    box.querySelector("#mAdminForm").onsubmit = async (e) => {
+      e.preventDefault(); const fd = new FormData(e.target);
+      const email = String(fd.get("email") || "").trim().toLowerCase();
+      if (!email.includes("@")) return toast("Geçerli bir e-posta girin.", true);
+      const data = {
+        email,
+        displayName: String(fd.get("displayName") || "").trim(),
+        role: String(fd.get("role") || "admin"),
+        status: "active",
+        addedBy: currentUser?.email || "superadmin",
+        updatedAt: new Date().toISOString()
+      };
+      if (mode === "cloud") {
+        await setDoc(doc(db, "admins", email), data).catch(() => toast("Yetkili eklenemedi (Süperadmin gerekir).", true));
+      } else {
+        const idx = state.admins.findIndex((a) => (a.email || a.id) === email);
+        if (idx >= 0) state.admins[idx] = { id: email, ...data };
+        else state.admins.push({ id: email, ...data });
+      }
+      logAudit(`Yetkili eklendi: ${email} (${data.role})`);
+      persist(); closeModal(); render(); toast(`${email} yetkilendirildi.`);
+    };
+  });
+}
+
+async function markPostsAuthoritative() {
+  if (mode !== "cloud") return;
+  state.settings.postsAuthoritative = true;
+  await setDoc(doc(db, "settings", "public_bundle"), { postsAuthoritative: true }, { merge: true }).catch(() => {});
+}
+
+async function seedDefaultPostsToCloud() {
+  if (mode !== "cloud") return toast("Önce bulut oturumu açın.", true);
+  const defaults = Array.isArray(window.DEFAULT_BLOG_POSTS) ? window.DEFAULT_BLOG_POSTS : [];
+  if (!defaults.length) return toast("Varsayılan blog verisi bulunamadı.", true);
+  try {
+    let count = 0;
+    for (const p of defaults) {
+      const id = p.id || ("post-" + slugifyTr(p.slug || p.title));
+      const { id: _ignore, ...rest } = p;
+      await setDoc(doc(db, "posts", id), { ...rest, status: rest.status || "published", serverTime: serverTimestamp() }, { merge: true });
+      count += 1;
+    }
+    await markPostsAuthoritative();
+    logAudit(`${count} varsayılan blog yazısı Firestore’a aktarıldı.`);
+    toast(`${count} yazı Firestore’a aktarıldı.`);
+  } catch {
+    toast("Yazılar aktarılırken izin hatası oluştu.", true);
+  }
 }
 
 function openA4Quote(q) {
@@ -911,8 +1417,10 @@ function openEmailModal(lead = null, tpl = null) {
     const goSave = async (launch) => {
       const f = box.querySelector("#mEmForm"); const to = f.to.value.trim(), subject = f.subject.value.trim(), content = f.body.value.trim();
       if (!to || !subject) return;
-      const entry = { id: "em-" + Date.now(), to, subject, ref: lead?.ref || "", date: new Date().toISOString().slice(0, 10) };
-      if (mode === "cloud") await addDoc(collection(db, "emailLogs"), entry); else state.emails.unshift(entry);
+      const id = "em-" + Date.now();
+      const entry = { to, subject, ref: lead?.ref || "", date: new Date().toISOString().slice(0, 10) };
+      if (mode === "cloud") await setDoc(doc(db, "emailLogs", id), entry).catch(() => toast("Kayıt hatası.", true));
+      else state.emails.unshift({ id, ...entry });
       logAudit(`E-posta kaydı: ${to}`); persist();
       if (launch) window.open(`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(content)}`, "_blank");
       closeModal(); if (activeView === "emails") render(); toast("E-posta kaydedildi.");
@@ -927,9 +1435,13 @@ function openSearchPalette() {
     const input = box.querySelector("#gsInput"), res = box.querySelector("#gsResults");
     const run = () => {
       const q = input.value.trim().toLocaleLowerCase("tr-TR"); const hits = [];
-      Object.entries(VIEW_TITLES).forEach(([k, v]) => { if (!q || v.toLocaleLowerCase("tr-TR").includes(q)) hits.push({ label: v, sub: "Modüle Git", view: k }); });
+      Object.entries(VIEW_TITLES).forEach(([k, v]) => {
+        if (mode === "cloud" && currentRole === "editor" && !["overview", "cms", "seo", "access", "notifications"].includes(k)) return;
+        if (!q || v.toLocaleLowerCase("tr-TR").includes(q)) hits.push({ label: v, sub: "Modüle Git", view: k });
+      });
       state.leads.forEach((l) => { if (q && (`${l.fullName} ${l.ref}`).toLocaleLowerCase("tr-TR").includes(q)) hits.unshift({ label: l.fullName, sub: `Başvuru • ${l.ref}`, view: "inbox", id: l.id }); });
       state.portfolio.forEach((p) => { if (q && (`${p.title} ${p.fileNo} ${p.client}`).toLocaleLowerCase("tr-TR").includes(q)) hits.unshift({ label: p.title, sub: `Dosya • ${p.fileNo}`, view: "portfolio" }); });
+      getCmsPosts().forEach((p) => { if (q && (`${p.title} ${p.category}`).toLocaleLowerCase("tr-TR").includes(q)) hits.unshift({ label: p.title, sub: "Blog Yazısı", view: "cms" }); });
       res.innerHTML = hits.slice(0, 12).map((h) => `<button type="button" class="search-item" data-gs-view="${h.view}" data-gs-id="${escapeHtml(h.id || "")}"><strong>${escapeHtml(h.label)}</strong><span class="pill pill-muted">${escapeHtml(h.sub)}</span></button>`).join("") || `<div class="empty">Sonuç bulunamadı.</div>`;
       res.querySelectorAll("[data-gs-view]").forEach((b) => b.onclick = () => { if (b.dataset.gsId) selectedLeadId = b.dataset.gsId; closeModal(); go(b.dataset.gsView); });
     };
@@ -937,14 +1449,10 @@ function openSearchPalette() {
   });
 }
 
-const VIEW_TITLES = {
-  overview: "Genel Bakış", inbox: "Gelen Kutusu", crm: "CRM Panosu", clients: "Müvekkiller",
-  portfolio: "Dosya Portföyü", deadlines: "Süre ve Takvim", finance: "Teklif ve Harç",
-  emails: "E-posta ve İmza", cms: "Blog ve SSS", seo: "SEO ve GEO Skoru",
-  notifications: "Bildirimler", settings: "Ayarlar ve Yedek"
-};
-
 function go(view) {
+  if (mode === "cloud" && currentRole === "editor" && !["overview", "cms", "seo", "access", "notifications"].includes(view)) {
+    view = "cms";
+  }
   activeView = view;
   document.querySelectorAll(".sb-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
   $("tbTitle").textContent = VIEW_TITLES[view] || "Genel Bakış";
@@ -954,13 +1462,13 @@ function go(view) {
 
 function render() {
   const activeEl = document.activeElement;
-  const preserveId = activeEl && ["inboxSearchInput", "crmSearchInput", "pfSearchInput"].includes(activeEl.id) ? activeEl.id : null;
+  const preserveId = activeEl && ["inboxSearchInput", "crmSearchInput", "pfSearchInput", "cmsSearchInput"].includes(activeEl.id) ? activeEl.id : null;
   const selStart = preserveId ? activeEl.selectionStart : null;
   const selEnd = preserveId ? activeEl.selectionEnd : null;
   const views = {
     overview: renderOverview, inbox: renderInbox, crm: renderCrm, clients: renderClients,
     portfolio: renderPortfolio, deadlines: renderDeadlines, finance: renderFinance,
-    emails: renderEmails, cms: renderCms, seo: renderSeo,
+    emails: renderEmails, cms: renderCms, seo: renderSeo, access: renderAccess,
     notifications: renderNotifications, settings: renderSettings
   };
   const root = $("content"); root.innerHTML = (views[activeView] || renderOverview)();
@@ -974,6 +1482,14 @@ function render() {
   }
 }
 
+function saveSettingsPatch(patch) {
+  state.settings = { ...state.settings, ...patch };
+  if (mode === "cloud") {
+    setDoc(doc(db, "settings", "public_bundle"), patch, { merge: true }).catch(() => {});
+  }
+  persist();
+}
+
 function bindEvents(root) {
   const on = (id, fn) => { const el = root.querySelector("#" + id); if (el) el.addEventListener("click", fn); };
   root.querySelectorAll("[data-go]").forEach((el) => el.addEventListener("click", () => go(el.dataset.go)));
@@ -984,7 +1500,7 @@ function bindEvents(root) {
 
   on("heroAddLead", openNewLeadModal); on("addLeadInView", openNewLeadModal);
   on("heroAddPf", () => openPortfolioModal(null)); on("addPortfolioBtn", () => openPortfolioModal(null));
-  on("heroAddQuote", openQuoteModal); on("addQuoteBtn", openQuoteModal);
+  on("heroAddQuote", () => openQuoteModal(null)); on("addQuoteBtn", () => openQuoteModal(null));
   on("printReportBtn", openA4Report); on("composeEmailBtn", () => openEmailModal(null, null));
 
   on("customizeWidgetsBtn", () => {
@@ -997,12 +1513,14 @@ function bindEvents(root) {
   const crmInp = root.querySelector("#crmSearchInput"); if (crmInp) crmInp.addEventListener("input", () => { crmSearch = crmInp.value; render(); });
   const pfInp = root.querySelector("#pfSearchInput"); if (pfInp) pfInp.addEventListener("input", () => { pfSearch = pfInp.value; render(); });
   const pfSel = root.querySelector("#pfTypeSelect"); if (pfSel) pfSel.addEventListener("change", () => { pfFilterType = pfSel.value; render(); });
+  const cmsInp = root.querySelector("#cmsSearchInput"); if (cmsInp) cmsInp.addEventListener("input", () => { cmsSearch = cmsInp.value; render(); });
+  const cmsSel = root.querySelector("#cmsStatusSel"); if (cmsSel) cmsSel.addEventListener("change", () => { cmsStatusFilter = cmsSel.value; render(); });
 
   root.querySelectorAll("[data-bulk-id]").forEach((cb) => cb.addEventListener("change", () => { cb.checked ? bulkSelected.add(cb.dataset.bulkId) : bulkSelected.delete(cb.dataset.bulkId); render(); }));
   on("bulkClear", () => { bulkSelected.clear(); render(); });
   on("bulkMarkRead", () => { state.leads.forEach((l) => { if (bulkSelected.has(l.id)) { l.unread = false; if (mode === "cloud") updateDoc(doc(db, "submissions", l.id), { unread: false }).catch(() => {}); } }); bulkSelected.clear(); persist(); render(); toast("Okundu işaretlendi."); });
   on("bulkToQuoted", () => { state.leads.forEach((l) => { if (bulkSelected.has(l.id)) { l.status = "quoted"; if (mode === "cloud") updateDoc(doc(db, "submissions", l.id), { status: "quoted" }).catch(() => {}); } }); bulkSelected.clear(); persist(); render(); toast("Teklif aşamasına taşındı."); });
-  on("bulkDelete", () => { const ids = [...bulkSelected]; if (mode === "cloud") ids.forEach((id) => deleteDoc(doc(db, "submissions", id)).catch(() => {})); state.leads = state.leads.filter((l) => !bulkSelected.has(l.id)); bulkSelected.clear(); persist(); render(); toast("Seçili başvurular silindi."); });
+  on("bulkDelete", () => { const ids = [...bulkSelected]; if (mode === "cloud") ids.forEach((id) => deleteDoc(doc(db, "submissions", id)).catch(() => {})); state.leads = state.leads.filter((l) => !bulkSelected.has(l.id)); bulkSelected.clear(); logAudit(`${ids.length} başvuru toplu silindi.`); persist(); render(); toast("Seçili başvurular silindi."); });
 
   root.querySelectorAll("[data-pick-lead]").forEach((el) => el.addEventListener("click", () => {
     selectedLeadId = el.dataset.pickLead; const item = state.leads.find((l) => l.id === selectedLeadId);
@@ -1028,11 +1546,12 @@ function bindEvents(root) {
   }));
   root.querySelectorAll("[data-convert-lead]").forEach((btn) => btn.addEventListener("click", async () => {
     const lead = state.leads.find((l) => l.id === btn.dataset.convertLead); if (!lead) return;
-    const pf = { id: "pf-" + Date.now(), fileNo: "2026/" + String(Date.now()).slice(-5), title: `${lead.fullName} Dosyası`, client: lead.fullName, type: lead.topic === "patent" ? "Patent" : lead.topic === "tasarim" ? "Tasarım" : "Marka", classes: "", stage: "Şekli İnceleme", filingDate: new Date().toISOString().slice(0, 10), deadlineDate: dateOffset(60), renewalDate: dateOffset(3650), notes: `Kaynak: ${lead.ref}` };
+    const id = "pf-" + Date.now();
+    const pf = { fileNo: "2026/" + String(Date.now()).slice(-5), title: `${lead.fullName} Dosyası`, client: lead.fullName, type: lead.topic === "patent" ? "Patent" : lead.topic === "tasarim" ? "Tasarım" : "Marka", classes: "", stage: "Şekli İnceleme", filingDate: new Date().toISOString().slice(0, 10), deadlineDate: dateOffset(60), renewalDate: dateOffset(3650), notes: `Kaynak: ${lead.ref}` };
     if (mode === "cloud") {
-      await addDoc(collection(db, "portfolio"), pf).catch(() => toast("Firestore yazma hatası.", true));
+      await setDoc(doc(db, "portfolio", id), pf).catch(() => toast("Firestore yazma hatası.", true));
       await updateDoc(doc(db, "submissions", lead.id), { status: "filed" }).catch(() => {});
-    } else state.portfolio.unshift(pf);
+    } else state.portfolio.unshift({ id, ...pf });
     lead.status = "filed";
     logAudit(`Başvuru dosyaya dönüştürüldü: ${lead.ref} -> ${pf.fileNo}`); persist(); go("portfolio"); toast("Dosya portföyüne eklendi.");
   }));
@@ -1052,26 +1571,46 @@ function bindEvents(root) {
   });
 
   root.querySelectorAll("[data-edit-pf]").forEach((btn) => btn.addEventListener("click", () => openPortfolioModal(state.portfolio.find((p) => p.id === btn.dataset.editPf))));
-  root.querySelectorAll("[data-del-portfolio]").forEach((btn) => btn.addEventListener("click", () => { const id = btn.dataset.delPortfolio; if (mode === "cloud") deleteDoc(doc(db, "portfolio", id)).catch(() => {}); state.portfolio = state.portfolio.filter((p) => p.id !== id); persist(); render(); toast("Dosya silindi."); }));
+  root.querySelectorAll("[data-del-portfolio]").forEach((btn) => btn.addEventListener("click", () => { const id = btn.dataset.delPortfolio; if (mode === "cloud") deleteDoc(doc(db, "portfolio", id)).catch(() => {}); state.portfolio = state.portfolio.filter((p) => p.id !== id); logAudit("Portföy dosyası silindi."); persist(); render(); toast("Dosya silindi."); }));
   root.querySelectorAll("[data-ics-pf]").forEach((btn) => btn.addEventListener("click", () => { const p = state.portfolio.find((x) => x.id === btn.dataset.icsPf); if (p) exportIcs(`${p.title} (${p.fileNo})`, p.deadlineDate || p.renewalDate, `${p.client} • ${p.stage}`); }));
   root.querySelectorAll("[data-ics-raw]").forEach((btn) => btn.addEventListener("click", () => exportIcs(btn.dataset.icsRaw, btn.dataset.icsDate, btn.dataset.icsNote)));
-  root.querySelectorAll("[data-del-rem]").forEach((btn) => btn.addEventListener("click", () => { state.reminders = state.reminders.filter((r) => r.id !== btn.dataset.delRem); persist(); render(); toast("Hatırlatma silindi."); }));
+  root.querySelectorAll("[data-del-rem]").forEach((btn) => btn.addEventListener("click", () => {
+    const id = btn.dataset.delRem;
+    if (mode === "cloud") deleteDoc(doc(db, "reminders", id)).catch(() => {});
+    state.reminders = state.reminders.filter((r) => r.id !== id); persist(); render(); toast("Hatırlatma silindi.");
+  }));
   on("addReminderBtn", () => {
     openModal("Yeni Hatırlatma / Oturum", `<form id="mRemForm" class="form-grid"><div class="field full"><label>Başlık *</label><input class="input" name="title" required></div><div class="field"><label>Tür</label><select class="select" name="type"><option>Arabuluculuk</option><option>Geri Arama</option><option>Bülten İtirazı</option><option>Duruşma</option></select></div><div class="field"><label>Tarih *</label><input class="input" type="date" name="date" value="${dateOffset(7)}" required></div><div class="field full"><label>Not</label><input class="input" name="note"></div><div class="full" style="display:flex;justify-content:flex-end;"><button class="btn btn-gold" type="submit">Ekle</button></div></form>`, (box) => {
-      box.querySelector("#mRemForm").onsubmit = (e) => { e.preventDefault(); const fd = new FormData(e.target); state.reminders.unshift({ id: "rem-" + Date.now(), title: fd.get("title"), type: fd.get("type"), date: fd.get("date"), note: fd.get("note") }); persist(); closeModal(); render(); toast("Hatırlatma eklendi."); };
+      box.querySelector("#mRemForm").onsubmit = async (e) => {
+        e.preventDefault(); const fd = new FormData(e.target);
+        const id = "rem-" + Date.now();
+        const item = { title: String(fd.get("title")).trim(), type: String(fd.get("type")), date: String(fd.get("date")), note: String(fd.get("note") || "").trim() };
+        if (mode === "cloud") await setDoc(doc(db, "reminders", id), item).catch(() => toast("Hatırlatma kaydedilemedi.", true));
+        else state.reminders.unshift({ id, ...item });
+        logAudit(`Hatırlatma eklendi: ${item.title}`);
+        persist(); closeModal(); render(); toast("Hatırlatma eklendi.");
+      };
     });
   });
 
   root.querySelectorAll("[data-print-quote]").forEach((btn) => btn.addEventListener("click", () => openA4Quote(state.quotes.find((q) => q.id === btn.dataset.printQuote))));
-  root.querySelectorAll("[data-paid-quote]").forEach((btn) => btn.addEventListener("click", () => { const q = state.quotes.find((x) => x.id === btn.dataset.paidQuote); if (!q) return; q.status = "Tahsil Edildi"; if (mode === "cloud") updateDoc(doc(db, "quotes", q.id), { status: "Tahsil Edildi" }).catch(() => {}); logAudit(`Tahsilat işlendi: ${q.no}`); persist(); render(); toast("Tahsil edildi."); }));
-  root.querySelectorAll("[data-del-quote]").forEach((btn) => btn.addEventListener("click", () => { const id = btn.dataset.delQuote; if (mode === "cloud") deleteDoc(doc(db, "quotes", id)).catch(() => {}); state.quotes = state.quotes.filter((q) => q.id !== id); persist(); render(); toast("Teklif silindi."); }));
+  root.querySelectorAll("[data-edit-quote]").forEach((btn) => btn.addEventListener("click", () => openQuoteModal(state.quotes.find((q) => q.id === btn.dataset.editQuote))));
+  root.querySelectorAll("[data-quote-status]").forEach((sel) => sel.addEventListener("change", () => {
+    const q = state.quotes.find((x) => x.id === sel.dataset.quoteStatus); if (!q) return;
+    q.status = sel.value;
+    if (mode === "cloud") updateDoc(doc(db, "quotes", q.id), { status: sel.value }).catch(() => toast("Durum güncellenemedi.", true));
+    logAudit(`Teklif durumu: ${q.no} -> ${sel.value}`); persist(); render(); toast("Teklif durumu güncellendi.");
+  }));
+  root.querySelectorAll("[data-del-quote]").forEach((btn) => btn.addEventListener("click", () => { const id = btn.dataset.delQuote; if (mode === "cloud") deleteDoc(doc(db, "quotes", id)).catch(() => {}); state.quotes = state.quotes.filter((q) => q.id !== id); logAudit("Teklif silindi."); persist(); render(); toast("Teklif silindi."); }));
 
   root.querySelectorAll("[data-use-tpl]").forEach((btn) => btn.addEventListener("click", () => openEmailModal(null, state.templates.find((t) => t.id === btn.dataset.useTpl))));
-  on("addTemplateBtn", () => {
-    openModal("Yeni E-posta Şablonu", `<form id="mTplForm" style="display:grid;gap:12px;"><div class="field"><label>Şablon Adı *</label><input class="input" name="name" required></div><div class="field"><label>Konu *</label><input class="input" name="subject" required></div><div class="field"><label>Metin ({{AD}} ve {{REF}}) *</label><textarea class="textarea" name="body" required></textarea></div><div style="display:flex;justify-content:flex-end;"><button class="btn btn-gold" type="submit">Kaydet</button></div></form>`, (box) => {
-      box.querySelector("#mTplForm").onsubmit = (e) => { e.preventDefault(); const fd = new FormData(e.target); state.templates.push({ id: "tpl-" + Date.now(), name: fd.get("name"), subject: fd.get("subject"), body: fd.get("body") }); persist(); closeModal(); render(); toast("Şablon kaydedildi."); };
-    });
-  });
+  root.querySelectorAll("[data-edit-tpl]").forEach((btn) => btn.addEventListener("click", () => openTemplateModal(state.templates.find((t) => t.id === btn.dataset.editTpl))));
+  root.querySelectorAll("[data-del-tpl]").forEach((btn) => btn.addEventListener("click", () => {
+    const id = btn.dataset.delTpl;
+    if (mode === "cloud") deleteDoc(doc(db, "emailTemplates", id)).catch(() => {});
+    state.templates = state.templates.filter((t) => t.id !== id); persist(); render(); toast("Şablon silindi.");
+  }));
+  on("addTemplateBtn", () => openTemplateModal(null));
 
   on("copySigHtml", () => {
     if (!navigator.clipboard?.writeText) return toast("Tarayıcı kopyalama desteği kapalı.", true);
@@ -1082,62 +1621,103 @@ function bindEvents(root) {
     catch { toast("HTML Kodu Kopyala düğmesini kullanın."); }
   });
 
-  on("addPostBtn", () => {
-    openModal("Yeni Blog Yazısı", `<form id="mPostForm" style="display:grid;gap:12px;"><div class="field"><label>Başlık *</label><input class="input" name="title" required></div><div class="form-grid"><div class="field"><label>Kategori</label><input class="input" name="category" value="Marka Tescili"></div><div class="field"><label>Durum</label><select class="select" name="status"><option value="published">Yayında</option><option value="draft">Taslak</option></select></div></div><div class="field"><label>Kısa Özet</label><input class="input" name="excerpt" placeholder="Kartlarda görünecek özet"></div><div class="field"><label>İçerik (Markdown destekli)</label><textarea class="textarea" name="content" rows="6" placeholder="## Başlık&#10;&#10;Bilgilendirici metin..."></textarea></div><div style="display:flex;justify-content:flex-end;"><button class="btn btn-gold" type="submit">Kaydet</button></div></form>`, (box) => {
-      box.querySelector("#mPostForm").onsubmit = async (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const title = String(fd.get("title") || "").trim();
-        const id = "p-" + Date.now();
-        const post = {
-          id, slug: slugifyTr(title), title,
-          category: String(fd.get("category") || "Marka Tescili").trim(),
-          status: fd.get("status") === "draft" ? "draft" : "published",
-          excerpt: String(fd.get("excerpt") || "").trim(),
-          content: String(fd.get("content") || "").trim(),
-          author: state.settings.lawyerName,
-          coverTheme: "cobalt",
-          date: new Date().toISOString().slice(0, 10)
-        };
-        if (mode === "cloud") {
-          await setDoc(doc(db, "posts", id), { ...post, serverTime: serverTimestamp() }).catch(() => toast("Firestore yazma hatası.", true));
-        } else {
-          const list = readSharedBlogPosts();
-          list.unshift(post);
-          try { localStorage.setItem(BLOG_STORE_KEY, JSON.stringify(list)); } catch {}
-        }
-        logAudit(`Blog yazısı eklendi: ${title}`); closeModal(); render(); toast(mode === "cloud" ? "Yazı Firestore’a kaydedildi." : "Yazı ortak blog deposuna eklendi.");
-      };
-    });
-  });
-  root.querySelectorAll("[data-del-post]").forEach((btn) => btn.addEventListener("click", () => {
+  on("addPostBtn", () => openPostModal(null));
+  on("seedDefaultPostsBtn", seedDefaultPostsToCloud);
+  on("seedDefaultPostsBtn2", seedDefaultPostsToCloud);
+  root.querySelectorAll("[data-edit-post]").forEach((btn) => btn.addEventListener("click", () => {
+    const id = btn.dataset.editPost;
+    const found = getCmsPosts().find((p) => (p.id || p.slug) === id);
+    if (found) openPostModal(found);
+  }));
+  root.querySelectorAll("[data-toggle-post]").forEach((btn) => btn.addEventListener("click", async () => {
+    const id = btn.dataset.togglePost;
+    const list = getCmsPosts();
+    const target = list.find((p) => (p.id || p.slug) === id); if (!target) return;
+    const next = (target.status === "published" || target.status === "Yayında") ? "draft" : "published";
+    if (mode === "cloud") {
+      await updateDoc(doc(db, "posts", id), { status: next }).catch(() => toast("Durum güncellenemedi.", true));
+      await markPostsAuthoritative();
+    } else {
+      target.status = next;
+      try { localStorage.setItem(BLOG_STORE_KEY, JSON.stringify(list)); } catch {}
+    }
+    logAudit(`Blog durumu: ${target.title} -> ${next}`); render(); toast(next === "published" ? "Yazı yayına alındı." : "Yazı taslağa alındı.");
+  }));
+  root.querySelectorAll("[data-del-post]").forEach((btn) => btn.addEventListener("click", async () => {
     const id = btn.dataset.delPost;
-    if (mode === "cloud") deleteDoc(doc(db, "posts", id)).catch(() => {});
-    else {
+    if (mode === "cloud") {
+      await deleteDoc(doc(db, "posts", id)).catch(() => toast("Silme hatası.", true));
+      await markPostsAuthoritative();
+    } else {
       const list = readSharedBlogPosts().filter((p) => (p.id || p.slug) !== id);
       try { localStorage.setItem(BLOG_STORE_KEY, JSON.stringify(list)); } catch {}
     }
     logAudit("Blog yazısı silindi."); render(); toast("Yazı silindi.");
   }));
 
-  on("addFaqBtn", () => {
-    openModal("Yeni SSS Kaydı", `<form id="mFaqForm" style="display:grid;gap:12px;"><div class="field"><label>Soru *</label><input class="input" name="q" required></div><div class="field"><label>Yanıt *</label><textarea class="textarea" name="a" required></textarea></div><div style="display:flex;justify-content:flex-end;"><button class="btn btn-gold" type="submit">Kaydet</button></div></form>`, (box) => {
-      box.querySelector("#mFaqForm").onsubmit = async (e) => {
-        e.preventDefault(); const fd = new FormData(e.target);
-        const item = { id: "f-" + Date.now(), q: String(fd.get("q")).trim(), a: String(fd.get("a")).trim(), status: "Yayında" };
-        if (mode === "cloud") await setDoc(doc(db, "faqs", item.id), { ...item, status: "published" }).catch(() => {});
-        state.faqs.unshift(item); persist(); closeModal(); render(); toast("SSS eklendi.");
-      };
-    });
-  });
+  on("addFaqBtn", () => openFaqModal(null));
+  root.querySelectorAll("[data-edit-faq]").forEach((btn) => btn.addEventListener("click", () => openFaqModal(state.faqs.find((f) => f.id === btn.dataset.editFaq))));
+  root.querySelectorAll("[data-toggle-faq]").forEach((btn) => btn.addEventListener("click", async () => {
+    const f = state.faqs.find((x) => x.id === btn.dataset.toggleFaq); if (!f) return;
+    const nextPub = !(f.status === "published" || f.status === "Yayında");
+    f.status = nextPub ? "Yayında" : "Taslak";
+    if (mode === "cloud") await updateDoc(doc(db, "faqs", f.id), { status: nextPub ? "published" : "draft" }).catch(() => {});
+    persist(); render(); toast(nextPub ? "SSS yayında." : "SSS taslakta.");
+  }));
   root.querySelectorAll("[data-del-faq]").forEach((btn) => btn.addEventListener("click", () => {
     const id = btn.dataset.delFaq;
     if (mode === "cloud") deleteDoc(doc(db, "faqs", id)).catch(() => {});
-    state.faqs = state.faqs.filter((f) => f.id !== id); persist(); render(); toast("SSS silindi.");
+    state.faqs = state.faqs.filter((f) => f.id !== id); logAudit("SSS silindi."); persist(); render(); toast("SSS silindi.");
   }));
 
-  const urgentSel = root.querySelector("#urgentThreshSel"); if (urgentSel) urgentSel.addEventListener("change", () => { state.settings.urgentDays = Number(urgentSel.value); persist(); toast("Uyarı eşiği güncellendi."); });
-  const soundCb = root.querySelector("#soundToggle"); if (soundCb) soundCb.addEventListener("change", () => { state.settings.soundEnabled = soundCb.checked; persist(); });
+  on("addAdminBtn", openAddAdminModal);
+  root.querySelectorAll("[data-admin-role]").forEach((sel) => sel.addEventListener("change", async () => {
+    const id = sel.dataset.adminRole;
+    if (id === PRIMARY_SUPERADMIN_EMAIL) return;
+    const a = state.admins.find((x) => x.id === id); if (!a) return;
+    a.role = sel.value;
+    if (mode === "cloud") await updateDoc(doc(db, "admins", id), { role: sel.value, updatedAt: new Date().toISOString() }).catch(() => toast("Rol güncellenemedi.", true));
+    logAudit(`Yetki rolü değiştirildi: ${id} -> ${sel.value}`); persist(); render(); toast("Rol güncellendi.");
+  }));
+  root.querySelectorAll("[data-toggle-admin]").forEach((btn) => btn.addEventListener("click", async () => {
+    const id = btn.dataset.toggleAdmin;
+    if (id === PRIMARY_SUPERADMIN_EMAIL) return;
+    const a = state.admins.find((x) => x.id === id); if (!a) return;
+    const next = a.status === "disabled" ? "active" : "disabled";
+    a.status = next;
+    if (mode === "cloud") await updateDoc(doc(db, "admins", id), { status: next, updatedAt: new Date().toISOString() }).catch(() => toast("Durum güncellenemedi.", true));
+    logAudit(`Yetkili durumu: ${id} -> ${next}`); persist(); render(); toast(next === "active" ? "Hesap aktifleştirildi." : "Hesap durduruldu.");
+  }));
+  root.querySelectorAll("[data-del-admin]").forEach((btn) => btn.addEventListener("click", async () => {
+    const id = btn.dataset.delAdmin;
+    if (id === PRIMARY_SUPERADMIN_EMAIL) return toast("Ana süperadmin kaldırılamaz.", true);
+    if (mode === "cloud") await deleteDoc(doc(db, "admins", id)).catch(() => toast("Kaldırma hatası.", true));
+    state.admins = state.admins.filter((x) => x.id !== id);
+    logAudit(`Yetkili kaldırıldı: ${id}`); persist(); render(); toast("Yetkili kaldırıldı.");
+  }));
+
+  const cpForm = root.querySelector("#changePasswordForm");
+  if (cpForm) cpForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const cur = root.querySelector("#cpCurrent").value;
+    const nxt = root.querySelector("#cpNew").value;
+    const cnf = root.querySelector("#cpConfirm").value;
+    if (nxt.length < 8) return toast("Yeni şifre en az 8 karakter olmalıdır.", true);
+    if (nxt !== cnf) return toast("Yeni şifreler eşleşmiyor.", true);
+    try {
+      const cred = EmailAuthProvider.credential(currentUser.email, cur);
+      await reauthenticateWithCredential(currentUser, cred);
+      await updatePassword(currentUser, nxt);
+      cpForm.reset();
+      logAudit("Oturum şifresi güncellendi.");
+      toast("Şifreniz başarıyla güncellendi.");
+    } catch (err) {
+      toast(mapAuthError(err), true);
+    }
+  });
+
+  const urgentSel = root.querySelector("#urgentThreshSel"); if (urgentSel) urgentSel.addEventListener("change", () => { saveSettingsPatch({ urgentDays: Number(urgentSel.value) }); toast("Uyarı eşiği güncellendi."); });
+  const soundCb = root.querySelector("#soundToggle"); if (soundCb) soundCb.addEventListener("change", () => { saveSettingsPatch({ soundEnabled: soundCb.checked }); toast("Ses ayarı kaydedildi."); });
   on("testChimeBtn", playChime);
   on("reqNotifPermBtn", () => { if (!("Notification" in window)) return toast("Desteklenmiyor.", true); Notification.requestPermission().then((p) => toast(p === "granted" ? "İzin verildi." : "İzin reddedildi.")); });
 
@@ -1149,14 +1729,20 @@ function bindEvents(root) {
   on("exportPortfolioCsv", () => csvDownload("portfoy.csv", ["Dosya No", "İşaret/Buluş", "Müvekkil", "Tür", "Sınıf", "Aşama", "Kritik Tarih"], state.portfolio.map((p) => [p.fileNo, p.title, p.client, p.type, p.classes, p.stage, p.deadlineDate || p.renewalDate])));
   on("exportFinanceCsv", () => csvDownload("teklif-harc.csv", ["No", "Müvekkil", "Konu", "Harç", "Vekalet", "Genel Toplam", "Durum"], state.quotes.map((q) => { const t = quoteTotal(q); return [q.no, q.client, q.subject, t.official, t.attorney, t.grand, q.status]; })));
   on("exportClientsCsv", () => csvDownload("muvekkiller.csv", ["Müvekkil", "İletişim", "Şehir", "Başvuru", "Dosya", "Açık Bakiye"], buildClientList().map((c) => [c.name, c.contact, c.city, c.leads, c.files, c.balance])));
+  on("exportAuditCsv", () => csvDownload("denetim-log.csv", ["Zaman", "Kullanıcı", "İşlem"], state.audit.map((a) => [a.at, a.actor, a.action])));
+  on("exportAuditCsv2", () => csvDownload("denetim-log.csv", ["Zaman", "Kullanıcı", "İşlem"], state.audit.map((a) => [a.at, a.actor, a.action])));
   on("exportBackupBtn", () => { downloadFile(`yigitsozlu-yedek-${dateOffset(0)}.json`, JSON.stringify(state, null, 2), "application/json"); toast("JSON yedeği indirildi."); });
 
   const imp = root.querySelector("#importBackupInput");
   if (imp) imp.addEventListener("change", () => {
     const file = imp.files?.[0]; if (!file) return; const reader = new FileReader();
     reader.onload = () => {
-      try { const parsed = JSON.parse(String(reader.result)); if (!Array.isArray(parsed.leads)) throw new Error(); state = { ...makeSeedState(), ...parsed }; logAudit(`Yedek geri yüklendi: ${file.name}`); persist(); render(); toast("JSON yedeği geri yüklendi."); }
-      catch { toast("Geçersiz yedek dosyası.", true); }
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (!Array.isArray(parsed.leads)) throw new Error();
+        state = { ...makeSeedState(), ...parsed, isSampleSeeded: false };
+        logAudit(`Yedek geri yüklendi: ${file.name}`); persist(); render(); toast("JSON yedeği geri yüklendi.");
+      } catch { toast("Geçersiz yedek dosyası.", true); }
     };
     reader.readAsText(file);
   });
@@ -1164,39 +1750,244 @@ function bindEvents(root) {
   const sf = root.querySelector("#settingsForm");
   if (sf) sf.addEventListener("submit", async (e) => {
     e.preventDefault(); const fd = new FormData(sf);
-    state.settings = { ...state.settings, officeName: String(fd.get("officeName")).trim(), lawyerName: String(fd.get("lawyerName")).trim(), address: String(fd.get("address")).trim(), phone: String(fd.get("phone")).trim(), email: String(fd.get("email")).trim(), hours: String(fd.get("hours")).trim(), vatRate: Number(fd.get("vatRate") || 20), barNo: String(fd.get("barNo")).trim(), mediationNo: String(fd.get("mediationNo")).trim() };
-    if (mode === "cloud") await setDoc(doc(db, "settings", "public_bundle"), state.settings, { merge: true }).catch(() => {});
-    logAudit("Büro ayarları güncellendi."); persist(); toast("Ayarlar kaydedildi.");
+    const patch = {
+      officeName: String(fd.get("officeName")).trim(),
+      lawyerName: String(fd.get("lawyerName")).trim(),
+      address: String(fd.get("address")).trim(),
+      phone: String(fd.get("phone")).trim(),
+      email: String(fd.get("email")).trim(),
+      hours: String(fd.get("hours")).trim(),
+      vatRate: Number(fd.get("vatRate") || 20),
+      barNo: String(fd.get("barNo")).trim(),
+      mediationNo: String(fd.get("mediationNo")).trim()
+    };
+    state.settings = { ...state.settings, ...patch };
+    if (mode === "cloud") await setDoc(doc(db, "settings", "public_bundle"), patch, { merge: true }).catch(() => toast("Ayarlar kaydedilemedi.", true));
+    logAudit("Büro ayarları güncellendi."); persist(); toast("Ayarlar kaydedildi ve canlı siteye yansıtıldı.");
   });
 }
 
-function clearSubs() { unsubs.forEach((u) => { try { u(); } catch {} }); unsubs = []; }
-function showApp(userMode, user = null) {
-  mode = userMode; currentUser = user;
+function clearSubs() {
+  unsubs.forEach((u) => { try { u(); } catch {} });
+  unsubs = [];
+  submissionsLoadedOnce = false;
+  seenSubmissions = new Set();
+}
+
+async function resolveUserRole(user) {
+  const email = String(user.email || "").toLowerCase();
+  const tokenRes = await user.getIdTokenResult(true);
+  const claims = tokenRes?.claims || {};
+  currentClaims = claims;
+
+  if (claims.superadmin === true || claims.role === "superadmin" || (user.emailVerified && email === PRIMARY_SUPERADMIN_EMAIL)) {
+    return "superadmin";
+  }
+  if (claims.admin === true || claims.role === "admin") {
+    return "admin";
+  }
+  if (claims.role === "editor") {
+    return "editor";
+  }
+
+  // Fallback to Firestore /admins/{emailLower} role document
+  if (user.emailVerified && email) {
+    try {
+      const snap = await getDoc(doc(db, "admins", email));
+      if (snap.exists()) {
+        const d = snap.data() || {};
+        if (d.status !== "disabled" && ["superadmin", "admin", "editor"].includes(d.role)) {
+          return d.role;
+        }
+      }
+    } catch {}
+  }
+  return null;
+}
+
+function showApp(userMode, user = null, role = "local") {
+  mode = userMode; currentUser = user; currentRole = role;
   $("gate").hidden = true; $("app").hidden = false;
   const tbMode = $("tbMode");
-  if (mode === "cloud") { tbMode.textContent = "Anlık Senkron"; tbMode.classList.add("live"); $("sbUser").textContent = user?.email || "Yetkili Kullanıcı"; }
-  else { tbMode.textContent = "Yerel Önizleme"; tbMode.classList.remove("live"); $("sbUser").textContent = "Yerel Önizleme Modu"; }
+  if (mode === "cloud") {
+    tbMode.textContent = "Anlık Senkron";
+    tbMode.classList.add("live");
+    $("sbUser").textContent = user?.email || "Yetkili Kullanıcı";
+  } else {
+    tbMode.textContent = "Yerel Önizleme";
+    tbMode.classList.remove("live");
+    $("sbUser").textContent = "Yerel Önizleme Modu";
+  }
+  applyRoleBadges();
+  if (mode === "cloud" && role === "editor" && !["overview", "cms", "seo", "access", "notifications"].includes(activeView)) {
+    activeView = "cms";
+    $("tbTitle").textContent = VIEW_TITLES.cms;
+  }
   render();
 }
+
 function startCloudListeners() {
   clearSubs();
+  const canAdmin = isAdminRole();
+  const canSA = isSuperAdminRole();
+
   try {
-    unsubs.push(onSnapshot(query(collection(db, "submissions"), orderBy("serverTime", "desc")), (snap) => { state.leads = snap.docs.map((d) => ({ id: d.id, ...d.data() })); state.isSampleSeeded = false; render(); }, () => toast("Firestore izinlerini kontrol edin.", true)));
-    unsubs.push(onSnapshot(collection(db, "portfolio"), (snap) => { state.portfolio = snap.docs.map((d) => ({ id: d.id, ...d.data() })); render(); }, () => {}));
-    unsubs.push(onSnapshot(collection(db, "quotes"), (snap) => { state.quotes = snap.docs.map((d) => ({ id: d.id, ...d.data() })); render(); }, () => {}));
-    unsubs.push(onSnapshot(collection(db, "emailLogs"), (snap) => { state.emails = snap.docs.map((d) => ({ id: d.id, ...d.data() })); render(); }, () => {}));
-    unsubs.push(onSnapshot(collection(db, "posts"), (snap) => { state.cloudPosts = snap.docs.map((d) => ({ id: d.id, ...d.data() })); render(); }, () => {}));
-    unsubs.push(onSnapshot(collection(db, "faqs"), (snap) => { if (snap.docs.length) { state.faqs = snap.docs.map((d) => ({ id: d.id, ...d.data(), status: d.data().status === "published" ? "Yayında" : d.data().status })); render(); } }, () => {}));
+    if (canAdmin) {
+      unsubs.push(onSnapshot(collection(db, "submissions"), (snap) => {
+        const docs = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+        docs.sort((a, b) => toTimestampMs(b.serverTime || b.createdAt) - toTimestampMs(a.serverTime || a.createdAt));
+
+        if (submissionsLoadedOnce) {
+          const fresh = docs.filter((d) => !seenSubmissions.has(d.id) && d.unread);
+          if (fresh.length) {
+            if (state.settings.soundEnabled) playChime();
+            toast(`Yeni başvuru: ${fresh[0].fullName}`);
+            notifyDesktop("Yeni Başvuru — Yiğitsözlü Panel", `${fresh[0].fullName} (${fresh[0].ref || "Web"})`);
+          }
+        }
+        seenSubmissions = new Set(docs.map((d) => d.id));
+        submissionsLoadedOnce = true;
+
+        state.leads = docs;
+        state.isSampleSeeded = false;
+        scheduleSnapshotRender();
+      }, () => toast("Başvuru verisi izinleri kontrol edilmelidir.", true)));
+
+      unsubs.push(onSnapshot(collection(db, "portfolio"), (snap) => {
+        state.portfolio = snap.docs.map((d) => ({ ...d.data(), id: d.id }))
+          .sort((a, b) => String(b.filingDate || "").localeCompare(String(a.filingDate || "")));
+        scheduleSnapshotRender();
+      }, () => {}));
+
+      unsubs.push(onSnapshot(collection(db, "quotes"), (snap) => {
+        state.quotes = snap.docs.map((d) => ({ ...d.data(), id: d.id }))
+          .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+        scheduleSnapshotRender();
+      }, () => {}));
+
+      unsubs.push(onSnapshot(collection(db, "reminders"), (snap) => {
+        state.reminders = snap.docs.map((d) => ({ ...d.data(), id: d.id }))
+          .sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+        scheduleSnapshotRender();
+      }, () => {}));
+
+      unsubs.push(onSnapshot(collection(db, "emailLogs"), (snap) => {
+        state.emails = snap.docs.map((d) => ({ ...d.data(), id: d.id }))
+          .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+        scheduleSnapshotRender();
+      }, () => {}));
+
+      unsubs.push(onSnapshot(collection(db, "emailTemplates"), (snap) => {
+        state.templates = snap.docs.length
+          ? snap.docs.map((d) => ({ ...d.data(), id: d.id }))
+          : DEFAULT_TEMPLATES.map((t) => ({ ...t }));
+        scheduleSnapshotRender();
+      }, () => {}));
+    }
+
+    unsubs.push(onSnapshot(collection(db, "posts"), (snap) => {
+      state.cloudPosts = snap.docs.map((d) => ({ ...d.data(), id: d.id }))
+        .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+      scheduleSnapshotRender();
+    }, () => {}));
+
+    unsubs.push(onSnapshot(collection(db, "faqs"), (snap) => {
+      state.faqs = snap.docs.map((d) => {
+        const data = d.data() || {};
+        return { ...data, id: d.id, status: data.status === "draft" ? "Taslak" : "Yayında" };
+      });
+      scheduleSnapshotRender();
+    }, () => {}));
+
+    unsubs.push(onSnapshot(doc(db, "settings", "public_bundle"), (snap) => {
+      if (snap.exists()) {
+        state.settings = { ...state.settings, ...snap.data() };
+        scheduleSnapshotRender();
+      }
+    }, () => {}));
+
+    unsubs.push(onSnapshot(query(collection(db, "auditLogs"), orderBy("createdAt", "desc"), limit(100)), (snap) => {
+      state.audit = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+      scheduleSnapshotRender();
+    }, () => {}));
+
+    if (canSA) {
+      unsubs.push(onSnapshot(collection(db, "admins"), (snap) => {
+        state.admins = snap.docs.map((d) => ({ ...d.data(), id: d.id }))
+          .sort((a, b) => String(a.email || a.id).localeCompare(String(b.email || b.id)));
+        scheduleSnapshotRender();
+      }, () => {}));
+    }
   } catch {}
 }
-function showGateError(msg) { const el = $("gateError"); el.textContent = msg; el.classList.toggle("show", Boolean(msg)); }
 
-$("gatePwToggle").addEventListener("click", () => { const pw = $("gatePassword"); const show = pw.type === "password"; pw.type = show ? "text" : "password"; $("gatePwToggle").textContent = show ? "Gizle" : "Göster"; });
-$("gateEmailForm").addEventListener("submit", async (e) => { e.preventDefault(); showGateError(""); try { await signInWithEmailAndPassword(auth, $("gateEmail").value.trim(), $("gatePassword").value); } catch { showGateError("Giriş başarısız. Bilgilerinizi veya Auth ayarlarını kontrol edin."); } });
-$("gateGoogleBtn").addEventListener("click", async () => { showGateError(""); try { await signInWithPopup(auth, googleProvider); } catch { showGateError("Google girişi tamamlanamadı. Yerel Önizleme Modu ile inceleyebilirsiniz."); } });
-$("gateDemoBtn").addEventListener("click", () => { showGateError(""); state = loadLocalState(); showApp("local", null); });
-$("logoutBtn").addEventListener("click", async () => { clearSubs(); if (mode === "cloud") await signOut(auth).catch(() => {}); $("app").hidden = true; $("gate").hidden = false; currentUser = null; });
+function showGateError(msg) {
+  const el = $("gateError"); el.textContent = msg; el.classList.toggle("show", Boolean(msg));
+  if (msg) showGateInfo("");
+}
+function showGateInfo(msg) {
+  const el = $("gateInfo"); if (!el) return;
+  el.textContent = msg; el.classList.toggle("show", Boolean(msg));
+}
+
+$("gatePwToggle").addEventListener("click", () => {
+  const pw = $("gatePassword"); const show = pw.type === "password";
+  pw.type = show ? "text" : "password"; $("gatePwToggle").textContent = show ? "Gizle" : "Göster";
+});
+
+$("gateEmailForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); showGateError(""); showGateInfo("");
+  const btn = $("gateEmailBtn"); btn.disabled = true;
+  try {
+    isExplicitSignOut = false;
+    await signInWithEmailAndPassword(auth, $("gateEmail").value.trim(), $("gatePassword").value);
+  } catch (err) {
+    showGateError(mapAuthError(err));
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$("gateResetBtn").addEventListener("click", async () => {
+  showGateError(""); showGateInfo("");
+  const email = $("gateEmail").value.trim();
+  if (!email || !email.includes("@")) {
+    showGateError("Şifre sıfırlama bağlantısı için önce e-posta adresinizi yazın.");
+    $("gateEmail").focus();
+    return;
+  }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showGateInfo(`${email} adresine şifre sıfırlama bağlantısı gönderildi.`);
+  } catch (err) {
+    showGateError(mapAuthError(err));
+  }
+});
+
+$("gateGoogleBtn").addEventListener("click", async () => {
+  showGateError(""); showGateInfo("");
+  try {
+    isExplicitSignOut = false;
+    await signInWithPopup(auth, googleProvider);
+  } catch (err) {
+    showGateError(mapAuthError(err));
+  }
+});
+
+$("gateDemoBtn").addEventListener("click", () => {
+  showGateError(""); showGateInfo("");
+  state = loadLocalState();
+  showApp("local", null, "local");
+});
+
+$("logoutBtn").addEventListener("click", async () => {
+  isExplicitSignOut = true;
+  clearSubs();
+  if (mode === "cloud") await signOut(auth).catch(() => {});
+  $("app").hidden = true; $("gate").hidden = false;
+  currentUser = null; currentRole = "local"; currentClaims = {};
+  showGateError(""); showGateInfo("Oturum kapatıldı.");
+});
 
 document.querySelectorAll(".sb-btn").forEach((btn) => btn.addEventListener("click", () => go(btn.dataset.view)));
 $("menuToggle").addEventListener("click", () => { $("sidebar").classList.toggle("open"); $("sbBackdrop").classList.toggle("open"); });
@@ -1209,4 +2000,24 @@ document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && !$("app").hidden) { e.preventDefault(); openSearchPalette(); }
   if (e.key === "Escape" && !$("modalRoot").hidden) closeModal();
 });
-onAuthStateChanged(auth, (user) => { if (user) { showApp("cloud", user); startCloudListeners(); } });
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    clearSubs();
+    if (!isExplicitSignOut && mode !== "local") {
+      $("app").hidden = true; $("gate").hidden = false;
+    }
+    return;
+  }
+  const role = await resolveUserRole(user);
+  if (!role) {
+    clearSubs();
+    await signOut(auth).catch(() => {});
+    $("app").hidden = true; $("gate").hidden = false;
+    showGateError(`Erişim reddedildi: ${user.email || "Bu hesap"} yetkili süperadmin, yönetici veya editör listesinde değil.`);
+    return;
+  }
+  state = makeEmptyCloudState();
+  showApp("cloud", user, role);
+  startCloudListeners();
+});

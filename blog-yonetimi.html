@@ -9,12 +9,31 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./tokens.css?v=20261229b">
-  <link rel="stylesheet" href="./base.css?v=20261229b">
-  <link rel="stylesheet" href="./styles.css?v=20261229b">
-  <link rel="stylesheet" href="./blog-yonetimi.css?v=20261229b">
+  <link rel="stylesheet" href="./tokens.css?v=20261229c">
+  <link rel="stylesheet" href="./base.css?v=20261229c">
+  <link rel="stylesheet" href="./styles.css?v=20261229c">
+  <link rel="stylesheet" href="./blog-yonetimi.css?v=20261229c">
 </head>
 <body>
+  <!-- Auth Gate Overlay for Cloud Mode -->
+  <div id="blogGate" class="blog-gate" hidden>
+    <div class="blog-gate__card">
+      <div class="dash-brand__mark" style="margin:0 auto 14px;width:48px;height:48px;" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+      </div>
+      <h2>Blog Editörü Girişi</h2>
+      <p>Canlı Firestore blog yazılarını düzenlemek için yetkili süperadmin, yönetici veya editör hesabıyla giriş yapın.</p>
+      <div id="bgError" class="form-error" hidden></div>
+      <form id="bgForm" style="display:grid;gap:10px;text-align:left;">
+        <div class="field"><label for="bgEmail">E-posta</label><input id="bgEmail" type="email" autocomplete="username" placeholder="yetkili@alanadi.com" required></div>
+        <div class="field"><label for="bgPassword">Şifre</label><input id="bgPassword" type="password" autocomplete="current-password" placeholder="••••••••" required></div>
+        <button class="btn btn--primary" type="submit" style="width:100%;">Bulut Oturumu Aç</button>
+      </form>
+      <button id="bgLocalBtn" class="btn btn--secondary btn--compact" type="button" style="width:100%;margin-top:8px;">Yerel Modda Devam Et</button>
+      <div style="margin-top:12px;font-size:0.78rem;"><a href="/dashboard/">Yönetim Merkezine git</a> · <a href="./blog.html">Blogu görüntüle</a></div>
+    </div>
+  </div>
+
   <div class="dash-layout">
     <aside class="dash-sidebar" aria-label="Panel gezinme">
       <a class="dash-brand" href="./index.html">
@@ -65,6 +84,7 @@
       </nav>
 
       <div class="dash-sidebar__foot">
+        <a class="dash-nav__item" href="/dashboard/">Yönetim Merkezi ↗</a>
         <a class="dash-nav__item" href="./blog.html">Blog Sayfasını Aç ↗</a>
         <a class="dash-nav__item" href="./index.html">Ana Sayfaya Dön ↗</a>
       </div>
@@ -82,11 +102,13 @@
         </div>
       </div>
 
-      <div class="storage-banner" role="note">
-        <div>
-          <strong>Yerel Mod (tarayıcı hafızası):</strong> Sunucu/veritabanı bağlantısı henüz tanımlı olmadığından eklenen yazılar bu tarayıcıda saklanır. Tüm ziyaretçilerde görünmesi için <strong>blog-data.js İndir</strong> ile dosyayı güncelleyip Firebase’e yükleyebilirsiniz.
+      <div class="storage-banner" role="note" data-storage-banner>
+        <div data-storage-text>
+          <strong>Oturum kontrol ediliyor…</strong> Bulut senkronu için Firebase Auth ile giriş yapın.
         </div>
         <div class="storage-banner__actions">
+          <button class="icon-btn" type="button" data-auth-login hidden>Bulut Girişi</button>
+          <button class="icon-btn" type="button" data-auth-logout hidden>Çıkış</button>
           <button class="icon-btn" type="button" data-export-js>blog-data.js İndir</button>
           <button class="icon-btn" type="button" data-export-json>JSON İndir</button>
           <button class="icon-btn" type="button" data-import-trigger>JSON Yükle</button>
@@ -284,8 +306,8 @@
 
   <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-  <script src="./blog-data.js?v=20261229b" defer></script>
-  <script src="./blog-store.js?v=20261229b" defer></script>
-  <script src="./blog-yonetimi.js?v=20261229b" defer></script>
+  <script src="./blog-data.js?v=20261229c" defer></script>
+  <script src="./blog-store.js?v=20261229c" defer></script>
+  <script type="module" src="./blog-yonetimi.js?v=20261229c"></script>
 </body>
 </html>

@@ -664,3 +664,46 @@
     flex: 1 1 auto;
   }
 }
+
+/* Auth Gate Overlay */
+.blog-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(11, 38, 46, 0.72);
+  backdrop-filter: blur(8px);
+}
+.blog-gate[hidden] { display: none !important; }
+.blog-gate__card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  padding: 30px 26px;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+.blog-gate__card h2 {
+  font-size: 1.4rem;
+  color: var(--color-ink);
+  margin-bottom: 6px;
+}
+.blog-gate__card p {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+.blog-gate__card a {
+  color: var(--color-teal);
+  font-weight: 600;
+  text-decoration: none;
+}
+.storage-banner.is-cloud {
+  background: var(--color-status-ok-soft);
+  border-color: rgba(15, 118, 110, 0.28);
+}

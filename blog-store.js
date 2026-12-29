@@ -97,6 +97,7 @@
 
   const CLOUD_PROJECT_ID = 'markapatent-68356';
   let cloudPostsCache = null;
+  let cloudPostsAuthoritative = false;
 
   const isLocalModified = () => {
     try {
@@ -107,6 +108,9 @@
   };
 
   const getAll = () => {
+    if (Array.isArray(cloudPostsCache) && cloudPostsAuthoritative) {
+      return sortPosts(cloudPostsCache);
+    }
     const stored = readRaw();
     if (stored !== null) return sortPosts(stored);
     if (Array.isArray(cloudPostsCache) && cloudPostsCache.length) {
@@ -115,6 +119,12 @@
       return sortPosts(Array.from(merged.values()));
     }
     return sortPosts(getDefaults());
+  };
+
+  const setCloudPosts = (docs, authoritative = false) => {
+    cloudPostsCache = Array.isArray(docs) ? docs.map(normalizePost) : [];
+    cloudPostsAuthoritative = Boolean(authoritative);
+    window.dispatchEvent(new CustomEvent('yigitsozlu:posts-updated'));
   };
 
   // Non-blocking Firestore public REST sync for published posts (matches firestore.rules)
@@ -127,27 +137,35 @@
     return undefined;
   };
 
-  const syncFromCloud = async () => {
-    if (isLocalModified()) return getAll();
+  const syncFromCloud = async (opts = {}) => {
+    if (!opts.force && isLocalModified()) return getAll();
     try {
-      const url = `https://firestore.googleapis.com/v1/projects/${CLOUD_PROJECT_ID}/databases/(default)/documents:runQuery`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          structuredQuery: {
-            from: [{ collectionId: 'posts' }],
-            where: {
-              fieldFilter: {
-                field: { fieldPath: 'status' },
-                op: 'EQUAL',
-                value: { stringValue: 'published' }
-              }
-            },
-            limit: 50
-          }
+      const base = `https://firestore.googleapis.com/v1/projects/${CLOUD_PROJECT_ID}/databases/(default)/documents`;
+      const [bundleRes, res] = await Promise.all([
+        fetch(`${base}/settings/public_bundle`).catch(() => null),
+        fetch(`${base}:runQuery`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            structuredQuery: {
+              from: [{ collectionId: 'posts' }],
+              where: {
+                fieldFilter: {
+                  field: { fieldPath: 'status' },
+                  op: 'EQUAL',
+                  value: { stringValue: 'published' }
+                }
+              },
+              limit: 100
+            }
+          })
         })
-      });
+      ]);
+      let isAuth = false;
+      if (bundleRes && bundleRes.ok) {
+        const bJson = await bundleRes.json();
+        isAuth = Boolean(fromFsVal(bJson?.fields?.postsAuthoritative));
+      }
       if (!res.ok) return getAll();
       const rows = await res.json();
       const docs = (Array.isArray(rows) ? rows : [])
@@ -171,8 +189,9 @@
             status: 'published'
           });
         });
-      if (docs.length) {
+      if (docs.length || isAuth) {
         cloudPostsCache = docs;
+        cloudPostsAuthoritative = isAuth;
         window.dispatchEvent(new CustomEvent('yigitsozlu:posts-updated'));
       }
     } catch {
@@ -430,6 +449,7 @@
     getById,
     getCategories,
     syncFromCloud,
+    setCloudPosts,
     save,
     remove,
     toggleStatus,

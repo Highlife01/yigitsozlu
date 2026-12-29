@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/dashboard/dashboard.css?v=20261229b">
+  <link rel="stylesheet" href="/dashboard/dashboard.css?v=20261229c">
 </head>
 <body>
   <!-- Auth Gate -->
@@ -20,17 +20,21 @@
         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4" stroke="#f2be2d"/></svg>
       </div>
       <h1>Yiğitsözlü Yönetim Merkezi</h1>
-      <p>Av. Oğuz Yiğitsözlü CRM, Marka/Patent Portföyü, Süre Takibi, Finans ve İletişim Suite’i.</p>
+      <p>Av. Oğuz Yiğitsözlü CRM, Marka/Patent Portföyü, Süre Takibi, Finans ve Yetki Suite’i.</p>
 
       <div id="gateError" class="gate-alert" role="alert"></div>
+      <div id="gateInfo" class="gate-info" role="status"></div>
 
       <form id="gateEmailForm" class="gate-form" autocomplete="on">
         <div class="field">
           <label for="gateEmail">E-posta Adresi</label>
-          <input id="gateEmail" name="email" type="email" class="input" autocomplete="username" placeholder="avukat@alanadi.av.tr" required>
+          <input id="gateEmail" name="email" type="email" class="input" autocomplete="username" placeholder="yetkili@alanadi.com" required>
         </div>
         <div class="field">
-          <label for="gatePassword">Şifre</label>
+          <div class="gate-label-row">
+            <label for="gatePassword">Şifre</label>
+            <button id="gateResetBtn" type="button" class="gate-link-btn">Şifremi unuttum</button>
+          </div>
           <div class="pw-wrap">
             <input id="gatePassword" name="password" type="password" class="input" autocomplete="current-password" placeholder="••••••••" required>
             <button id="gatePwToggle" type="button" class="pw-toggle" aria-label="Şifreyi göster">Göster</button>
@@ -49,7 +53,7 @@
       <button id="gateDemoBtn" type="button" class="btn btn-outline btn-block" style="margin-top: 10px;">
         Yerel Önizleme Modunda Aç
       </button>
-      <p class="gate-note">Yerel mod verileri yalnızca bu tarayıcıda saklanır. Bulut senkronu için Firebase Auth ile giriş yapın.</p>
+      <p class="gate-note">Yalnızca yetkili süperadmin, yönetici ve editör hesapları bulut verilerine erişebilir. Yerel önizleme verileri yalnızca bu tarayıcıda tutulur.</p>
 
       <div class="gate-foot">
         <a href="/">Ana sayfaya dön</a>
@@ -145,6 +149,13 @@
         </button>
 
         <div class="sb-group">Sistem</div>
+        <button class="sb-btn" type="button" data-view="access">
+          <span class="sb-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            Yetki ve Güvenlik
+          </span>
+          <span id="sbAdminsCount" class="sb-badge muted" hidden>0</span>
+        </button>
         <button class="sb-btn" type="button" data-view="notifications">
           <span class="sb-btn-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -162,7 +173,10 @@
       <div class="sb-foot">
         <a href="/" class="sb-site-link">Canlı siteyi görüntüle</a>
         <a href="/blog-yonetimi.html" class="sb-site-link subtle">Klasik blog editörü</a>
-        <div id="sbUser" class="sb-user">Yerel Önizleme</div>
+        <div class="sb-user-row">
+          <div id="sbUser" class="sb-user">Yerel Önizleme</div>
+          <span id="sbRoleBadge" class="role-badge role-local">Yerel</span>
+        </div>
       </div>
     </aside>
 
@@ -174,6 +188,7 @@
           </button>
           <span id="tbTitle" class="tb-title">Genel Bakış</span>
           <span id="tbMode" class="tb-mode">Yerel Önizleme</span>
+          <span id="tbRole" class="role-badge role-local hide-sm" hidden>Yerel</span>
         </div>
         <div class="tb-right">
           <button id="globalSearchBtn" class="btn btn-outline btn-sm" type="button" title="Komut Paleti ve Arama (Ctrl+K)">
@@ -198,6 +213,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/dashboard/dashboard-suite.js?v=20261229b"></script>
+  <script src="/blog-data.js?v=20261229c"></script>
+  <script type="module" src="/dashboard/dashboard-suite.js?v=20261229c"></script>
 </body>
 </html>

@@ -9,6 +9,8 @@
       "firebase.json",
       ".firebaserc",
       "firestore.rules",
+      "scripts/**",
+      "dashboard/dashboard.js",
       "**/.*",
       "**/.*/**",
       ".hallmark/**",

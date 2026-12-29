@@ -603,20 +603,51 @@
     window.BlogStore.syncFromCloud?.();
   }
 
-  // Honest inquiry form validation
+  // Sync public contact placeholders (email, hours) from Firestore settings/public_bundle
+  const PUBLIC_PROJECT_ID = 'markapatent-68356';
+  fetch(`https://firestore.googleapis.com/v1/projects/${PUBLIC_PROJECT_ID}/databases/(default)/documents/settings/public_bundle`)
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => {
+      const f = data?.fields;
+      if (!f) return;
+      const emailVal = f.email?.stringValue?.trim();
+      const hoursVal = f.hours?.stringValue?.trim();
+      if (emailVal) {
+        document.querySelectorAll('[data-fill="email"]').forEach((el) => {
+          const a = document.createElement('a');
+          a.href = `mailto:${emailVal}`;
+          a.textContent = emailVal;
+          el.classList.remove('fill');
+          el.replaceChildren(a);
+        });
+      }
+      if (hoursVal) {
+        document.querySelectorAll('[data-fill="hours"]').forEach((el) => {
+          el.classList.remove('fill');
+          el.textContent = hoursVal;
+        });
+      }
+    })
+    .catch(() => {});
+
+  // Inquiry form connected directly to Firestore REST commit (with REQUEST_TIME transform)
   const form = document.querySelector('form[data-endpoint]');
   if (form) {
     const help = document.getElementById('enquiry-help');
     const nameInput = document.getElementById('f-name');
     const contactInput = document.getElementById('f-contact');
+    const cityInput = document.getElementById('f-city');
     const messageInput = document.getElementById('f-message');
     const kvkkInput = document.getElementById('f-kvkk');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const submitLabel = submitBtn?.querySelector('span');
+    const origLabel = submitLabel ? submitLabel.textContent : '';
     [nameInput, contactInput, messageInput, kvkkInput].forEach((el) => {
       if (!el) return;
       el.addEventListener('input', () => el.removeAttribute('aria-invalid'));
       el.addEventListener('change', () => el.removeAttribute('aria-invalid'));
     });
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!help) return;
       const checks = [
@@ -638,19 +669,76 @@
         }
       }
       help.classList.remove('is-error');
-      if (!form.dataset.endpoint) {
-        help.textContent = 'Henüz gönderilmedi: bu form sunucuya bağlı değildir. Doğrudan 0322 352 55 45 numarasından ulaşabilirsiniz.';
-        return;
-      }
-      fetch(form.dataset.endpoint, { method: 'POST', body: new FormData(form) })
-        .then((res) => {
+      const fullName = nameInput.value.trim().slice(0, 120);
+      const contact = contactInput.value.trim().slice(0, 160);
+      const city = cityInput ? cityInput.value.trim().slice(0, 80) : '';
+      const topic = topicSelect ? String(topicSelect.value || 'diger').slice(0, 40) : 'diger';
+      const message = messageInput.value.trim().slice(0, 3000);
+      const refCode = `OY-${String(Date.now()).slice(-4)}`;
+      const docId = `sub-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitLabel) submitLabel.textContent = 'Gönderiliyor...';
+      help.textContent = '';
+
+      try {
+        if (form.dataset.endpoint === 'firestore') {
+          const docPath = `projects/${PUBLIC_PROJECT_ID}/databases/(default)/documents/submissions/${docId}`;
+          const res = await fetch(
+            `https://firestore.googleapis.com/v1/projects/${PUBLIC_PROJECT_ID}/databases/(default)/documents:commit`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                writes: [
+                  {
+                    update: {
+                      name: docPath,
+                      fields: {
+                        ref: { stringValue: refCode },
+                        fullName: { stringValue: fullName },
+                        contact: { stringValue: contact },
+                        city: { stringValue: city },
+                        topic: { stringValue: topic },
+                        priority: { stringValue: 'normal' },
+                        status: { stringValue: 'new' },
+                        unread: { booleanValue: true },
+                        source: { stringValue: 'web_form' },
+                        tags: { arrayValue: { values: [] } },
+                        notes: { arrayValue: { values: [] } },
+                        message: { stringValue: message },
+                        createdAt: { stringValue: todayIso }
+                      }
+                    },
+                    currentDocument: { exists: false },
+                    updateTransforms: [
+                      { fieldPath: 'serverTime', setToServerValue: 'REQUEST_TIME' }
+                    ]
+                  }
+                ]
+              })
+            }
+          );
+          if (!res.ok) throw new Error('Firestore error');
+          help.textContent = `Talebiniz alındı (Ref: ${refCode}). Menfaat çatışması kontrolü sonrasında sizinle iletişime geçilecektir.`;
+          showToast(`Talebiniz alındı (${refCode}).`);
+          form.reset();
+        } else if (!form.dataset.endpoint) {
+          help.textContent = 'Henüz gönderilmedi: bu form sunucuya bağlı değildir. Doğrudan 0322 352 55 45 numarasından ulaşabilirsiniz.';
+        } else {
+          const res = await fetch(form.dataset.endpoint, { method: 'POST', body: new FormData(form) });
           help.textContent = res.ok
             ? 'Talebiniz alındı. Çatışma kontrolü sonrası dönüş yapılacaktır.'
             : 'İletim sırasında bir sorun oluştu. Lütfen 0322 352 55 45 numarasından ulaşın.';
-        })
-        .catch(() => {
-          help.textContent = 'İletim sırasında bir sorun oluştu. Lütfen 0322 352 55 45 numarasından ulaşın.';
-        });
+        }
+      } catch {
+        help.classList.add('is-error');
+        help.textContent = 'İletim sırasında bir sorun oluştu. Lütfen 0322 352 55 45 numarasından doğrudan ulaşın.';
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitLabel) submitLabel.textContent = origLabel;
+      }
     });
   }
 })();

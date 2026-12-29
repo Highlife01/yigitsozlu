@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./tokens.css?v=20261229b">
-  <link rel="stylesheet" href="./base.css?v=20261229b">
-  <link rel="stylesheet" href="./styles.css?v=20261229b">
+  <link rel="stylesheet" href="./tokens.css?v=20261229c">
+  <link rel="stylesheet" href="./base.css?v=20261229c">
+  <link rel="stylesheet" href="./styles.css?v=20261229c">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -70,7 +70,6 @@
             <li><a class="nav__drawer-link" href="#nice-rehberi">Nice Rehberi <span class="mono" aria-hidden="true">→</span></a></li>
             <li><a class="nav__drawer-link" href="#surec">Süreç <span class="mono" aria-hidden="true">→</span></a></li>
             <li><a class="nav__drawer-link" href="./blog.html">Blog <span class="mono" aria-hidden="true">→</span></a></li>
-            <li><a class="nav__drawer-link" href="./blog-yonetimi.html">Blog Yönetimi <span class="mono" aria-hidden="true">→</span></a></li>
             <li><a class="nav__drawer-link" href="#iletisim">İletişim <span class="mono" aria-hidden="true">→</span></a></li>
           </ul>
           <div class="nav__drawer-foot">
@@ -923,7 +922,6 @@
             <h2 id="blog-title">Güncel blog yazıları.</h2>
           </div>
           <div class="blog-actions-row">
-            <a class="btn btn--secondary btn--compact" href="./blog-yonetimi.html">Blog Yönetimi</a>
             <a class="btn btn--primary btn--compact btn--icon-arrow" href="./blog.html">
               <span data-blog-count-label>Tüm yazılar (10)</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1082,10 +1080,10 @@
           </aside>
         </div>
 
-        <form class="enquiry" data-endpoint="" novalidate aria-labelledby="enquiry-title" data-reveal style="--reveal-delay: 80ms;">
+        <form class="enquiry" data-endpoint="firestore" novalidate aria-labelledby="enquiry-title" data-reveal style="--reveal-delay: 80ms;">
           <div class="enquiry__header">
             <h3 id="enquiry-title">Talep ve bilgi formu</h3>
-            <p class="enquiry__sub">Talebiniz menfaat çatışması kontrolünün ardından değerlendirilir.</p>
+            <p class="enquiry__sub">Talebiniz doğrudan güvenli büro kayıt sistemine iletilir.</p>
           </div>
 
           <div class="field-row">
@@ -1099,16 +1097,22 @@
             </div>
           </div>
 
-          <div class="field">
-            <label for="f-topic">Konu</label>
-            <select id="f-topic" name="topic">
-              <option value="marka">Marka tescili ve itiraz</option>
-              <option value="patent">Patent ve faydalı model</option>
-              <option value="tasarim">Endüstriyel tasarım</option>
-              <option value="telif">Telif ve haksız rekabet</option>
-              <option value="arabuluculuk">Arabuluculuk</option>
-              <option value="diger">Diğer hukuki konular</option>
-            </select>
+          <div class="field-row">
+            <div class="field">
+              <label for="f-topic">Konu</label>
+              <select id="f-topic" name="topic">
+                <option value="marka">Marka tescili ve itiraz</option>
+                <option value="patent">Patent ve faydalı model</option>
+                <option value="tasarim">Endüstriyel tasarım</option>
+                <option value="telif">Telif ve haksız rekabet</option>
+                <option value="arabuluculuk">Arabuluculuk</option>
+                <option value="diger">Diğer hukuki konular</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-city">Şehir (isteğe bağlı)</label>
+              <input id="f-city" name="city" type="text" autocomplete="address-level2" placeholder="Örn. Adana">
+            </div>
           </div>
 
           <div class="field">
@@ -1123,7 +1127,7 @@
 
           <div class="enquiry__actions">
             <button class="btn btn--primary btn--icon-arrow" type="submit">
-              <span>Talebi kontrol et</span>
+              <span>Talebi gönder</span>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="5" y1="12" x2="19" y2="12"></line>
                 <polyline points="12 5 19 12 12 19"></polyline>
@@ -1173,7 +1177,7 @@
             <li><a class="footer-col__link" href="#nice-rehberi">Nice 45 Sınıf Rehberi</a></li>
             <li><a class="footer-col__link" href="#surec">Tescil Süreci</a></li>
             <li><a class="footer-col__link" href="./blog.html">Blog (10 Yazı)</a></li>
-            <li><a class="footer-col__link" href="./blog-yonetimi.html">Blog Yönetim Paneli</a></li>
+            <li><a class="footer-col__link" href="/dashboard/">Yönetim Girişi</a></li>
           </ul>
         </div>
 
@@ -1203,8 +1207,8 @@
 
   <script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
   document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
-  <script src="./blog-data.js?v=20261229b" defer></script>
-  <script src="./blog-store.js?v=20261229b" defer></script>
-  <script src="./app.js?v=20261229b" defer></script>
+  <script src="./blog-data.js?v=20261229c" defer></script>
+  <script src="./blog-store.js?v=20261229c" defer></script>
+  <script src="./app.js?v=20261229c" defer></script>
 </body>
 </html>
