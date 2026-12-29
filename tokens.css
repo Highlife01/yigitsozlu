@@ -40,44 +40,51 @@
   --dur-med: 380ms;
   --dur-long: 600ms;
 
-  /* Palette: Architectural Alabaster + Deep Authority Navy + Precision Cobalt */
-  --color-bg: #f5f7fb;
+  /* Palette: Deep Petrol Slate + Executive Gold + Crisp Alabaster (matched to reference PDF) */
+  --color-bg: #f4f7f7;
   --color-surface: #ffffff;
-  --color-surface-2: #edf1f7;
-  --color-surface-3: #e2e8f2;
+  --color-surface-2: #eaf0f0;
+  --color-surface-3: #dce5e5;
 
-  --color-obsidian: #0a162c;
-  --color-obsidian-2: #10203d;
-  --color-obsidian-3: #172b4f;
-  --color-obsidian-border: rgba(255, 255, 255, 0.11);
-  --color-obsidian-border-strong: rgba(255, 255, 255, 0.2);
-  --color-obsidian-ink: #f4f7fc;
-  --color-obsidian-muted: #a7b6d0;
+  --color-obsidian: #0b262e;
+  --color-obsidian-2: #0f343e;
+  --color-obsidian-3: #144450;
+  --color-obsidian-border: rgba(255, 255, 255, 0.12);
+  --color-obsidian-border-strong: rgba(255, 255, 255, 0.22);
+  --color-obsidian-ink: #f4f8f8;
+  --color-obsidian-muted: #b0c7cb;
 
-  --color-ink: #0b1629;
-  --color-ink-2: #334259;
-  --color-muted: #56667e;
-  --color-border: rgba(11, 22, 41, 0.09);
-  --color-border-strong: rgba(11, 22, 41, 0.16);
+  --color-ink: #0d2128;
+  --color-ink-2: #314850;
+  --color-muted: #516a72;
+  --color-border: rgba(11, 38, 46, 0.09);
+  --color-border-strong: rgba(11, 38, 46, 0.16);
 
-  --color-accent: #1d4ed8;
-  --color-accent-hover: #1e40af;
-  --color-accent-soft: #eef4ff;
-  --color-accent-border: rgba(29, 78, 216, 0.24);
-  --color-accent-dark: #60a5fa;
-  --color-accent-dark-soft: rgba(59, 130, 246, 0.18);
-  --color-accent-ink: #ffffff;
+  /* Executive Gold primary accent (dark petrol text on gold for strong WCAG contrast) */
+  --color-accent: #efb419;
+  --color-accent-hover: #dfa40b;
+  --color-accent-text: #8c5e00;
+  --color-accent-soft: #fef8e6;
+  --color-accent-border: rgba(217, 155, 14, 0.38);
+  --color-accent-dark: #f2be2d;
+  --color-accent-dark-soft: rgba(242, 190, 45, 0.16);
+  --color-accent-ink: #0b262e;
+
+  /* Harmonious secondary Deep Teal accent */
+  --color-teal: #0f6e68;
+  --color-teal-soft: #e6f4f2;
+  --color-teal-border: rgba(15, 110, 104, 0.24);
 
   /* Restrained semantic status tokens */
   --color-status-ok: #0f766e;
-  --color-status-ok-soft: #ecfdf5;
-  --color-status-warn: #b45309;
-  --color-status-warn-soft: #fffbeb;
-  --color-error: #be2626;
+  --color-status-ok-soft: #e7f6f3;
+  --color-status-warn: #9a6000;
+  --color-status-warn-soft: #fef7e2;
+  --color-error: #b82a2a;
   --color-error-soft: #fef2f2;
-  --color-status-neutral: #475569;
-  --color-status-neutral-soft: #f1f5f9;
-  --color-focus: #2563eb;
+  --color-status-neutral: #475b61;
+  --color-status-neutral-soft: #eef2f3;
+  --color-focus: #0f6e68;
 
   /* Radii */
   --radius-xs: 6px;
@@ -88,10 +95,10 @@
   --radius-pill: 9999px;
 
   /* Elevation */
-  --shadow-xs: 0 1px 2px rgba(10, 22, 44, 0.04);
-  --shadow-sm: 0 2px 10px rgba(10, 22, 44, 0.05), 0 1px 2px rgba(10, 22, 44, 0.03);
-  --shadow-md: 0 12px 32px -8px rgba(10, 22, 44, 0.09), 0 2px 6px rgba(10, 22, 44, 0.03);
-  --shadow-lg: 0 26px 64px -18px rgba(10, 22, 44, 0.22), 0 4px 12px rgba(10, 22, 44, 0.06);
+  --shadow-xs: 0 1px 2px rgba(11, 38, 46, 0.04);
+  --shadow-sm: 0 2px 10px rgba(11, 38, 46, 0.05), 0 1px 2px rgba(11, 38, 46, 0.03);
+  --shadow-md: 0 12px 32px -8px rgba(11, 38, 46, 0.10), 0 2px 6px rgba(11, 38, 46, 0.03);
+  --shadow-lg: 0 26px 64px -18px rgba(11, 38, 46, 0.24), 0 4px 12px rgba(11, 38, 46, 0.06);
 
   /* Layout */
   --container: 1280px;

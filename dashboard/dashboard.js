@@ -1048,7 +1048,7 @@ function renderSeo() {
     ["Mobil Uyum ve Performans", "Aktif", true, "320px - 1920px arası taşma yok; yerel optimize edilmiş görseller."],
     ["TBB Reklam Yasağı Uyumu", "Aktif", true, "Abartılı vaat, sahte yorum ve sıralama iddiası içermez."],
     ["E-posta ve Çalışma Saatleri", state.settings.email && state.settings.hours ? "Tamam" : "Eksik", Boolean(state.settings.email && state.settings.hours), "Ayarlar bölümünden gerçek e-posta ve saatleri kaydedebilirsiniz."],
-    ["Gerçek Ofis / Portre Görselleri", "Öneri", false, "Mevcut temsili görsellerin gerçek fotoğraflarla değiştirilmesi önerilir."]
+    ["Portre ve Görseller", "Tamam", true, "Av. Oğuz Yiğitsözlü gerçek portre görseli aktif; mimari görsel isteğe bağlı ofis fotoğrafıyla güncellenebilir."]
   ];
 
   return `

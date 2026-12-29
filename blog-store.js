@@ -3,10 +3,10 @@
 
   const STORAGE_KEY = 'yigitsozlu_blog_posts_v1';
   const COVER_THEMES = [
-    { key: 'cobalt', label: 'Safir' },
-    { key: 'obsidian', label: 'Lacivert' },
-    { key: 'teal', label: 'Petrol' },
-    { key: 'indigo', label: 'İndigo' },
+    { key: 'cobalt', label: 'Petrol & Altın' },
+    { key: 'obsidian', label: 'Koyu Çam' },
+    { key: 'teal', label: 'Zümrüt' },
+    { key: 'indigo', label: 'Derin Teal' },
     { key: 'slate', label: 'Arduvaz' },
     { key: 'bronze', label: 'Bronz' }
   ];
@@ -309,47 +309,30 @@
     return headings;
   };
 
-  // Minimal crisp geometric SVG art per blog cover theme (unique, zero broken stock images)
+  // Bespoke 4K (3840x2160) architectural studio covers per blog theme
+  const THEME_IMAGES = {
+    cobalt: './images/cover-marka-4k.jpg',
+    obsidian: './images/cover-patent-4k.jpg',
+    bronze: './images/cover-tasarim-4k.jpg',
+    slate: './images/cover-rehber-4k.jpg',
+    teal: './images/cover-telif-4k.jpg',
+    indigo: './images/cover-uluslararasi-4k.jpg'
+  };
+
   const createCoverElement = (post, compact = false) => {
     const wrap = document.createElement('div');
-    wrap.className = `blog-cover blog-cover--${post.coverTheme || 'cobalt'}${compact ? ' blog-cover--compact' : ''}`;
+    const theme = post.coverTheme || 'cobalt';
+    wrap.className = `blog-cover blog-cover--${theme}${compact ? ' blog-cover--compact' : ''}`;
     wrap.setAttribute('aria-hidden', 'true');
 
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 360 200');
-    svg.setAttribute('fill', 'none');
-    svg.setAttribute('class', 'blog-cover__art');
-
-    const add = (tag, attrs) => {
-      const el = document.createElementNS(ns, tag);
-      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
-      svg.appendChild(el);
-    };
-
-    // Subtle architectural grid + theme motif
-    [60, 120, 180, 240, 300].forEach((x) => {
-      add('line', { x1: x, y1: 0, x2: x, y2: 200, stroke: 'currentColor', 'stroke-opacity': '0.1', 'stroke-width': '1' });
-    });
-    [50, 100, 150].forEach((y) => {
-      add('line', { x1: 0, y1: y, x2: 360, y2: y, stroke: 'currentColor', 'stroke-opacity': '0.1', 'stroke-width': '1' });
-    });
-
-    const theme = post.coverTheme || 'cobalt';
-    if (theme === 'obsidian' || theme === 'indigo') {
-      add('circle', { cx: 280, cy: 100, r: 62, stroke: 'currentColor', 'stroke-opacity': '0.28', 'stroke-width': '1.5' });
-      add('circle', { cx: 280, cy: 100, r: 38, stroke: 'currentColor', 'stroke-opacity': '0.42', 'stroke-width': '1.5' });
-      add('rect', { x: 256, y: 76, width: 48, height: 48, rx: 10, stroke: 'currentColor', 'stroke-opacity': '0.5', 'stroke-width': '1.5' });
-    } else if (theme === 'teal') {
-      add('rect', { x: 220, y: 40, width: 100, height: 100, rx: 20, stroke: 'currentColor', 'stroke-opacity': '0.28', 'stroke-width': '1.5' });
-      add('rect', { x: 245, y: 65, width: 100, height: 100, rx: 20, stroke: 'currentColor', 'stroke-opacity': '0.42', 'stroke-width': '1.5' });
-    } else if (theme === 'bronze') {
-      add('polygon', { points: '280,32 340,68 340,136 280,172 220,136 220,68', stroke: 'currentColor', 'stroke-opacity': '0.32', 'stroke-width': '1.5' });
-      add('polygon', { points: '280,58 318,80 318,124 280,146 242,124 242,80', stroke: 'currentColor', 'stroke-opacity': '0.45', 'stroke-width': '1.5' });
-    } else {
-      add('path', { d: 'M245 48 H315 V106 C315 135 280 156 280 156 C280 156 245 135 245 106 Z', stroke: 'currentColor', 'stroke-opacity': '0.42', 'stroke-width': '1.6' });
-      add('path', { d: 'M264 98 L276 110 L299 84', stroke: 'currentColor', 'stroke-opacity': '0.6', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-    }
+    const img = document.createElement('img');
+    img.className = 'blog-cover__img';
+    img.src = THEME_IMAGES[theme] || THEME_IMAGES.cobalt;
+    img.alt = '';
+    img.width = 3840;
+    img.height = 2160;
+    img.loading = 'lazy';
+    img.decoding = 'async';
 
     const cat = document.createElement('span');
     cat.className = 'blog-cover__tag';
@@ -359,7 +342,7 @@
     code.className = 'blog-cover__meta';
     code.textContent = post.readTime || '5 dk';
 
-    wrap.appendChild(svg);
+    wrap.appendChild(img);
     wrap.appendChild(cat);
     wrap.appendChild(code);
     return wrap;

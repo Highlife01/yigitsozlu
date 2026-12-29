@@ -60,10 +60,10 @@
   let selectedTheme = 'cobalt';
 
   const SWATCH_COLORS = {
-    cobalt: '#1d4ed8',
-    obsidian: '#0a162c',
+    cobalt: '#efb419',
+    obsidian: '#0b262e',
     teal: '#0f766e',
-    indigo: '#334195',
+    indigo: '#134e52',
     slate: '#334155',
     bronze: '#7c5832'
   };
@@ -78,7 +78,7 @@
         btn.setAttribute('aria-pressed', String(theme.key === selectedTheme));
         const dot = document.createElement('span');
         dot.className = 'swatch-option__dot';
-        dot.style.background = SWATCH_COLORS[theme.key] || '#1d4ed8';
+        dot.style.background = SWATCH_COLORS[theme.key] || '#0f6e68';
         btn.appendChild(dot);
         btn.appendChild(document.createTextNode(theme.label));
         btn.addEventListener('click', () => {
