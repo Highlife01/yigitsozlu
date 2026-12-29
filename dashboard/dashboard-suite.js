@@ -35,7 +35,7 @@ import {
   renderApplicationDetail,
   openNewTrademarkWizard,
   buildA4ApplicationHtml
-} from "./trademark-manager.js?v=20261229d";
+} from "./trademark-manager.js?v=20261229e";
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyAQFKOvkkd_zaRF36f0m3ee3mbeOv7UDXo",

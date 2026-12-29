@@ -46,13 +46,14 @@
   --color-surface-2: #eaf0f0;
   --color-surface-3: #dce5e5;
 
-  --color-obsidian: #0b262e;
-  --color-obsidian-2: #0f343e;
-  --color-obsidian-3: #144450;
-  --color-obsidian-border: rgba(255, 255, 255, 0.12);
-  --color-obsidian-border-strong: rgba(255, 255, 255, 0.22);
-  --color-obsidian-ink: #f4f8f8;
-  --color-obsidian-muted: #b0c7cb;
+  --color-obsidian: #0a2a33;
+  --color-obsidian-2: #0f3d48;
+  --color-obsidian-3: #15515e;
+  --color-obsidian-gradient: linear-gradient(135deg, #07222b 0%, #0d3b46 50%, #145460 100%);
+  --color-obsidian-border: rgba(145, 224, 218, 0.16);
+  --color-obsidian-border-strong: rgba(242, 190, 45, 0.34);
+  --color-obsidian-ink: #f4fbfb;
+  --color-obsidian-muted: #b8d6da;
 
   --color-ink: #0d2128;
   --color-ink-2: #314850;

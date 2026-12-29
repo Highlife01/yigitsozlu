@@ -9,7 +9,10 @@
 
 /* Sidebar */
 .dash-sidebar {
-  background: var(--color-obsidian);
+  background:
+    radial-gradient(280px 240px at 15% 0%, rgba(20, 184, 166, 0.24), transparent 72%),
+    radial-gradient(240px 200px at 85% 100%, rgba(242, 190, 45, 0.14), transparent 72%),
+    linear-gradient(180deg, #07222b 0%, #0b343f 56%, #0e4650 100%);
   color: var(--color-obsidian-ink);
   padding: 24px 18px;
   display: flex;
