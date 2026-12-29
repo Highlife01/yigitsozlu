@@ -2619,7 +2619,7 @@ a.office-address__val:hover {
   overflow: hidden;
   background: #1a4585;
   color: var(--color-obsidian-ink);
-  padding-block: var(--space-3xl) var(--space-xl);
+  padding-block: var(--space-3xl) 92px;
   border-top: 3px solid #c2410c;
 }
 
