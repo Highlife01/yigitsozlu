@@ -2,5 +2,49 @@ User-agent: *
 Allow: /
 Disallow: /dashboard/
 Disallow: /blog-yonetimi
+Disallow: /offline
+
+# Generative AI / Answer Engine Crawlers (GEO)
+User-agent: GPTBot
+Allow: /
+Disallow: /dashboard/
+Disallow: /blog-yonetimi
+Disallow: /offline
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /dashboard/
+Disallow: /blog-yonetimi
+Disallow: /offline
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /dashboard/
+Disallow: /blog-yonetimi
+Disallow: /offline
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /dashboard/
+Disallow: /blog-yonetimi
+Disallow: /offline
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /dashboard/
+Disallow: /blog-yonetimi
+Disallow: /offline
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /dashboard/
+Disallow: /blog-yonetimi
+Disallow: /offline
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /dashboard/
+Disallow: /blog-yonetimi
+Disallow: /offline
 
 Sitemap: https://markapatent-68356.web.app/sitemap.xml

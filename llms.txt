@@ -1,18 +1,39 @@
-# Av. Oğuz Yiğitsözlü — Hukuk ve Sınai Mülkiyet
+# Yiğitsözlü Marka Patent — Av. Oğuz Yiğitsözlü
 
-Adana Barosu’na kayıtlı (Sicil No: 2292, TBB Sicil No: 60397) Av. Oğuz Yiğitsözlü; 2003 yılından bu yana serbest avukatlık, TÜRKPATENT sicilli marka ve patent vekilliği ve uzman arabuluculuk (Sicil No: 5110) faaliyetleri yürütmektedir.
+> Adana Barosu’na kayıtlı (Sicil No: 2292, TBB Sicil No: 60397) Av. Oğuz Yiğitsözlü; 2003 yılından bu yana serbest avukatlık, TÜRKPATENT sicilli marka ve patent vekilliği ve uzman arabuluculuk (Sicil No: 5110) hizmeti sunmaktadır. EPATS üzerinden Türkiye geneli ve uluslararası süreçler çevrimiçi yürütülür.
 
-## İletişim
-- Adres: Kayalıbağ Mah. İnönü Cad. Günep Plaza Kat: 1 No: 103, Seyhan, Adana
-- Telefon: 0322 352 55 45
-- Eğitim: Marmara Üniversitesi Hukuk Fakültesi
+Tam yapılandırılmış bilgi dosyası: [llms-full.txt](https://markapatent-68356.web.app/llms-full.txt)
 
-## Çalışma Alanları
-- Marka tescili, ön araştırma, bülten itirazı, hükümsüzlük ve tecavüz davaları (6769 sayılı SMK)
-- Patent ve faydalı model başvuruları, yenilik araştırması, lisans ve ihlal süreçleri (SMK m. 82)
-- Endüstriyel tasarım tescili ve taklit uyuşmazlıkları (SMK m. 55)
-- Telif hakları ve haksız rekabet (5846 sayılı FSEK, 6102 sayılı TTK)
-- İş, ticaret ve tüketici hukuku alanlarında uzman arabuluculuk (6325 sayılı HUAK)
+## Temel Bilgiler ve İletişim
+- **Kurum Adı:** Yiğitsözlü Marka Patent (Av. Oğuz Yiğitsözlü)
+- **Eğitim:** Marmara Üniversitesi Hukuk Fakültesi
+- **Siciller:** Adana Barosu 2292 · TBB 60397 · Arabulucu Sicil 5110 · Mesleğe Başlama: 2003
+- **Adres:** Kayalıbağ Mah. İnönü Cad. Günep Plaza Kat: 1 No: 103, Seyhan, Adana, Türkiye
+- **Telefon:** +90 322 352 55 45
+- **WhatsApp:** +90 532 607 81 76
+- **E-posta:** info@yigitsozlupatent.com
+- **Hizmet Bölgesi:** Adana başta olmak üzere Türkiye geneli (EPATS çevrimiçi) ve uluslararası (WIPO / Madrid, EUIPO)
 
-## Bilgilendirme
-Bu site TBB Reklam Yasağı Yönetmeliği kapsamında yalnızca bilgilendirme amaçlıdır.
+## Ana Sayfalar
+- [Ana Sayfa](https://markapatent-68356.web.app/): Genel bakış, hızlı marka ön araştırma ve temel hizmetler.
+- [Hakkımızda](https://markapatent-68356.web.app/hakkimizda): Av. Oğuz Yiğitsözlü özgeçmişi, sicil bilgileri ve çalışma ilkeleri.
+- [Hizmetler](https://markapatent-68356.web.app/hizmetler): Marka tescili, patent ve faydalı model, endüstriyel tasarım, coğrafi işaret, telif ve uzman arabuluculuk.
+- [Marka Analiz Aracı](https://markapatent-68356.web.app/marka-analiz): 5 faktörlü ücretsiz marka ön analiz, benzerlik varyasyonları ve Nice sınıf kontrolü.
+- [Nice 45 Sınıf & Süreç Rehberi](https://markapatent-68356.web.app/rehber): Aranabilir 45 Nice sınıfı, 4 aşamalı TÜRKPATENT çizelgesi ve Sıkça Sorulan Sorular.
+- [Blog](https://markapatent-68356.web.app/blog): Marka, patent, tasarım, telif ve uluslararası tescil rehber yazıları.
+- [İletişim & Ön Değerlendirme](https://markapatent-68356.web.app/iletisim): Ofis bilgileri, harita ve güvenli ön değerlendirme talep formu.
+
+## Rehber Yazılar (Blog)
+- [Marka Tescili Öncesi Ön Araştırma Neden Kritik?](https://markapatent-68356.web.app/yazi?slug=marka-tescili-oncesi-on-arastirma-neden-kritik)
+- [Marka, Patent, Faydalı Model ve Tasarım Arasındaki Farklar](https://markapatent-68356.web.app/yazi?slug=marka-patent-faydali-model-ve-tasarim-farklari)
+- [Nice Sınıflandırması Nedir? Doğru Sınıf Seçim Rehberi](https://markapatent-68356.web.app/yazi?slug=nice-siniflandirmasi-dogru-sinif-secim-rehberi)
+- [Karıştırılma İhtimali ve Marka Benzerlik Kriterleri (SMK m. 6/1)](https://markapatent-68356.web.app/yazi?slug=karistirilma-ihtimali-ve-marka-benzerlik-kriterleri)
+- [Resmî Marka Bülteni Yayımı ve İtiraz Süreci Nasıl İşler?](https://markapatent-68356.web.app/yazi?slug=resmi-marka-bulteni-yayimi-ve-itiraz-sureci)
+- [Kelime Markası mı, Logo (Şekil) Markası mı?](https://markapatent-68356.web.app/yazi?slug=kelime-markasi-mi-logo-markasi-mi-tercih-edilmeli)
+- [Patent ve Faydalı Modelde Yenilik ve Tekniğin Bilinen Durumu](https://markapatent-68356.web.app/yazi?slug=patent-ve-faydali-modelde-yenilik-ve-teknigin-bilinen-durumu)
+- [Endüstriyel Tasarım Tescili ve Locarno Sınıflandırması](https://markapatent-68356.web.app/yazi?slug=endustriyel-tasarim-tescili-ve-locarno-siniflandirmasi)
+- [Yazılım ve Dijital Ürünlerde Telif, Marka ve Patent Stratejisi](https://markapatent-68356.web.app/yazi?slug=yazilim-ve-dijital-urunlerde-telif-marka-ve-patent)
+- [Uluslararası Marka Tescili: Madrid Protokolü (WIPO) ve EUIPO](https://markapatent-68356.web.app/yazi?slug=uluslararasi-marka-tescili-madrid-protokolu-ve-euipo)
+
+## Yasal Bilgilendirme
+Bu sitedeki bilgiler ve ön analiz araçları yalnızca genel bilgilendirme amaçlıdır; hukuki görüş, %100 kesin tescil sonucu veya vekalet ilişkisi oluşturmaz. TBB Reklam Yasağı Yönetmeliği kapsamında hazırlanmıştır.

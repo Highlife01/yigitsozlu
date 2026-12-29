@@ -47,6 +47,67 @@
     if (!post || (post.status === 'draft' && !allowDraft)) return false;
 
     document.title = `${post.title} | Yiğitsözlü Marka Patent`;
+    // Dynamic SEO / GEO tags + BlogPosting JSON-LD
+    const canonicalUrl = `https://markapatent-68356.web.app/yazi?slug=${encodeURIComponent(post.slug)}`;
+    const setMeta = (selector, attr, val) => {
+      const el = document.querySelector(selector);
+      if (el && val) el.setAttribute(attr, val);
+    };
+    setMeta('meta[name="description"]', 'content', post.excerpt);
+    setMeta('link[data-seo-canonical]', 'href', canonicalUrl);
+    setMeta('meta[property="og:title"]', 'content', `${post.title} | Yiğitsözlü Marka Patent`);
+    setMeta('meta[property="og:description"]', 'content', post.excerpt);
+    setMeta('meta[property="og:url"]', 'content', canonicalUrl);
+    setMeta('meta[name="twitter:title"]', 'content', `${post.title} | Yiğitsözlü Marka Patent`);
+    setMeta('meta[name="twitter:description"]', 'content', post.excerpt);
+
+    let ldEl = document.getElementById('article-jsonld');
+    if (!ldEl) {
+      ldEl = document.createElement('script');
+      ldEl.id = 'article-jsonld';
+      ldEl.type = 'application/ld+json';
+      document.head.appendChild(ldEl);
+    }
+    ldEl.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'BlogPosting',
+          headline: post.title,
+          description: post.excerpt,
+          datePublished: post.date,
+          dateModified: post.updatedAt || post.date,
+          inLanguage: 'tr-TR',
+          articleSection: post.category,
+          mainEntityOfPage: canonicalUrl,
+          url: canonicalUrl,
+          image: 'https://markapatent-68356.web.app/images/og-yigitsozlu.jpg',
+          author: {
+            '@type': 'Person',
+            name: post.author || 'Av. Oğuz Yiğitsözlü',
+            jobTitle: 'Avukat, Marka ve Patent Vekili, Uzman Arabulucu'
+          },
+          publisher: {
+            '@type': 'LegalService',
+            '@id': 'https://markapatent-68356.web.app/#firm',
+            name: 'Yiğitsözlü Marka Patent',
+            logo: {
+              '@type': 'ImageObject',
+              url: 'https://markapatent-68356.web.app/images/logo-yigitsozlu.png'
+            }
+          }
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: 'https://markapatent-68356.web.app/' },
+            { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://markapatent-68356.web.app/blog' },
+            { '@type': 'ListItem', position: 3, name: post.title, item: canonicalUrl }
+          ]
+        }
+      ]
+    });
+
     if (catEl) catEl.textContent = post.category;
     if (titleEl) titleEl.textContent = post.title;
     if (excerptEl) excerptEl.textContent = post.excerpt;
