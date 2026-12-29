@@ -27,6 +27,13 @@ import {
   deleteDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-functions.js";
+import {
+  getMailInboxUnreadCount,
+  triggerAutoMailSyncOnce,
+  renderSafirMailView,
+  bindSafirMailEvents
+} from "./safirmail.js?v=20261229p";
 import {
   TM_STEPS,
   calcAppProgress,
@@ -138,7 +145,8 @@ const VIEW_TITLES = {
   portfolio: "Dosya Portföyü",
   deadlines: "Süre ve Takvim",
   finance: "Teklif ve Harç",
-  emails: "E-posta ve İmza",
+  safirmail: "SafirMail (Posta)",
+  emails: "Şablon ve İmza",
   cms: "Blog ve SSS",
   seo: "SEO ve GEO Skoru",
   access: "Yetki ve Güvenlik",
@@ -156,6 +164,7 @@ const VIEW_HASH_MAP = {
   portfolio: "portfoy",
   deadlines: "sure-takvim",
   finance: "teklif-harc",
+  safirmail: "safirmail",
   emails: "eposta-imza",
   cms: "blog-sss",
   seo: "seo-geo",
@@ -358,7 +367,7 @@ function makeSeedState() {
       lawyerName: "Av. Oğuz Yiğitsözlü",
       address: "Kayalıbağ Mah. İnönü Cad. Günep Plaza Kat: 1 No: 103, Seyhan, Adana",
       phone: "0322 352 55 45",
-      email: "",
+      email: "info@yigitsozlupatent.com",
       hours: "",
       barNo: "2292",
       tbbNo: "60397",
@@ -392,6 +401,14 @@ function makeEmptyCloudState() {
     admins: [],
     applications: [],
     bulletinIndex: [],
+    mailMessages: [],
+    mailFolders: [],
+    mailContacts: [],
+    mailRules: [],
+    mailDrafts: [],
+    mailSettings: {},
+    mailSyncState: {},
+    mailAutoReplyState: {},
     audit: []
   };
 }
@@ -477,7 +494,31 @@ function mapAuthError(err) {
 
 const fbApp = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);
 const auth = getAuth(fbApp);
+const functionsClient = getFunctions(fbApp, "europe-west1");
 auth.languageCode = "tr";
+
+function buildMailCtx() {
+  return {
+    state,
+    mode,
+    isAdmin: isAdminRole,
+    soundEnabled: () => Boolean(state.settings?.soundEnabled),
+    playChime,
+    notifyDesktop,
+    toast,
+    openModal,
+    closeModal,
+    render,
+    renderIfMail: () => { if (activeView === "safirmail") render(); else updateSidebarBadges(); },
+    callFn: (name, data) => httpsCallable(functionsClient, name)(data),
+    saveDoc: (col, id, data, merge = false) => mode === "cloud"
+      ? setDoc(doc(db, col, id), data, { merge }).catch((err) => toast(`Kaydetme hatası: ${err?.message}`, true))
+      : Promise.resolve(toast("Canlı kayıt için Firebase girişi gerekli.", true)),
+    deleteDocByPath: (col, id) => mode === "cloud"
+      ? deleteDoc(doc(db, col, id)).catch((err) => toast(`Silme hatası: ${err?.message}`, true))
+      : Promise.resolve()
+  };
+}
 const db = getFirestore(fbApp);
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
@@ -563,6 +604,8 @@ function updateSidebarBadges() {
   const pEl = $("sbPortfolioCount"); if (pEl) { pEl.hidden = state.portfolio.length === 0; pEl.textContent = String(state.portfolio.length); }
   const sEl = $("sbUrgent"); if (sEl) { sEl.hidden = urgent === 0; sEl.textContent = String(urgent); }
   const aEl = $("sbAdminsCount"); if (aEl) { aEl.hidden = !state.admins.length; aEl.textContent = String(state.admins.length); }
+  const mailUnread = getMailInboxUnreadCount(state);
+  const mEl = $("sbMailUnread"); if (mEl) { mEl.hidden = mailUnread === 0; mEl.textContent = String(mailUnread); }
 }
 
 function applyRoleBadges() {
@@ -575,7 +618,7 @@ function applyRoleBadges() {
 
   const tbInbox = $("tbInboxBtn");
   if (tbInbox) tbInbox.hidden = mode === "cloud" && currentRole === "editor";
-  const adminOnlyViews = new Set(["applications", "appDetail", "inbox", "crm", "clients", "portfolio", "deadlines", "finance", "emails", "settings"]);
+  const adminOnlyViews = new Set(["applications", "appDetail", "bulletin", "safirmail", "inbox", "crm", "clients", "portfolio", "deadlines", "finance", "emails", "settings"]);
   document.querySelectorAll(".sb-btn").forEach((btn) => {
     const v = btn.dataset.view;
     if (mode === "cloud" && currentRole === "editor") {
@@ -1737,12 +1780,13 @@ function renderBulletinSearch() {
 
 function render() {
   const activeEl = document.activeElement;
-  const preserveId = activeEl && ["inboxSearchInput", "crmSearchInput", "pfSearchInput", "cmsSearchInput", "tmSearchInput", "bulSearchInput", "bulClassInput"].includes(activeEl.id) ? activeEl.id : null;
+  const preserveId = activeEl && ["inboxSearchInput", "crmSearchInput", "pfSearchInput", "cmsSearchInput", "tmSearchInput", "bulSearchInput", "bulClassInput", "smSearchInput", "smContactSearch"].includes(activeEl.id) ? activeEl.id : null;
   const selStart = preserveId ? activeEl.selectionStart : null;
   const selEnd = preserveId ? activeEl.selectionEnd : null;
   const views = {
     overview: renderOverview, applications: renderApplicationsView, appDetail: renderAppDetailView,
     bulletin: renderBulletinSearch,
+    safirmail: () => renderSafirMailView(buildMailCtx()),
     inbox: renderInbox, crm: renderCrm, clients: renderClients,
     portfolio: renderPortfolio, deadlines: renderDeadlines, finance: renderFinance,
     emails: renderEmails, cms: renderCms, seo: renderSeo, access: renderAccess,
@@ -1769,6 +1813,7 @@ function saveSettingsPatch(patch) {
 
 function bindEvents(root) {
   const on = (id, fn) => { const el = root.querySelector("#" + id); if (el) el.addEventListener("click", fn); };
+  if (activeView === "safirmail") bindSafirMailEvents(root, buildMailCtx());
   root.querySelectorAll("[data-go]").forEach((el) => el.addEventListener("click", () => go(el.dataset.go)));
   root.querySelectorAll("[data-range]").forEach((el) => el.addEventListener("click", () => { rangeFilter = el.dataset.range; render(); }));
   root.querySelectorAll("[data-inbox-filter]").forEach((el) => el.addEventListener("click", () => { inboxFilter = el.dataset.inboxFilter; render(); }));
@@ -2423,6 +2468,44 @@ function startCloudListeners() {
           : DEFAULT_TEMPLATES.map((t) => ({ ...t }));
         scheduleSnapshotRender();
       }, () => {}));
+
+      // SafirMail real-time Firestore listeners
+      unsubs.push(onSnapshot(query(collection(db, "mailMessages"), orderBy("dateMs", "desc"), limit(300)), (snap) => {
+        state.mailMessages = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+        scheduleSnapshotRender();
+      }, () => {}));
+      unsubs.push(onSnapshot(collection(db, "mailFolders"), (snap) => {
+        state.mailFolders = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+        scheduleSnapshotRender();
+      }, () => {}));
+      unsubs.push(onSnapshot(collection(db, "mailContacts"), (snap) => {
+        state.mailContacts = snap.docs.map((d) => ({ ...d.data(), id: d.id }))
+          .sort((a, b) => String(a.name || a.email || "").localeCompare(String(b.name || b.email || ""), "tr"));
+        scheduleSnapshotRender();
+      }, () => {}));
+      unsubs.push(onSnapshot(collection(db, "mailRules"), (snap) => {
+        state.mailRules = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+        scheduleSnapshotRender();
+      }, () => {}));
+      unsubs.push(onSnapshot(collection(db, "mailDrafts"), (snap) => {
+        state.mailDrafts = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+        scheduleSnapshotRender();
+      }, () => {}));
+      unsubs.push(onSnapshot(doc(db, "mailSettings", "config"), (snap) => {
+        state.mailSettings = snap.exists() ? snap.data() : {};
+        scheduleSnapshotRender();
+      }, () => {}));
+      unsubs.push(onSnapshot(doc(db, "mailSyncState", "meta"), (snap) => {
+        state.mailSyncState = snap.exists() ? snap.data() : {};
+        scheduleSnapshotRender();
+      }, () => {}));
+      unsubs.push(onSnapshot(doc(db, "mailSyncState", "autoReply"), (snap) => {
+        state.mailAutoReplyState = snap.exists() ? snap.data() : {};
+        scheduleSnapshotRender();
+      }, () => {}));
+
+      // Auto-download latest emails when admin enters the dashboard (90s cooldown server-side)
+      triggerAutoMailSyncOnce(buildMailCtx());
     }
 
     unsubs.push(onSnapshot(collection(db, "posts"), (snap) => {

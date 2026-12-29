@@ -1,0 +1,16 @@
+{
+  "name": "yigitsozlu-functions",
+  "description": "Firebase Cloud Functions v2 backend for SafirMail (Natro IMAP/SMTP) integration",
+  "private": true,
+  "engines": {
+    "node": "22"
+  },
+  "main": "index.js",
+  "dependencies": {
+    "firebase-admin": "^13.0.2",
+    "firebase-functions": "^6.3.2",
+    "imapflow": "^1.0.171",
+    "mailparser": "^3.7.2",
+    "nodemailer": "^6.10.0"
+  }
+}

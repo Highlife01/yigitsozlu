@@ -90,6 +90,27 @@ service cloud.firestore {
     match /bulletinIndex/{docId} {
       allow read, write: if isAdmin();
     }
+    match /mailMessages/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /mailFolders/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /mailSyncState/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /mailSettings/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /mailRules/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /mailContacts/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /mailDrafts/{docId} {
+      allow read, write: if isAdmin();
+    }
     match /portfolio/{docId} {
       allow read, write: if isAdmin();
     }

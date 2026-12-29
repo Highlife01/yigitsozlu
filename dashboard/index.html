@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/dashboard/dashboard.css?v=20261229m">
+  <link rel="stylesheet" href="/dashboard/dashboard.css?v=20261229o">
 </head>
 <body>
   <!-- Auth Gate -->
@@ -148,10 +148,17 @@
         </button>
 
         <div class="sb-group">İletişim ve İçerik</div>
-        <button class="sb-btn" type="button" data-view="emails">
+        <button class="sb-btn" type="button" data-view="safirmail">
           <span class="sb-btn-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
-            E-posta ve İmza
+            SafirMail (Posta)
+          </span>
+          <span id="sbMailUnread" class="sb-badge gold" hidden>0</span>
+        </button>
+        <button class="sb-btn" type="button" data-view="emails">
+          <span class="sb-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 4h16v12H5.17L4 17.17V4z"/><path d="M8 9h8M8 13h5"/></svg>
+            Şablon &amp; İmza
           </span>
         </button>
         <button class="sb-btn" type="button" data-view="cms">
@@ -242,7 +249,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="/blog-data.js?v=20261229j"></script>
-  <script type="module" src="/dashboard/dashboard-suite.js?v=20261229n"></script>
+  <script type="module" src="/dashboard/dashboard-suite.js?v=20261229p"></script>
   <script src="/pwa.js?v=20261229l" defer></script>
 </body>
 </html>
