@@ -3,15 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hizmetler | Marka, Patent, Tasarım, Telif ve Arabuluculuk</title>
-  <meta name="description" content="6769 sayılı SMK kapsamında marka tescili, bülten itirazı, patent ve faydalı model, endüstriyel tasarım, telif hakları ve uzman arabuluculuk hizmetleri.">
+  <title>Hizmetler | Marka, Patent, Tasarım, Coğrafi İşaret, Telif ve Arabuluculuk</title>
+  <meta name="description" content="Marka tescil, yayına itiraz, yenileme, devir, lisans, ihtarname; patent, faydalı model, değerleme ve izleme; tasarım tescili ve takip; coğrafi işaret; barkod, beste, müzik ve sinema eserleri kayıt tescili ile uzman arabuluculuk.">
   <meta name="theme-color" content="#1a4585">
+  <link rel="icon" type="image/png" sizes="32x32" href="./images/favicon-32.png?v=20261229k">
+  <link rel="icon" type="image/png" sizes="192x192" href="./images/favicon-192.png?v=20261229k">
+  <link rel="apple-touch-icon" sizes="180x180" href="./images/apple-touch-icon.png?v=20261229k">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./tokens.css?v=20261229h">
-  <link rel="stylesheet" href="./base.css?v=20261229h">
-  <link rel="stylesheet" href="./styles.css?v=20261229i">
+  <link rel="stylesheet" href="./tokens.css?v=20261229j">
+  <link rel="stylesheet" href="./base.css?v=20261229j">
+  <link rel="stylesheet" href="./styles.css?v=20261229l">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -21,41 +24,33 @@
     <nav class="nav" aria-label="Ana gezinme">
       <div class="container nav__inner">
         <a class="brand" href="./index.html" aria-label="Yiğitsözlü Marka Patent ana sayfa">
-          <span class="brand__mark" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 10 3 3 3-3"></path><path d="M12 13v4"></path></svg>
-          </span>
-          <span class="brand__text">
-            <span class="brand__name">Yiğitsözlü</span>
-            <span class="brand__role">Marka Patent</span>
-          </span>
+          <img class="brand__logo" src="./images/logo-yigitsozlu.png?v=20261229k" width="806" height="220" alt="Yiğitsözlü Marka Patent" decoding="async">
         </a>
-
         <div class="nav__links" data-nav-links>
           <a class="nav__link" href="./index.html">Ana Sayfa</a>
           <a class="nav__link" href="./hakkimizda.html">Hakkımızda</a>
           <a class="nav__link is-active" href="./hizmetler.html" aria-current="page">Hizmetler</a>
+          <a class="nav__link" href="./marka-analiz.html">Marka Analiz</a>
           <a class="nav__link" href="./rehber.html">Nice &amp; Süreç</a>
           <a class="nav__link" href="./blog.html">Blog</a>
           <a class="nav__link" href="./iletisim.html">İletişim</a>
         </div>
-
         <div class="nav__actions">
           <a class="nav__phone" href="tel:+903223525545">0322 352 55 45</a>
           <a class="btn btn--primary btn--compact" href="./iletisim.html">Ön görüşme</a>
         </div>
-
         <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menüyü aç" data-menu-toggle>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" data-menu-icon-open><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden data-menu-icon-close><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
         </button>
       </div>
-
       <div class="nav__drawer" id="mobile-menu" hidden data-menu-drawer>
         <div class="container">
           <ul class="nav__drawer-list">
             <li><a class="nav__drawer-link" href="./index.html">Ana Sayfa <span class="mono" aria-hidden="true">→</span></a></li>
             <li><a class="nav__drawer-link" href="./hakkimizda.html">Hakkımızda <span class="mono" aria-hidden="true">→</span></a></li>
             <li><a class="nav__drawer-link" href="./hizmetler.html">Hizmetler <span class="mono" aria-hidden="true">→</span></a></li>
+            <li><a class="nav__drawer-link" href="./marka-analiz.html">Marka Analiz <span class="mono" aria-hidden="true">→</span></a></li>
             <li><a class="nav__drawer-link" href="./rehber.html">Nice &amp; Süreç <span class="mono" aria-hidden="true">→</span></a></li>
             <li><a class="nav__drawer-link" href="./blog.html">Blog <span class="mono" aria-hidden="true">→</span></a></li>
             <li><a class="nav__drawer-link" href="./iletisim.html">İletişim <span class="mono" aria-hidden="true">→</span></a></li>
@@ -73,12 +68,10 @@
     <section class="page-hero">
       <div class="container page-hero__inner">
         <nav class="breadcrumbs" aria-label="Sayfa yolu">
-          <a href="./index.html">Ana Sayfa</a>
-          <span aria-hidden="true">/</span>
-          <span>Hizmetler</span>
+          <a href="./index.html">Ana Sayfa</a><span aria-hidden="true">/</span><span>Hizmetler</span>
         </nav>
-        <h1 class="page-hero__title">Çalışma Alanları ve Vekillik Hizmetleri</h1>
-        <p class="page-hero__lead">6769 sayılı Sınai Mülkiyet Kanunu, 5846 sayılı FSEK ve 6325 sayılı HUAK kapsamında marka, patent, tasarım, telif ve uzman arabuluculuk süreçleri.</p>
+        <h1 class="page-hero__title">Sınai Mülkiyet, Kayıt Tescil ve Arabuluculuk Hizmetleri</h1>
+        <p class="page-hero__lead">Marka, patent, faydalı model, tasarım, coğrafi işaret, fikri haklar kayıt tescil ve uzman arabuluculuk başlıklarında uçtan uca vekillik ve hukuki takip.</p>
       </div>
     </section>
 
@@ -86,119 +79,167 @@
       <div class="container">
         <div class="section-header" data-reveal>
           <div class="section-header__copy">
-            <span class="eyebrow">Uzmanlık</span>
-            <h2 id="practice-title">Konu seçin ve kapsamı inceleyin.</h2>
+            <span class="eyebrow">Hizmet Kataloğu</span>
+            <h2 id="practice-title">Kategori seçin ve hizmetleri inceleyin.</h2>
           </div>
-          <p class="section-header__lead">Her hak türü kendi yasal şartlarına ve sürelerine tabidir.</p>
+          <p class="section-header__lead">Herhangi bir hizmet kartına tıklayarak ilgili konu ön dolu şekilde doğrudan ön değerlendirme formuna geçebilirsiniz.</p>
         </div>
 
         <div class="tabs-wrap" data-reveal>
-          <div class="tabs" role="tablist" aria-label="Uygulama alanları" data-tablist>
+          <div class="tabs" role="tablist" aria-label="Hizmet kategorileri" data-tablist>
             <span class="tabs__indicator" aria-hidden="true" data-tab-indicator></span>
-            <button class="tabs__btn" type="button" role="tab" id="tab-marka" aria-selected="true" aria-controls="panel-marka" data-tab="marka">Marka</button>
+            <button class="tabs__btn" type="button" role="tab" id="tab-marka" aria-selected="true" aria-controls="panel-marka" data-tab="marka">Marka Tescil</button>
             <button class="tabs__btn" type="button" role="tab" id="tab-patent" aria-selected="false" aria-controls="panel-patent" tabindex="-1" data-tab="patent">Patent</button>
             <button class="tabs__btn" type="button" role="tab" id="tab-tasarim" aria-selected="false" aria-controls="panel-tasarim" tabindex="-1" data-tab="tasarim">Tasarım</button>
-            <button class="tabs__btn" type="button" role="tab" id="tab-telif" aria-selected="false" aria-controls="panel-telif" tabindex="-1" data-tab="telif">Telif</button>
+            <button class="tabs__btn" type="button" role="tab" id="tab-cografi" aria-selected="false" aria-controls="panel-cografi" tabindex="-1" data-tab="cografi">Coğrafi İşaret</button>
+            <button class="tabs__btn" type="button" role="tab" id="tab-telif" aria-selected="false" aria-controls="panel-telif" tabindex="-1" data-tab="telif">Kayıt &amp; Telif</button>
             <button class="tabs__btn" type="button" role="tab" id="tab-arabuluculuk" aria-selected="false" aria-controls="panel-arabuluculuk" tabindex="-1" data-tab="arabuluculuk">Arabuluculuk</button>
           </div>
         </div>
 
+        <!-- 1. Marka Tescil Hizmetleri -->
         <div class="tab-panel" role="tabpanel" id="panel-marka" aria-labelledby="tab-marka">
           <div class="tab-panel__summary">
             <div class="tab-panel__summary-top">
               <span class="tab-panel__statute">6769 s. SMK</span>
-              <h3 class="tab-panel__title">Marka tescili</h3>
-              <p class="tab-panel__desc">Ön araştırmadan tecavüz davalarına, Madrid Protokolü ve bülten izlemeye kadar tüm marka süreçleri.</p>
+              <h3 class="tab-panel__title">Marka Tescil Hizmetleri</h3>
+              <p class="tab-panel__desc">Marka patent süreçlerinde ön araştırmadan uluslararası başvuruya, itirazdan yenileme ve sözleşmelere kadar tüm işlemler.</p>
             </div>
-            <a class="btn btn--ghost-dark btn--icon-arrow tab-panel__cta" href="./iletisim.html?konu=marka">
-              <span>Bu konuda ön görüşme</span>
+            <a class="btn btn--primary btn--icon-arrow tab-panel__cta" href="./iletisim.html?konu=marka&amp;hizmet=Marka%20Tescilini%20Ba%C5%9Flat">
+              <span>Marka Tescilini Başlat</span>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </a>
           </div>
-          <ul class="scope-grid">
-            <li class="scope-card"><span class="scope-card__num" aria-hidden="true">01</span><div class="scope-card__body"><span class="scope-card__name">Ön araştırma ve başvuru</span><span class="scope-card__detail">Ayırt edicilik, Nice sınıf seçimi, EPATS başvurusu ve uluslararası Madrid/EUIPO yönlendirmesi.</span></div></li>
-            <li class="scope-card"><span class="scope-card__num" aria-hidden="true">02</span><div class="scope-card__body"><span class="scope-card__name">Bülten izleme ve itiraz</span><span class="scope-card__detail">Yayım takibi, 2 aylık itiraz dilekçeleri, karşı görüş ve kullanım ispatı süreçleri.</span></div></li>
-            <li class="scope-card"><span class="scope-card__num" aria-hidden="true">03</span><div class="scope-card__body"><span class="scope-card__name">Hak koruma ve sözleşmeler</span><span class="scope-card__detail">Yenileme, devir, lisans, ihtarname, tanınmış marka, coğrafi işaret, hükümsüzlük ve tecavüz davaları.</span></div></li>
-          </ul>
+          <div class="scope-grid scope-grid--catalog">
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=marka&amp;hizmet=Marka%20Tescil"><span class="scope-card__num">01</span><div class="scope-card__body"><span class="scope-card__name">Marka Tescil</span><span class="scope-card__detail">Nice sınıf belirleme, EPATS başvurusu ve belge sürecinin uçtan uca takibi.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=marka&amp;hizmet=Marka%20Yay%C4%B1na%20%C4%B0tiraz"><span class="scope-card__num">02</span><div class="scope-card__body"><span class="scope-card__name">Marka Yayına İtiraz</span><span class="scope-card__detail">2 aylık bülten itiraz dilekçeleri (SMK m. 18), karşı görüş ve kullanım ispatı.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./marka-analiz.html"><span class="scope-card__num">03</span><div class="scope-card__body"><span class="scope-card__name">Marka Sorgulama &amp; Analiz</span><span class="scope-card__detail">5 faktörlü ön risk aracı, varyasyon üretimi ve TÜRKPATENT / TMview taraması.</span><span class="scope-card__arrow">Aracı aç →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=marka&amp;hizmet=Logo%20Tescili"><span class="scope-card__num">04</span><div class="scope-card__body"><span class="scope-card__name">Logo Tescili</span><span class="scope-card__detail">Şekil ve kelime+şekil kombinasyonlarının ayırt edicilik açısından korunması.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=marka&amp;hizmet=Marka%20Tescil%20Yenileme"><span class="scope-card__num">05</span><div class="scope-card__body"><span class="scope-card__name">Marka Tescil Yenileme</span><span class="scope-card__detail">10 yıllık koruma süresi yenilemeleri ve cezalı dönem takip işlemleri.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=marka&amp;hizmet=Marka%20%C4%B0htarname"><span class="scope-card__num">06</span><div class="scope-card__body"><span class="scope-card__name">Marka İhtarname</span><span class="scope-card__detail">İzinsiz kullanım ve tecavüz hallerinde noter kanalıyla ihtarname ve uzlaşı süreci.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=marka&amp;hizmet=Marka%20Devir%20%C4%B0%C5%9Flemleri"><span class="scope-card__num">07</span><div class="scope-card__body"><span class="scope-card__name">Marka Devir İşlemleri</span><span class="scope-card__detail">Noter devir sözleşmesi ve TÜRKPATENT siciline devir kayıt işlemleri.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=marka&amp;hizmet=Marka%20Lisans"><span class="scope-card__num">08</span><div class="scope-card__body"><span class="scope-card__name">Marka Lisans</span><span class="scope-card__detail">İnhisari / inhisari olmayan kullanım lisansı sözleşmeleri ve sicil şerhi.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=marka&amp;hizmet=Uluslararas%C4%B1%20Marka%20Tescili"><span class="scope-card__num">09</span><div class="scope-card__body"><span class="scope-card__name">Uluslararası Marka Tescili</span><span class="scope-card__detail">Madrid Protokolü (WIPO) ve EUIPO üzerinden yurt dışı marka koruması.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+          </div>
         </div>
 
+        <!-- 2. Patent Tescil Hizmetleri -->
         <div class="tab-panel" role="tabpanel" id="panel-patent" aria-labelledby="tab-patent" hidden>
           <div class="tab-panel__summary">
             <div class="tab-panel__summary-top">
-              <span class="tab-panel__statute">SMK m. 82</span>
-              <h3 class="tab-panel__title">Patent ve faydalı model</h3>
-              <p class="tab-panel__desc">Teknik buluş değerlendirmesi, tarifname/istem yazımı, PCT ve ulusal başvuru süreçleri.</p>
+              <span class="tab-panel__statute">SMK m. 82–145</span>
+              <h3 class="tab-panel__title">Patent Tescil Hizmetleri</h3>
+              <p class="tab-panel__desc">Teknik buluş araştırması, tarifname yazımı, faydalı model, izleme, değerleme ve uluslararası PCT/EPC başvuruları.</p>
             </div>
-            <a class="btn btn--ghost-dark btn--icon-arrow tab-panel__cta" href="./iletisim.html?konu=patent">
-              <span>Bu konuda ön görüşme</span>
+            <a class="btn btn--primary btn--icon-arrow tab-panel__cta" href="./iletisim.html?konu=patent&amp;hizmet=Patent%20Tescilini%20Ba%C5%9Flat">
+              <span>Patent Tescilini Başlat</span>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </a>
           </div>
-          <ul class="scope-grid">
-            <li class="scope-card"><span class="scope-card__num" aria-hidden="true">01</span><div class="scope-card__body"><span class="scope-card__name">Yenilik taraması</span><span class="scope-card__detail">Tekniğin bilinen durumu araştırması ve buluş kapsamının planlanması.</span></div></li>
-            <li class="scope-card"><span class="scope-card__num" aria-hidden="true">02</span><div class="scope-card__body"><span class="scope-card__name">Başvuru takibi</span><span class="scope-card__detail">Tarifname, istemler, araştırma/inceleme raporları, PCT / EPC (Avrupa Patenti) ve yıllık ücret takibi.</span></div></li>
-            <li class="scope-card"><span class="scope-card__num" aria-hidden="true">03</span><div class="scope-card__body"><span class="scope-card__name">İhlal ve lisans</span><span class="scope-card__detail">Delil tespiti, tecavüz, hükümsüzlük ve gizlilik/lisans sözleşmeleri.</span></div></li>
-          </ul>
+          <div class="scope-grid scope-grid--catalog">
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=patent&amp;hizmet=Patent%20Ara%C5%9Ft%C4%B1rmas%C4%B1"><span class="scope-card__num">01</span><div class="scope-card__body"><span class="scope-card__name">Patent Araştırması</span><span class="scope-card__detail">Tekniğin bilinen durumu ve ulusal/uluslararası ön yenilik taraması.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=patent&amp;hizmet=Patent%20Ba%C5%9Fvurusu"><span class="scope-card__num">02</span><div class="scope-card__body"><span class="scope-card__name">Patent Başvurusu</span><span class="scope-card__detail">Tarifname, istemler ve araştırma/inceleme raporu takip süreci (20 yıl koruma).</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=patent&amp;hizmet=Faydal%C4%B1%20Model"><span class="scope-card__num">03</span><div class="scope-card__body"><span class="scope-card__name">Faydalı Model</span><span class="scope-card__detail">Küçük ve orta ölçekli teknik geliştirmeler için 10 yıllık hızlı koruma.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=patent&amp;hizmet=Patent%20%C4%B0tiraz"><span class="scope-card__num">04</span><div class="scope-card__body"><span class="scope-card__name">Patent İtiraz</span><span class="scope-card__detail">Üçüncü kişi itirazları, karşı görüş sunumu ve hükümsüzlük değerlendirmesi.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=patent&amp;hizmet=Patent%20Devir"><span class="scope-card__num">05</span><div class="scope-card__body"><span class="scope-card__name">Patent Devir</span><span class="scope-card__detail">Buluş haklarının ticari devir sözleşmeleri ve sicil kayıt işlemleri.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=patent&amp;hizmet=Patent%20Lisans"><span class="scope-card__num">06</span><div class="scope-card__body"><span class="scope-card__name">Patent Lisans</span><span class="scope-card__detail">Üretim/kullanım lisansı ve gizlilik (NDA) sözleşmelerinin hazırlanması.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=patent&amp;hizmet=Patent%20De%C4%9Ferleme"><span class="scope-card__num">07</span><div class="scope-card__body"><span class="scope-card__name">Patent Değerleme</span><span class="scope-card__detail">Yatırım, devir ve lisanslama öncesi patent portföyünün hukuki değerlendirmesi.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=patent&amp;hizmet=Patent%20%C4%B0zleme"><span class="scope-card__num">08</span><div class="scope-card__body"><span class="scope-card__name">Patent İzleme</span><span class="scope-card__detail">Yayınlanan yeni patent başvurularının sektör/IPC sınıfında düzenli takibi.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=patent&amp;hizmet=Uluslararas%C4%B1%20Patent%20Tescil"><span class="scope-card__num">09</span><div class="scope-card__body"><span class="scope-card__name">Uluslararası Patent Tescil</span><span class="scope-card__detail">PCT ve EPC (Avrupa Patenti) yönlendirme ve rüçhan süresi takibi.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+          </div>
         </div>
 
+        <!-- 3. Tasarım Tescil Hizmetleri -->
         <div class="tab-panel" role="tabpanel" id="panel-tasarim" aria-labelledby="tab-tasarim" hidden>
           <div class="tab-panel__summary">
             <div class="tab-panel__summary-top">
-              <span class="tab-panel__statute">SMK m. 55</span>
-              <h3 class="tab-panel__title">Endüstriyel tasarım</h3>
-              <p class="tab-panel__desc">Ürün görünümünün çoklu başvuruyla ulusal tescili ve taklide karşı korunması.</p>
+              <span class="tab-panel__statute">SMK m. 55–81</span>
+              <h3 class="tab-panel__title">Tasarım Tescil Hizmetleri</h3>
+              <p class="tab-panel__desc">Endüstriyel ürün görünümlerinin korunması, teşvik danışmanlığı, yenileme, takip ve taklit davaları.</p>
             </div>
-            <a class="btn btn--ghost-dark btn--icon-arrow tab-panel__cta" href="./iletisim.html?konu=tasarim">
-              <span>Bu konuda ön görüşme</span>
+            <a class="btn btn--primary btn--icon-arrow tab-panel__cta" href="./iletisim.html?konu=tasarim&amp;hizmet=Tasar%C4%B1m%20Tescilini%20Ba%C5%9Flat">
+              <span>Tasarım Tescilini Başlat</span>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </a>
           </div>
-          <ul class="scope-grid">
-            <li class="scope-card"><span class="scope-card__num" aria-hidden="true">01</span><div class="scope-card__body"><span class="scope-card__name">Tescil başvurusu</span><span class="scope-card__detail">Locarno sınıf seçimi, görsel sunum kontrolü, çoklu başvuru ve uluslararası Lahey (Hague) yönlendirmesi.</span></div></li>
-            <li class="scope-card"><span class="scope-card__num" aria-hidden="true">02</span><div class="scope-card__body"><span class="scope-card__name">İtiraz ve savunma</span><span class="scope-card__detail">Yenilik incelemesi, yayına itiraz ve 5 yıllık yenileme takibi.</span></div></li>
-            <li class="scope-card"><span class="scope-card__num" aria-hidden="true">03</span><div class="scope-card__body"><span class="scope-card__name">Taklit davaları</span><span class="scope-card__detail">İhtiyati tedbir, delil tespiti ve tazminat talepleri.</span></div></li>
-          </ul>
+          <div class="scope-grid scope-grid--catalog">
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=tasarim&amp;hizmet=Tasar%C4%B1m%20Tescil"><span class="scope-card__num">01</span><div class="scope-card__body"><span class="scope-card__name">Tasarım Tescil</span><span class="scope-card__detail">Locarno sınıf seçimi, görsel sunum ve çoklu tasarım başvurusu.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=tasarim&amp;hizmet=Tasar%C4%B1m%20Te%C5%9Fvik%20Dan%C4%B1%C5%9Fmanl%C4%B1k"><span class="scope-card__num">02</span><div class="scope-card__body"><span class="scope-card__name">Tasarım Teşvik Danışmanlık</span><span class="scope-card__detail">İlgili kamu destek ve teşvik koşullarına ilişkin ön bilgilendirme.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=tasarim&amp;hizmet=Tasar%C4%B1m%20Patenti"><span class="scope-card__num">03</span><div class="scope-card__body"><span class="scope-card__name">Tasarım Patenti (Endüstriyel)</span><span class="scope-card__detail">Günlük dilde tasarım patenti olarak anılan dış görünüm koruması (5–25 yıl).</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=tasarim&amp;hizmet=Tasar%C4%B1m%20Patenti%20%C4%B0tiraz"><span class="scope-card__num">04</span><div class="scope-card__body"><span class="scope-card__name">Tasarım Patenti İtiraz</span><span class="scope-card__detail">Yayına itiraz, yenilik ve ayırt edicilik incelemesine karşı savunma.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=tasarim&amp;hizmet=Tasar%C4%B1m%20Patenti%20Yenileme"><span class="scope-card__num">05</span><div class="scope-card__body"><span class="scope-card__name">Tasarım Patenti Yenileme</span><span class="scope-card__detail">Her 5 yılda bir yenileme ve toplam 25 yıllık koruma takibi.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=tasarim&amp;hizmet=Tasar%C4%B1m%20Tescil%20Devir"><span class="scope-card__num">06</span><div class="scope-card__body"><span class="scope-card__name">Tasarım Tescil Devir</span><span class="scope-card__detail">Tasarım hakkı devri, unvan/adres değişikliği ve sicil işlemleri.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=tasarim&amp;hizmet=Tasar%C4%B1m%20Tescil%20Hukuku"><span class="scope-card__num">07</span><div class="scope-card__body"><span class="scope-card__name">Tasarım Tescil Hukuku</span><span class="scope-card__detail">Taklit uyuşmazlıkları, delil tespiti, ihtiyati tedbir ve tazminat davaları.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=tasarim&amp;hizmet=Tasar%C4%B1m%20Takip%20Hizmeti"><span class="scope-card__num">08</span><div class="scope-card__body"><span class="scope-card__name">Tasarım Takip Hizmeti</span><span class="scope-card__detail">Resmi Tasarım Bülteni’nin benzer ürün görünümleri için izlenmesi.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=tasarim&amp;hizmet=Uluslararas%C4%B1%20Tasar%C4%B1m%20Tescili"><span class="scope-card__num">09</span><div class="scope-card__body"><span class="scope-card__name">Uluslararası Tasarım Tescili</span><span class="scope-card__detail">Lahey (Hague) Sistemi üzerinden çok ülkeli tasarım koruması.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+          </div>
         </div>
 
+        <!-- 4. Coğrafi İşaret Tescili -->
+        <div class="tab-panel" role="tabpanel" id="panel-cografi" aria-labelledby="tab-cografi" hidden>
+          <div class="tab-panel__summary">
+            <div class="tab-panel__summary-top">
+              <span class="tab-panel__statute">SMK m. 33–54</span>
+              <h3 class="tab-panel__title">Coğrafi İşaret Tescili</h3>
+              <p class="tab-panel__desc">Yöresel ürün, menşe adı, mahreç işareti ve geleneksel ürün adı başvuruları için teknik ve hukuki süreç yönetimi.</p>
+            </div>
+            <a class="btn btn--primary btn--icon-arrow tab-panel__cta" href="./iletisim.html?konu=diger&amp;hizmet=Co%C4%9Frafi%20%C4%B0%C5%9Faret%20Tescili">
+              <span>Bize Ulaşın</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+          </div>
+          <div class="scope-grid">
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=diger&amp;hizmet=Co%C4%9Frafi%20%C4%B0%C5%9Faret%20Nedir"><span class="scope-card__num">01</span><div class="scope-card__body"><span class="scope-card__name">Coğrafi İşaret Nedir?</span><span class="scope-card__detail">Menşe adı, mahreç işareti ve geleneksel ürün adı arasındaki hukuki farklar ve başvuru hakkı olan kurumlar.</span><span class="scope-card__arrow">Bilgi al →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=diger&amp;hizmet=Co%C4%9Frafi%20%C4%B0%C5%9Faret%20Tescili"><span class="scope-card__num">02</span><div class="scope-card__body"><span class="scope-card__name">Coğrafi İşaret Tescili</span><span class="scope-card__detail">Ürün tanımı, ayırt edici özellikler, denetim planı ve TÜRKPATENT başvuru dosyasının hazırlanması.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=diger&amp;hizmet=Co%C4%9Frafi%20%C4%B0%C5%9Faret%20Tescil%20S%C3%BCreci"><span class="scope-card__num">03</span><div class="scope-card__body"><span class="scope-card__name">Coğrafi İşaret Tescil Süreci</span><span class="scope-card__detail">İnceleme, bülten yayımı, 3 aylık itiraz süresi, tescil ve kullanım denetimi aşamalarının takibi.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+          </div>
+        </div>
+
+        <!-- 5. Kayıt Tescil & Telif Hizmetleri -->
         <div class="tab-panel" role="tabpanel" id="panel-telif" aria-labelledby="tab-telif" hidden>
           <div class="tab-panel__summary">
             <div class="tab-panel__summary-top">
-              <span class="tab-panel__statute">5846 s. FSEK, 6102 s. TTK</span>
-              <h3 class="tab-panel__title">Telif ve haksız rekabet</h3>
-              <p class="tab-panel__desc">Eser, yazılım kaynak kodu hakları, ticari sır ve haksız rekabet koruması.</p>
+              <span class="tab-panel__statute">5846 s. FSEK · Kayıt Tescil</span>
+              <h3 class="tab-panel__title">Kayıt Tescil ve Telif Hizmetleri</h3>
+              <p class="tab-panel__desc">Barkod tescili, müzik, beste, şarkı sözü ve sinema eserleri kayıt-tescil işlemleri ile yazılım/telif sözleşmeleri.</p>
             </div>
-            <a class="btn btn--ghost-dark btn--icon-arrow tab-panel__cta" href="./iletisim.html?konu=telif">
-              <span>Bu konuda ön görüşme</span>
+            <a class="btn btn--primary btn--icon-arrow tab-panel__cta" href="./iletisim.html?konu=telif&amp;hizmet=Telif%20Hakk%C4%B1%20Tescilini%20Ba%C5%9Flat">
+              <span>Telif Hakkı Tescilini Başlat</span>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </a>
           </div>
-          <ul class="scope-grid">
-            <li class="scope-card"><span class="scope-card__num" aria-hidden="true">01</span><div class="scope-card__body"><span class="scope-card__name">Sözleşmeler</span><span class="scope-card__detail">Yazılım, eser mali hak devri ve lisans sözleşmeleri.</span></div></li>
-            <li class="scope-card"><span class="scope-card__num" aria-hidden="true">02</span><div class="scope-card__body"><span class="scope-card__name">Haksız rekabet</span><span class="scope-card__detail">İltibas ve ticari sır ihlaline karşı hukuki koruma.</span></div></li>
-            <li class="scope-card"><span class="scope-card__num" aria-hidden="true">03</span><div class="scope-card__body"><span class="scope-card__name">Dosya değerlendirmesi</span><span class="scope-card__detail">Teknik ve hukuki raporlama ile delil planlaması.</span></div></li>
-          </ul>
+          <div class="scope-grid scope-grid--catalog">
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=telif&amp;hizmet=Barkod%20Tescili"><span class="scope-card__num">01</span><div class="scope-card__body"><span class="scope-card__name">Barkod Tescili</span><span class="scope-card__detail">Ürün ve perakende süreçleri için barkod numarası başvuru ve evrak yönlendirmesi.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=telif&amp;hizmet=Besteci%20Tescili"><span class="scope-card__num">02</span><div class="scope-card__body"><span class="scope-card__name">Besteci Tescili</span><span class="scope-card__detail">Beste ve müzik kompozisyonları için hak sahipliği kayıt-tescil işlemleri.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=telif&amp;hizmet=%C5%9Eark%C4%B1%20S%C3%B6z%C3%BC%20Tescili"><span class="scope-card__num">03</span><div class="scope-card__body"><span class="scope-card__name">Şarkı Sözü Tescili</span><span class="scope-card__detail">Özgün şarkı sözlerinin 5846 s. FSEK kapsamında kayıt altına alınması ve delil planı.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=telif&amp;hizmet=M%C3%BCzik%20Eserleri%20Tescili"><span class="scope-card__num">04</span><div class="scope-card__body"><span class="scope-card__name">Müzik Eserleri Tescili</span><span class="scope-card__detail">İcracı, yapımcı ve eser sahibi mali/manevi hak tescil ve lisans danışmanlığı.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=telif&amp;hizmet=Sinema%20Eserleri%20Tescili"><span class="scope-card__num">05</span><div class="scope-card__body"><span class="scope-card__name">Sinema Eserleri Tescili</span><span class="scope-card__detail">Senaryo, kısa film ve sinema eserleri kayıt-tescil ve yapım sözleşmeleri.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=telif&amp;hizmet=Yaz%C4%B1l%C4%B1m%20ve%20Haks%C4%B1z%20Rekabet"><span class="scope-card__num">06</span><div class="scope-card__body"><span class="scope-card__name">Yazılım &amp; Haksız Rekabet</span><span class="scope-card__detail">Kaynak kodu eser hakları, ticari sır ve TTK kapsamında haksız rekabet koruması.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+          </div>
         </div>
 
+        <!-- 6. Uzman Arabuluculuk -->
         <div class="tab-panel" role="tabpanel" id="panel-arabuluculuk" aria-labelledby="tab-arabuluculuk" hidden>
           <div class="tab-panel__summary">
             <div class="tab-panel__summary-top">
               <span class="tab-panel__statute">6325 s. HUAK · Sicil 5110</span>
-              <h3 class="tab-panel__title">Uzman arabuluculuk</h3>
-              <p class="tab-panel__desc">Dava şartı ve ihtiyari süreçlerde gizli, tarafsız ve çözüm odaklı müzakere.</p>
+              <h3 class="tab-panel__title">Uzman Arabuluculuk</h3>
+              <p class="tab-panel__desc">Dava şartı ve ihtiyari süreçlerde gizli, tarafsız ve çözüm odaklı müzakere yönetimi.</p>
             </div>
-            <a class="btn btn--ghost-dark btn--icon-arrow tab-panel__cta" href="./iletisim.html?konu=arabuluculuk">
+            <a class="btn btn--primary btn--icon-arrow tab-panel__cta" href="./iletisim.html?konu=arabuluculuk&amp;hizmet=Uzman%20Arabuluculuk">
               <span>Bu konuda ön görüşme</span>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </a>
           </div>
-          <ul class="scope-grid">
-            <li class="scope-card"><span class="scope-card__num" aria-hidden="true">01</span><div class="scope-card__body"><span class="scope-card__name">Ticaret hukuku</span><span class="scope-card__detail">Alacak, sözleşme ve ortaklık uyuşmazlıkları.</span></div></li>
-            <li class="scope-card"><span class="scope-card__num" aria-hidden="true">02</span><div class="scope-card__body"><span class="scope-card__name">İş hukuku</span><span class="scope-card__detail">Tazminat, ücret ve işe iade görüşmeleri.</span></div></li>
-            <li class="scope-card"><span class="scope-card__num" aria-hidden="true">03</span><div class="scope-card__body"><span class="scope-card__name">Tüketici hukuku</span><span class="scope-card__detail">Ayıplı mal ve hizmet uyuşmazlıkları.</span></div></li>
-          </ul>
+          <div class="scope-grid">
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=arabuluculuk&amp;hizmet=Ticaret%20Hukuku%20Arabuluculu%C4%9Fu"><span class="scope-card__num">01</span><div class="scope-card__body"><span class="scope-card__name">Ticaret Hukuku</span><span class="scope-card__detail">Alacak, sözleşme, marka/lisans ve ortaklık uyuşmazlıkları.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=arabuluculuk&amp;hizmet=%C4%B0%C5%9F%20Hukuku%20Arabuluculu%C4%9Fu"><span class="scope-card__num">02</span><div class="scope-card__body"><span class="scope-card__name">İş Hukuku</span><span class="scope-card__detail">Tazminat, ücret ve işe iade görüşmeleri.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+            <a class="scope-card scope-card--link" href="./iletisim.html?konu=arabuluculuk&amp;hizmet=T%C3%BCketici%20Hukuku%20Arabuluculu%C4%9Fu"><span class="scope-card__num">03</span><div class="scope-card__body"><span class="scope-card__name">Tüketici Hukuku</span><span class="scope-card__detail">Ayıplı mal ve hizmet uyuşmazlıkları.</span><span class="scope-card__arrow">Talep et →</span></div></a>
+          </div>
         </div>
 
         <div class="page-cta-row">
+          <a class="btn btn--secondary btn--compact" href="./marka-analiz.html">5 Faktörlü Marka Analiz Aracı →</a>
           <a class="btn btn--secondary btn--compact" href="./rehber.html">Nice 45 Sınıf &amp; Süreç Rehberi →</a>
           <a class="btn btn--primary btn--compact" href="./iletisim.html">Ön değerlendirme iste →</a>
         </div>
@@ -210,26 +251,19 @@
         <div class="compare-wrap" style="margin-top:0;" data-reveal>
           <div class="compare-head">
             <div>
-              <h2 id="compare-title" style="color:var(--color-ink);font-size:clamp(1.4rem,1.4vw + 0.9rem,1.9rem);">Marka, Patent, Faydalı Model ve Tasarım Karşılaştırması</h2>
-              <p class="compare-head__note">Günlük dilde kullanılan “marka patenti” ifadesi teknik olarak marka tescilini anlatır; her hak ayrı başvuruya tabidir.</p>
+              <h2 id="compare-title" style="color:var(--color-ink);font-size:clamp(1.4rem,1.4vw + 0.9rem,1.9rem);">Marka, Patent, Faydalı Model, Tasarım ve Coğrafi İşaret Karşılaştırması</h2>
+              <p class="compare-head__note">Her sınai mülkiyet hakkı ayrı başvuruya ve yasal koruma süresine tabidir.</p>
             </div>
           </div>
           <div class="table-scroll">
             <table class="compare-table">
-              <thead>
-                <tr>
-                  <th>Koruma Türü</th>
-                  <th>Korunan Unsur</th>
-                  <th>Temel Şart</th>
-                  <th>Koruma Süresi</th>
-                  <th>Yasal Dayanak</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Koruma Türü</th><th>Korunan Unsur</th><th>Temel Şart</th><th>Koruma Süresi</th><th>Yasal Dayanak</th></tr></thead>
               <tbody>
                 <tr><th>Marka Tescili</th><td>İsim, logo, şekil, slogan, ses</td><td>Ayırt edicilik ve benzerlikten ayrışma</td><td><span class="mono">10 yıl</span> (sınırsız yenilenebilir)</td><td><span class="mono">SMK m. 4–32</span></td></tr>
                 <tr><th>Patent</th><td>Teknik buluş ve çalışma yöntemi</td><td>Yenilik, buluş basamağı, sanayiye uygulanabilirlik</td><td><span class="mono">20 yıl</span> (yenilenemez)</td><td><span class="mono">SMK m. 82–145</span></td></tr>
                 <tr><th>Faydalı Model</th><td>Teknik gelişme ve küçük/orta buluş</td><td>Yenilik ve sanayiye uygulanabilirlik</td><td><span class="mono">10 yıl</span> (yenilenemez)</td><td><span class="mono">SMK m. 142</span></td></tr>
                 <tr><th>Endüstriyel Tasarım</th><td>Ürünün dış görünümü, çizgi ve biçimi</td><td>Yenilik ve ayırt edici nitelik</td><td><span class="mono">5 yıl</span> (25 yıla kadar)</td><td><span class="mono">SMK m. 55–81</span></td></tr>
+                <tr><th>Coğrafi İşaret</th><td>Yöresel ürün adı ve niteliği</td><td>Belirli coğrafi köken ve özellik bağı</td><td>Süresiz (denetime tabi)</td><td><span class="mono">SMK m. 33–54</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -242,19 +276,19 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <div class="footer-brand__row">
-            <span class="brand__mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 10 3 3 3-3"></path><path d="M12 13v4"></path></svg></span>
-            <span class="footer-brand__name">Yiğitsözlü Marka Patent</span>
-          </div>
+          <a class="footer-brand__badge" href="./index.html" aria-label="Yiğitsözlü Marka Patent ana sayfa">
+            <img class="footer-brand__logo" src="./images/logo-yigitsozlu.png?v=20261229k" width="806" height="220" alt="Yiğitsözlü Marka Patent" loading="lazy" decoding="async">
+          </a>
           <p class="footer-brand__sub">Av. Oğuz Yiğitsözlü · Adana Barosu 2292 · TBB 60397 · Arabulucu Sicil 5110<br>Kayalıbağ Mah. İnönü Cad. Günep Plaza Kat: 1 No: 103, Seyhan, Adana</p>
         </div>
         <div>
           <h3 class="footer-col__title">Hizmetler</h3>
           <ul class="footer-col__list">
-            <li><a class="footer-col__link" href="./hizmetler.html?tab=marka">Marka Tescili</a></li>
-            <li><a class="footer-col__link" href="./hizmetler.html?tab=patent">Patent ve Faydalı Model</a></li>
-            <li><a class="footer-col__link" href="./hizmetler.html?tab=tasarim">Endüstriyel Tasarım</a></li>
-            <li><a class="footer-col__link" href="./hizmetler.html?tab=telif">Telif ve Haksız Rekabet</a></li>
+            <li><a class="footer-col__link" href="./hizmetler.html?tab=marka">Marka Tescil Hizmetleri</a></li>
+            <li><a class="footer-col__link" href="./hizmetler.html?tab=patent">Patent Tescil Hizmetleri</a></li>
+            <li><a class="footer-col__link" href="./hizmetler.html?tab=tasarim">Tasarım Tescil Hizmetleri</a></li>
+            <li><a class="footer-col__link" href="./hizmetler.html?tab=cografi">Coğrafi İşaret Tescili</a></li>
+            <li><a class="footer-col__link" href="./hizmetler.html?tab=telif">Kayıt Tescil &amp; Telif</a></li>
             <li><a class="footer-col__link" href="./hizmetler.html?tab=arabuluculuk">Uzman Arabuluculuk</a></li>
           </ul>
         </div>
@@ -263,6 +297,7 @@
           <ul class="footer-col__list">
             <li><a class="footer-col__link" href="./index.html">Ana Sayfa</a></li>
             <li><a class="footer-col__link" href="./hakkimizda.html">Hakkımızda</a></li>
+            <li><a class="footer-col__link" href="./marka-analiz.html">Marka Analiz Aracı</a></li>
             <li><a class="footer-col__link" href="./rehber.html">Nice &amp; Süreç Rehberi</a></li>
             <li><a class="footer-col__link" href="./blog.html">Blog</a></li>
             <li><a class="footer-col__link" href="/dashboard/">Yönetim Girişi</a></li>
@@ -272,10 +307,9 @@
           <h3 class="footer-col__title">İletişim</h3>
           <ul class="footer-col__list">
             <li><a class="footer-col__link mono" href="tel:+903223525545">0322 352 55 45</a></li>
-            <li><a class="footer-col__link" href="https://wa.me/905326078176?text=Merhaba%2C%20marka%20ve%20patent%20i%C5%9Flemleri%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer">WhatsApp: 0532 607 81 76 ↗</a></li>
+            <li><a class="footer-col__link" href="https://wa.me/905326078176" target="_blank" rel="noopener noreferrer">WhatsApp: 0532 607 81 76</a></li>
             <li><a class="footer-col__link" href="./iletisim.html">Ön Değerlendirme Formu</a></li>
             <li><a class="footer-col__link" href="./rehber.html#sss">Sıkça Sorulan Sorular</a></li>
-            <li><a class="footer-col__link" href="https://www.google.com/maps/search/?api=1&amp;query=G%C3%BCnep+Plaza+%C4%B0n%C3%B6n%C3%BC+Caddesi+Seyhan+Adana" target="_blank" rel="noopener noreferrer">Seyhan Harita ↗</a></li>
           </ul>
         </div>
       </div>
@@ -287,16 +321,14 @@
     </div>
   </footer>
 
-  <div class="toast" role="status" aria-live="polite" data-toast></div>
-
-  <a class="wa-float" href="https://wa.me/905326078176?text=Merhaba%2C%20marka%20ve%20patent%20i%C5%9Flemleri%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp üzerinden yazın: +90 532 607 81 76" title="WhatsApp: +90 532 607 81 76">
-    <span class="wa-float__icon" aria-hidden="true">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
-    </span>
+  <a class="wa-float" href="https://wa.me/905326078176?text=Merhaba%2C%20marka%20ve%20patent%20hizmetleri%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp ile iletişime geç">
+    <span class="wa-float__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.37-.14-.2-1.17-1.56-1.17-2.98s.74-2.11 1-2.4c.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.65.5.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.68-.17 1.36z"/></svg></span>
     <span class="wa-float__label">WhatsApp</span>
   </a>
-  <script src="./blog-data.js?v=20261229h" defer></script>
-  <script src="./blog-store.js?v=20261229h" defer></script>
-  <script src="./app.js?v=20261229h" defer></script>
+
+  <div class="toast" role="status" aria-live="polite" data-toast></div>
+  <script src="./blog-data.js?v=20261229j" defer></script>
+  <script src="./blog-store.js?v=20261229j" defer></script>
+  <script src="./app.js?v=20261229j" defer></script>
 </body>
 </html>

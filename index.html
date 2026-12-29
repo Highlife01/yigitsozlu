@@ -6,12 +6,15 @@
   <title>Yiğitsözlü Marka Patent | Marka ve Patent Vekili, Adana</title>
   <meta name="description" content="Yiğitsözlü Marka Patent — Adana Barosu’na kayıtlı Av. Oğuz Yiğitsözlü: marka ön araştırma ve tescili, patent, endüstriyel tasarım, fikri mülkiyet hukuku ve uzman arabuluculuk.">
   <meta name="theme-color" content="#1a4585">
+  <link rel="icon" type="image/png" sizes="32x32" href="./images/favicon-32.png?v=20261229k">
+  <link rel="icon" type="image/png" sizes="192x192" href="./images/favicon-192.png?v=20261229k">
+  <link rel="apple-touch-icon" sizes="180x180" href="./images/apple-touch-icon.png?v=20261229k">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./tokens.css?v=20261229h">
-  <link rel="stylesheet" href="./base.css?v=20261229h">
-  <link rel="stylesheet" href="./styles.css?v=20261229i">
+  <link rel="stylesheet" href="./tokens.css?v=20261229j">
+  <link rel="stylesheet" href="./base.css?v=20261229j">
+  <link rel="stylesheet" href="./styles.css?v=20261229k">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -21,19 +24,14 @@
     <nav class="nav" aria-label="Ana gezinme">
       <div class="container nav__inner">
         <a class="brand" href="./index.html" aria-label="Yiğitsözlü Marka Patent ana sayfa">
-          <span class="brand__mark" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 10 3 3 3-3"></path><path d="M12 13v4"></path></svg>
-          </span>
-          <span class="brand__text">
-            <span class="brand__name">Yiğitsözlü</span>
-            <span class="brand__role">Marka Patent</span>
-          </span>
+          <img class="brand__logo" src="./images/logo-yigitsozlu.png?v=20261229k" width="806" height="220" alt="Yiğitsözlü Marka Patent" decoding="async">
         </a>
 
         <div class="nav__links" data-nav-links>
           <a class="nav__link is-active" href="./index.html" aria-current="page">Ana Sayfa</a>
           <a class="nav__link" href="./hakkimizda.html">Hakkımızda</a>
           <a class="nav__link" href="./hizmetler.html">Hizmetler</a>
+          <a class="nav__link" href="./marka-analiz.html">Marka Analiz</a>
           <a class="nav__link" href="./rehber.html">Nice &amp; Süreç</a>
           <a class="nav__link" href="./blog.html">Blog</a>
           <a class="nav__link" href="./iletisim.html">İletişim</a>
@@ -56,6 +54,7 @@
             <li><a class="nav__drawer-link" href="./index.html">Ana Sayfa <span class="mono" aria-hidden="true">→</span></a></li>
             <li><a class="nav__drawer-link" href="./hakkimizda.html">Hakkımızda <span class="mono" aria-hidden="true">→</span></a></li>
             <li><a class="nav__drawer-link" href="./hizmetler.html">Hizmetler <span class="mono" aria-hidden="true">→</span></a></li>
+            <li><a class="nav__drawer-link" href="./marka-analiz.html">Marka Analiz <span class="mono" aria-hidden="true">→</span></a></li>
             <li><a class="nav__drawer-link" href="./rehber.html">Nice &amp; Süreç <span class="mono" aria-hidden="true">→</span></a></li>
             <li><a class="nav__drawer-link" href="./blog.html">Blog <span class="mono" aria-hidden="true">→</span></a></li>
             <li><a class="nav__drawer-link" href="./iletisim.html">İletişim <span class="mono" aria-hidden="true">→</span></a></li>
@@ -86,10 +85,12 @@
 
         <p class="hero__lead">Yiğitsözlü Marka Patent: Adana’da marka ve patent vekilliği, endüstriyel tasarım tescili, fikri mülkiyet danışmanlığı ve uzman arabuluculuk.</p>
 
-        <div class="search-box" role="search" aria-label="Marka ve alan adı ön araştırma aracı">
-          <div class="search-tabs" role="tablist" aria-label="Sorgulama türü">
-            <button type="button" class="search-tab" role="tab" aria-selected="true" data-search-tab="brand">Marka Ön Kontrol</button>
-            <button type="button" class="search-tab" role="tab" aria-selected="false" data-search-tab="domain">Alan Adı (.tr / .com)</button>
+        <div class="search-box" role="search" aria-label="Marka ön araştırma aracı">
+          <div class="search-tabs" role="tablist" aria-label="Marka sorgulama modu">
+            <button type="button" class="search-tab" role="tab" aria-selected="true" data-brand-mode="brand">Marka İsmi</button>
+            <button type="button" class="search-tab" role="tab" aria-selected="false" data-brand-mode="class">Sınıf Bazlı</button>
+            <button type="button" class="search-tab" role="tab" aria-selected="false" data-brand-mode="owner">Sahibine Göre</button>
+            <button type="button" class="search-tab" role="tab" aria-selected="false" data-brand-mode="similarity">Benzerlik &amp; Risk</button>
           </div>
 
           <div data-search-pane="brand">
@@ -145,7 +146,8 @@
             </div>
             <div class="search-results__foot">
               <div class="registry-links">
-                <a class="registry-link" href="https://www.turkpatent.gov.tr/marka-arastirma" target="_blank" rel="noopener noreferrer">TÜRKPATENT’te ara ↗</a>
+                <a class="registry-link" href="https://www.turkpatent.gov.tr/marka-arastirma" target="_blank" rel="noopener noreferrer">TÜRKPATENT Resmi ↗</a>
+                <a class="registry-link" id="heroTmviewLink" href="https://www.tmdn.org/tmview/#/tmview/results?page=1&amp;pageSize=30&amp;criteria=C" target="_blank" rel="noopener noreferrer">TMview (TR Entegre) ↗</a>
                 <a class="registry-link" href="https://branddb.wipo.int/" target="_blank" rel="noopener noreferrer">WIPO ↗</a>
                 <a class="registry-link" href="https://euipo.europa.eu/eSearch/" target="_blank" rel="noopener noreferrer">EUIPO ↗</a>
               </div>
@@ -156,35 +158,12 @@
             </div>
           </div>
           </div>
+        </div>
 
-          <div data-search-pane="domain" hidden>
-            <form class="search-box__form" style="grid-template-columns: minmax(0, 1fr) auto;" data-domain-check novalidate>
-              <div class="search-field">
-                <svg class="search-field__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-                <label for="domain-name" class="visually-hidden">Alan adı yazın</label>
-                <input id="domain-name" type="text" maxlength="80" placeholder="Alan adı önerisi üret (örn. çukurova gıda)" autocomplete="off">
-              </div>
-              <button class="btn btn--primary search-box__submit" type="submit">Uzantıları oluştur</button>
-            </form>
-            <div class="search-box__hint">
-              <span>Türkçe karakterleri otomatik sadeleştirir; canlı müsaitlik sorgusu değildir.</span>
-              <span>Marka + alan adı uyumu için değerlendirme talep edebilirsiniz.</span>
-            </div>
-            <div class="search-results" hidden data-domain-results aria-live="polite">
-              <div class="search-results__head">
-                <span class="search-results__title" data-domain-title>Önerilen alan adları</span>
-                <span class="search-results__classes">Kopyalamak için tıklayın</span>
-              </div>
-              <div class="domain-chip-list" data-domain-list style="margin:10px 0 14px;"></div>
-              <div class="search-results__foot">
-                <div class="registry-links">
-                  <a class="registry-link" href="https://www.trabis.gov.tr/" target="_blank" rel="noopener noreferrer">TRABİS (.tr) ↗</a>
-                  <a class="registry-link" href="https://lookup.icann.org/" target="_blank" rel="noopener noreferrer">ICANN WHOIS ↗</a>
-                </div>
-                <a class="btn btn--primary btn--compact" href="./iletisim.html?konu=marka" data-send-domain>Marka &amp; alan adı incelemesi iste →</a>
-              </div>
-            </div>
-          </div>
+        <div class="hero-search-badges" aria-label="Araştırma altyapısı">
+          <span>TÜRKPATENT Resmi Sicil Yönlendirmesi</span>
+          <span>TMview (TR Entegre) Açık Erişim</span>
+          <span>Üyeliksiz ve Ücretsiz Ön Kontrol</span>
         </div>
 
         <div class="hero-trust" aria-label="Temel güvenceler">
@@ -311,6 +290,10 @@
             <div class="analysis-card__outcome" data-an-outcome><strong>Çıktı:</strong> Potansiyel engel olabilecek önceki kayıtların öncelik sırasına göre ön listesi.</div>
           </article>
         </div>
+        <div class="page-cta-row">
+          <a class="btn btn--primary btn--compact" href="./marka-analiz.html">İnteraktif 5 Faktörlü Marka Analiz Aracını Aç →</a>
+          <a class="btn btn--secondary btn--compact" href="./hizmetler.html">Tüm Hizmet Kataloğunu Gör</a>
+        </div>
       </div>
     </section>
 
@@ -389,10 +372,9 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <div class="footer-brand__row">
-            <span class="brand__mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 10 3 3 3-3"></path><path d="M12 13v4"></path></svg></span>
-            <span class="footer-brand__name">Yiğitsözlü Marka Patent</span>
-          </div>
+          <a class="footer-brand__badge" href="./index.html" aria-label="Yiğitsözlü Marka Patent ana sayfa">
+            <img class="footer-brand__logo" src="./images/logo-yigitsozlu.png?v=20261229k" width="806" height="220" alt="Yiğitsözlü Marka Patent" loading="lazy" decoding="async">
+          </a>
           <p class="footer-brand__sub">Av. Oğuz Yiğitsözlü · Adana Barosu 2292 · TBB 60397 · Arabulucu Sicil 5110<br>Kayalıbağ Mah. İnönü Cad. Günep Plaza Kat: 1 No: 103, Seyhan, Adana</p>
         </div>
 
@@ -402,7 +384,8 @@
             <li><a class="footer-col__link" href="./hizmetler.html?tab=marka">Marka Tescili</a></li>
             <li><a class="footer-col__link" href="./hizmetler.html?tab=patent">Patent ve Faydalı Model</a></li>
             <li><a class="footer-col__link" href="./hizmetler.html?tab=tasarim">Endüstriyel Tasarım</a></li>
-            <li><a class="footer-col__link" href="./hizmetler.html?tab=telif">Telif ve Haksız Rekabet</a></li>
+            <li><a class="footer-col__link" href="./hizmetler.html?tab=cografi">Coğrafi İşaret Tescili</a></li>
+            <li><a class="footer-col__link" href="./hizmetler.html?tab=telif">Kayıt Tescil &amp; Telif</a></li>
             <li><a class="footer-col__link" href="./hizmetler.html?tab=arabuluculuk">Uzman Arabuluculuk</a></li>
           </ul>
         </div>
@@ -450,8 +433,8 @@
     <span class="wa-float__label">WhatsApp</span>
   </a>
 
-  <script src="./blog-data.js?v=20261229h" defer></script>
-  <script src="./blog-store.js?v=20261229h" defer></script>
-  <script src="./app.js?v=20261229h" defer></script>
+  <script src="./blog-data.js?v=20261229j" defer></script>
+  <script src="./blog-store.js?v=20261229j" defer></script>
+  <script src="./app.js?v=20261229j" defer></script>
 </body>
 </html>

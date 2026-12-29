@@ -35,7 +35,7 @@ import {
   renderApplicationDetail,
   openNewTrademarkWizard,
   buildA4ApplicationHtml
-} from "./trademark-manager.js?v=20261229h";
+} from "./trademark-manager.js?v=20261229j";
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyAQFKOvkkd_zaRF36f0m3ee3mbeOv7UDXo",
@@ -130,6 +130,7 @@ const VIEW_TITLES = {
   overview: "Genel Bakış",
   applications: "Marka Başvuruları",
   appDetail: "Başvuru Detayı",
+  bulletin: "Bülten & Marka Arama",
   inbox: "Gelen Kutusu",
   crm: "CRM Panosu",
   clients: "Müvekkiller",
@@ -147,6 +148,7 @@ const VIEW_TITLES = {
 const VIEW_HASH_MAP = {
   overview: "genel-bakis",
   applications: "marka-basvurulari",
+  bulletin: "bulten-arama",
   inbox: "gelen-kutusu",
   crm: "crm",
   clients: "muvekkiller",
@@ -335,6 +337,7 @@ function makeSeedState() {
     ],
     admins: [],
     applications: makeSeedApplications(dateOffset),
+    bulletinIndex: [],
     audit: [
       { at: new Date().toLocaleString("tr-TR"), actor: "Sistem", action: "Örnek önizleme verileri yüklendi." }
     ],
@@ -376,6 +379,7 @@ function makeEmptyCloudState() {
     faqs: [],
     admins: [],
     applications: [],
+    bulletinIndex: [],
     audit: []
   };
 }
@@ -487,6 +491,8 @@ let tmSearch = "";
 let tmStepFilter = "all";
 let selectedTmId = null;
 let selectedTmStep = null;
+let bulletinSearch = "";
+let bulletinClass = "";
 let deadlineRange = 60;
 let unsubs = [];
 let seenSubmissions = new Set();
@@ -1610,13 +1616,75 @@ function renderAppDetailView() {
   });
 }
 
+function renderBulletinSearch() {
+  const idx = Array.isArray(state.bulletinIndex) ? state.bulletinIndex : [];
+  const allCombined = [
+    ...idx.map((b) => ({ src: "Bülten", name: b.brandName || b.name || "", owner: b.owner || "", classes: b.classes || "", no: b.fileNo || b.bulletinNo || "", status: b.status || "Bültende" })),
+    ...(state.applications || []).map((a) => ({ src: "Başvurumuz", name: a.brandName, owner: a.clientName, classes: (a.classes || []).join(", "), no: a.filingNo || a.ref, status: `Adım ${a.currentStep}/6` })),
+    ...state.portfolio.map((p) => ({ src: "Portföy", name: p.title, owner: p.client, classes: p.classes || "", no: p.fileNo, status: p.stage }))
+  ];
+  const qRaw = bulletinSearch.trim();
+  const q = slugifyTr(qRaw).replace(/-/g, "");
+  const c = bulletinClass.trim();
+  const matches = allCombined.filter((row) => {
+    if (c && !String(row.classes || "").includes(c)) return false;
+    if (!q) return true;
+    const hay = slugifyTr(`${row.name} ${row.owner} ${row.no}`).replace(/-/g, "");
+    return hay.includes(q);
+  });
+
+  const tmviewUrl = `https://www.tmdn.org/tmview/#/tmview/results?page=1&pageSize=30&criteria=C${qRaw ? `&basicSearch=${encodeURIComponent(qRaw)}` : ""}`;
+  return `
+    ${demoBannerHtml()}
+    <div class="page-head">
+      <div>
+        <h1>Bülten &amp; Marka Arama</h1>
+        <p>Kendi büro portföyünüz, aktif başvurularınız ve içe aktardığınız haftalık Resmi Marka Bülteni (<code>bulletinIndex</code>) kayıtları içinde yasal tarama yapın.</p>
+      </div>
+      <div class="head-actions">
+        <a class="btn btn-outline btn-sm" href="https://www.turkpatent.gov.tr/marka-arastirma" target="_blank" rel="noopener noreferrer">TÜRKPATENT Resmi ↗</a>
+        <a class="btn btn-outline btn-sm" href="${escapeHtml(tmviewUrl)}" target="_blank" rel="noopener noreferrer">TMview (TR Entegre) ↗</a>
+        <label class="btn btn-gold btn-sm" style="cursor:pointer;">Bülten JSON/CSV Yükle<input type="file" id="importBulletinInput" accept=".json,.csv,application/json,text/csv" hidden></label>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="card kpi"><div class="kpi-label">Bülten İndeksi</div><div class="kpi-val">${idx.length}</div><span class="kpi-delta">İçe aktarılan kayıt</span></div>
+      <div class="card kpi gold"><div class="kpi-label">Aktif Başvurumuz</div><div class="kpi-val">${(state.applications || []).length}</div><span class="kpi-delta">6 aşamalı takip</span></div>
+      <div class="card kpi teal"><div class="kpi-label">Portföy Kaydı</div><div class="kpi-val">${state.portfolio.length}</div><span class="kpi-delta">Tescilli &amp; takipli</span></div>
+      <div class="card kpi green"><div class="kpi-label">Eşleşen Sonuç</div><div class="kpi-val">${matches.length}</div><span class="kpi-delta">Anlık filtre</span></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <input class="input" id="bulSearchInput" placeholder="Marka adı, sahip veya başvuru no ara…" value="${escapeHtml(bulletinSearch)}">
+        <input class="input mono" style="max-width:140px;" id="bulClassInput" placeholder="Sınıf (ör. 35)" value="${escapeHtml(bulletinClass)}">
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Kaynak</th><th>Marka / İşaret</th><th>Sahip / Müvekkil</th><th>No</th><th>Sınıf</th><th>Durum</th></tr></thead>
+        <tbody>
+          ${matches.slice(0, 60).map((m) => `<tr>
+            <td><span class="pill ${m.src === "Bülten" ? "pill-gold" : m.src === "Başvurumuz" ? "pill-teal" : "pill-muted"}">${escapeHtml(m.src)}</span></td>
+            <td><strong>${escapeHtml(m.name)}</strong></td>
+            <td>${escapeHtml(m.owner || "—")}</td>
+            <td class="mono nowrap">${escapeHtml(m.no || "—")}</td>
+            <td class="mono nowrap">${escapeHtml(m.classes || "—")}</td>
+            <td><span class="pill pill-muted">${escapeHtml(m.status)}</span></td>
+          </tr>`).join("") || `<tr><td colspan="6" class="empty">Eşleşen kayıt yok. Haftalık bülten dosyanızı (<code>brandName, owner, fileNo, classes, status</code>) yukarıdan içe aktarabilir veya doğrudan <strong>TÜRKPATENT / TMview</strong> bağlantısını açabilirsiniz.</td></tr>`}
+        </tbody>
+      </table></div>
+    </div>
+  `;
+}
+
 function render() {
   const activeEl = document.activeElement;
-  const preserveId = activeEl && ["inboxSearchInput", "crmSearchInput", "pfSearchInput", "cmsSearchInput", "tmSearchInput"].includes(activeEl.id) ? activeEl.id : null;
+  const preserveId = activeEl && ["inboxSearchInput", "crmSearchInput", "pfSearchInput", "cmsSearchInput", "tmSearchInput", "bulSearchInput", "bulClassInput"].includes(activeEl.id) ? activeEl.id : null;
   const selStart = preserveId ? activeEl.selectionStart : null;
   const selEnd = preserveId ? activeEl.selectionEnd : null;
   const views = {
     overview: renderOverview, applications: renderApplicationsView, appDetail: renderAppDetailView,
+    bulletin: renderBulletinSearch,
     inbox: renderInbox, crm: renderCrm, clients: renderClients,
     portfolio: renderPortfolio, deadlines: renderDeadlines, finance: renderFinance,
     emails: renderEmails, cms: renderCms, seo: renderSeo, access: renderAccess,
@@ -1656,6 +1724,53 @@ function bindEvents(root) {
 
   const tmSearchInp = root.querySelector("#tmSearchInput");
   if (tmSearchInp) tmSearchInp.addEventListener("input", () => { tmSearch = tmSearchInp.value; render(); });
+  const bulInp = root.querySelector("#bulSearchInput");
+  if (bulInp) bulInp.addEventListener("input", () => { bulletinSearch = bulInp.value; render(); });
+  const bulCls = root.querySelector("#bulClassInput");
+  if (bulCls) bulCls.addEventListener("input", () => { bulletinClass = bulCls.value; render(); });
+  const impBul = root.querySelector("#importBulletinInput");
+  if (impBul) impBul.addEventListener("change", async () => {
+    const file = impBul.files?.[0]; if (!file) return;
+    try {
+      const text = await file.text();
+      let rows = [];
+      if (file.name.toLowerCase().endsWith(".json")) {
+        const parsed = JSON.parse(text);
+        if (!Array.isArray(parsed)) throw new Error("JSON dizisi bekleniyor.");
+        rows = parsed;
+      } else {
+        const lines = text.replace(/\r\n/g, "\n").split("\n").filter(Boolean);
+        const sep = lines[0].includes(";") ? ";" : ",";
+        const headers = lines[0].split(sep).map((h) => h.replace(/^"|"$/g, "").trim().toLowerCase());
+        rows = lines.slice(1).map((ln) => {
+          const cols = ln.split(sep).map((c) => c.replace(/^"|"$/g, "").trim());
+          const obj = {};
+          headers.forEach((h, i) => { obj[h] = cols[i] || ""; });
+          return {
+            brandName: obj.brandname || obj.marka || obj.title || obj.ad || cols[0],
+            owner: obj.owner || obj.sahip || obj.client || cols[1] || "",
+            fileNo: obj.fileno || obj.basvuruno || obj.no || cols[2] || "",
+            classes: obj.classes || obj.sinif || obj.nice || cols[3] || "",
+            status: obj.status || obj.durum || "Bültende"
+          };
+        });
+      }
+      const valid = rows.filter((r) => r && (r.brandName || r.name)).slice(0, 200);
+      if (!valid.length) throw new Error("Geçerli kayıt bulunamadı.");
+      for (let i = 0; i < valid.length; i++) {
+        const r = valid[i];
+        const id = `bul-${Date.now()}-${i}`;
+        const item = { brandName: String(r.brandName || r.name).trim(), owner: String(r.owner || "").trim(), fileNo: String(r.fileNo || "").trim(), classes: String(r.classes || "").trim(), status: String(r.status || "Bültende").trim() };
+        if (mode === "cloud") await setDoc(doc(db, "bulletinIndex", id), item);
+        else state.bulletinIndex.unshift({ id, ...item });
+      }
+      logAudit(`${valid.length} bülten kaydı içe aktarıldı.`);
+      persist(); render(); toast(`${valid.length} bülten kaydı eklendi.`);
+    } catch (err) {
+      toast(err.message || "Dosya okunamadı.", true);
+    }
+    impBul.value = "";
+  });
   root.querySelectorAll("[data-tm-filter]").forEach((el) => el.addEventListener("click", () => { tmStepFilter = el.dataset.tmFilter; render(); }));
   root.querySelectorAll("[data-open-tm]").forEach((el) => el.addEventListener("click", () => {
     selectedTmId = el.dataset.openTm; selectedTmStep = null; go("appDetail");
@@ -2176,6 +2291,11 @@ function startCloudListeners() {
       unsubs.push(onSnapshot(collection(db, "applications"), (snap) => {
         state.applications = snap.docs.map((d) => ({ ...d.data(), id: d.id }))
           .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+        scheduleSnapshotRender();
+      }, () => {}));
+
+      unsubs.push(onSnapshot(collection(db, "bulletinIndex"), (snap) => {
+        state.bulletinIndex = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
         scheduleSnapshotRender();
       }, () => {}));
 

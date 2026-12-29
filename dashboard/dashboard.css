@@ -85,6 +85,14 @@ a { color: inherit; }
   color: #fff;
   box-shadow: 0 10px 24px -10px rgba(11, 38, 46, 0.55);
 }
+.gate-logo {
+  display: block;
+  height: 50px;
+  width: auto;
+  max-width: 240px;
+  margin: 0 auto 18px;
+  object-fit: contain;
+}
 .gate-card h1 { font-size: 24px; color: var(--petrol); margin-bottom: 6px; }
 .gate-card p { font-size: 13.5px; color: var(--muted); margin-bottom: 20px; }
 .gate-form { display: grid; gap: 12px; text-align: left; }
@@ -192,6 +200,18 @@ a { color: inherit; }
   display: grid; place-items: center; width: 38px; height: 38px;
   border-radius: 11px; background: var(--petrol-3); color: var(--gold);
   border: 1px solid rgba(242, 190, 45, 0.35); flex-shrink: 0;
+}
+.sb-mark--logo {
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  padding: 4px;
+  overflow: hidden;
+}
+.sb-mark--logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .sb-brand strong { display: block; font-size: 15px; font-family: var(--font-display); letter-spacing: -0.02em; }
 .sb-brand small { display: block; font-size: 11px; color: #9ec0c7; }

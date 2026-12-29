@@ -136,55 +136,30 @@
   }
 
   // ------------------------------------------------------------------------
-  // Dual-Tab Search Switcher (Marka Ön Kontrol | Alan Adı) + 5-Stage Analysis
+  // 4-Mode Brand Search Switcher + 5-Stage Interactive Marka Ön Analizi
   // ------------------------------------------------------------------------
-  const searchTabs = Array.from(document.querySelectorAll('[data-search-tab]'));
-  const searchPanes = Array.from(document.querySelectorAll('[data-search-pane]'));
-  searchTabs.forEach((btn) => {
+  const brandModeBtns = Array.from(document.querySelectorAll('[data-brand-mode]'));
+  const brandModePlaceholders = {
+    brand: 'Marka adı (örn. Çukurova Roastery)',
+    class: 'Sınıf bazlı taranacak marka adı',
+    owner: 'Firma veya başvuru sahibi adı',
+    similarity: 'Benzerlik kontrolü için marka adı'
+  };
+  let activeBrandMode = 'brand';
+  brandModeBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const target = btn.dataset.searchTab;
-      searchTabs.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
-      searchPanes.forEach((p) => { p.hidden = p.dataset.searchPane !== target; });
+      activeBrandMode = btn.dataset.brandMode || 'brand';
+      brandModeBtns.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+      const ci = document.getElementById('check-name');
+      if (ci) {
+        ci.placeholder = brandModePlaceholders[activeBrandMode] || brandModePlaceholders.brand;
+        ci.focus();
+      }
+      if (activeBrandMode === 'similarity' && ci && ci.value.trim().length >= 2) {
+        window.location.href = `./marka-analiz.html?marka=${encodeURIComponent(ci.value.trim())}`;
+      }
     });
   });
-
-  const domainForm = document.querySelector('[data-domain-check]');
-  const domainInput = document.getElementById('domain-name');
-  const domainResults = document.querySelector('[data-domain-results]');
-  const domainList = document.querySelector('[data-domain-list]');
-  const domainTitle = document.querySelector('[data-domain-title]');
-  const domainCta = document.querySelector('[data-send-domain]');
-  if (domainForm && domainInput && domainResults && domainList) {
-    domainForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const raw = domainInput.value.trim();
-      const slug = trToAscii(raw.toLocaleLowerCase('tr')).replace(/[^a-z0-9-]+/g, '').slice(0, 48);
-      if (slug.length < 2) {
-        domainInput.focus();
-        showToast('Lütfen en az 2 karakterlik bir isim yazın.');
-        return;
-      }
-      if (domainTitle) domainTitle.textContent = `“${slug}” için önerilen alan adları`;
-      const exts = ['.com.tr', '.tr', '.com', '.net', '.org', '.io'];
-      domainList.replaceChildren(...exts.map((ext) => {
-        const full = `${slug}${ext}`;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'domain-chip';
-        btn.textContent = full;
-        btn.addEventListener('click', async () => {
-          await copyText(full);
-          showToast(`${full} kopyalandı.`);
-        });
-        return btn;
-      }));
-      if (domainCta) {
-        const params = new URLSearchParams({ konu: 'marka', marka: `${raw} (${slug}.com.tr / .com)`, sektor: 'genel' });
-        domainCta.setAttribute('href', `./iletisim.html?${params.toString()}`);
-      }
-      domainResults.hidden = false;
-    });
-  }
 
   const ANALYSIS_STAGES = [
     {
@@ -214,7 +189,7 @@
     {
       law: 'EPATS · Madrid / EUIPO', step: 'AŞAMA 05 / 05', title: 'Başvuru Stratejisi',
       desc: 'İnceleme bulgularına göre kelime markası mı logo markası mı seçileceği ve yurt dışı koruma yolu planlanır.',
-      items: ['Kelime markası ile şekil+kelime markası karşılaştırması', 'Alan adı (.com.tr / .com) ve şirket unvanı uyumu', 'İhracat hedefi varsa Madrid Protokolü veya EUIPO planı'],
+      items: ['Kelime markası ile şekil+kelime markası karşılaştırması', 'TÜRKPATENT / TMview / WIPO çapraz doğrulaması', 'İhracat hedefi varsa Madrid Protokolü veya EUIPO planı'],
       outcome: 'Çıktı: Başvuruya hazır EPATS yol haritası ve şeffaf harç dökümü.'
     }
   ];
@@ -373,6 +348,10 @@
         if (target.includes('iletisim')) {
           sendCheckBtn.setAttribute('href', `./iletisim.html?${params.toString()}`);
         }
+      }
+      const tmviewA = document.getElementById('heroTmviewLink');
+      if (tmviewA) {
+        tmviewA.setAttribute('href', `https://www.tmdn.org/tmview/#/tmview/results?page=1&pageSize=30&criteria=C&basicSearch=${encodeURIComponent(brand)}`);
       }
     }
 
@@ -683,15 +662,23 @@
     const qs = new URLSearchParams(window.location.search);
     const qTopic = qs.get('konu');
     const qBrand = qs.get('marka');
+    const qService = qs.get('hizmet');
     const qSector = qs.get('sektor') || 'genel';
     if (topicSelect && qTopic && Array.from(topicSelect.options).some((o) => o.value === qTopic)) {
       topicSelect.value = qTopic;
     }
     const msgEl = document.getElementById('f-message');
-    if (msgEl && qBrand && !msgEl.value.trim()) {
-      const info = niceData[qSector] || niceData.genel;
-      const clsText = qSector === 'genel' ? 'belirlenecek' : info.codes.join(', ');
-      msgEl.value = `Marka adı: ${qBrand}\nÖn sektör / Nice sınıfı: ${info.label} (${clsText})\nÖn araştırma ve tescil uygunluğu değerlendirmesi talep ediyorum.`;
+    if (msgEl && (qBrand || qService) && !msgEl.value.trim()) {
+      const lines = [];
+      if (qService) lines.push(`Talep edilen hizmet: ${qService}`);
+      if (qBrand) {
+        const info = niceData[qSector] || niceData.genel;
+        const clsText = qSector === 'genel' ? 'belirlenecek' : info.codes.join(', ');
+        lines.push(`Marka adı: ${qBrand}`);
+        lines.push(`Ön sektör / Nice sınıfı: ${info.label} (${clsText})`);
+      }
+      lines.push('Ön değerlendirme ve süreç bilgisi talep ediyorum.');
+      msgEl.value = lines.join('\n');
     }
   }
 

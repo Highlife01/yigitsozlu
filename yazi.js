@@ -71,6 +71,7 @@
       const headings = window.BlogStore.renderContent(bodyEl, post.content);
       let hIdx = 0;
       bodyEl.querySelectorAll('h2').forEach((h2) => {
+        if (/^\s*\d+[\.\)]/.test(h2.textContent || '')) return;
         hIdx += 1;
         h2.setAttribute('data-sec-num', String(hIdx).padStart(2, '0'));
       });
@@ -80,7 +81,7 @@
             const li = document.createElement('li');
             const a = document.createElement('a');
             a.href = `#${id}`;
-            a.textContent = title;
+            a.textContent = title.replace(/^\s*\d+[\.\)]\s*/, '');
             li.appendChild(a);
             return li;
           })

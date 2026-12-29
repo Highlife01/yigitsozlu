@@ -87,6 +87,9 @@ service cloud.firestore {
     match /applications/{docId} {
       allow read, write: if isAdmin();
     }
+    match /bulletinIndex/{docId} {
+      allow read, write: if isAdmin();
+    }
     match /portfolio/{docId} {
       allow read, write: if isAdmin();
     }
