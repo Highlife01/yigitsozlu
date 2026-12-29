@@ -35,7 +35,7 @@ import {
   renderApplicationDetail,
   openNewTrademarkWizard,
   buildA4ApplicationHtml
-} from "./trademark-manager.js?v=20261229f";
+} from "./trademark-manager.js?v=20261229g";
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyAQFKOvkkd_zaRF36f0m3ee3mbeOv7UDXo",
@@ -129,7 +129,7 @@ const DEFAULT_TEMPLATES = [
 const VIEW_TITLES = {
   overview: "Genel Bakış",
   applications: "Marka Başvuruları",
-  appDetail: "Başvuru Süreç Yönetimi",
+  appDetail: "Başvuru Detayı",
   inbox: "Gelen Kutusu",
   crm: "CRM Panosu",
   clients: "Müvekkiller",

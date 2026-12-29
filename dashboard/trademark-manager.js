@@ -340,7 +340,7 @@ export function renderApplicationsList(ctx) {
               const badge = !nextCrit ? "pill-muted" : nextCrit.days < 0 ? "pill-red" : nextCrit.days <= 30 ? "pill-gold" : "pill-green";
               return `<tr>
                 <td>
-                  <strong style="color:var(--petrol);cursor:pointer;" data-open-tm="${escapeHtml(a.id)}">${escapeHtml(a.brandName)}</strong>
+                  <button type="button" style="border:0;background:transparent;padding:0;text-align:left;color:var(--petrol);font-weight:700;cursor:pointer;" data-open-tm="${escapeHtml(a.id)}">${escapeHtml(a.brandName)}</button>
                   <div class="mono" style="font-size:11px;color:var(--muted);">${escapeHtml(a.ref)}${a.filingNo ? ` • ${escapeHtml(a.filingNo)}` : ""}</div>
                 </td>
                 <td>${escapeHtml(a.clientName)}<div style="font-size:11px;color:var(--muted);">${escapeHtml(a.clientCity || "")}</div></td>
@@ -358,7 +358,7 @@ export function renderApplicationsList(ctx) {
                   ${nextCrit ? `<span class="pill ${badge}">${escapeHtml(nextCrit.label)}: ${nextCrit.days < 0 ? `${Math.abs(nextCrit.days)}g geçti` : `${nextCrit.days}g`}</span><div class="mono" style="font-size:10.5px;color:var(--muted);margin-top:2px;">${escapeHtml(formatDate(nextCrit.date))}</div>` : `<span class="pill pill-muted">Tarih bekleniyor</span>`}
                 </td>
                 <td class="td-actions">
-                  <button type="button" class="btn btn-dark btn-sm" data-open-tm="${escapeHtml(a.id)}">Adım Adım Yönet →</button>
+                  <button type="button" class="btn btn-dark btn-sm" data-open-tm="${escapeHtml(a.id)}">Yönet →</button>
                 </td>
               </tr>`;
             }).join("") || `<tr><td colspan="6" class="empty">Kayıtlı marka başvurusu bulunamadı. Yeni bir süreç başlatmak için <strong>+ Yeni Marka Başvurusu</strong> düğmesini veya Gelen Kutusu’ndan <strong>Marka Başvurusu Başlat</strong> seçeneğini kullanın.</td></tr>`}
