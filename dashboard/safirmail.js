@@ -454,45 +454,45 @@ function renderCommandRibbon(ctx, folders, active, trashPath) {
         <span>${smSyncing ? "İndiriliyor" : "Yenile"}</span>
       </button>
 
-      <button type="button" class="ol-rib-btn" id="smRibDeleteBtn" ${disabledAttr || !isCloud ? "disabled" : ""} title="Çöpe taşı / Kalıcı sil (Delete)">
+      <button type="button" class="ol-rib-btn ol-rib-ico" id="smRibDeleteBtn" ${disabledAttr || !isCloud ? "disabled" : ""} title="Çöpe taşı / Kalıcı sil (Delete)" aria-label="Sil">
         ${folderSvg("\\Trash")}
-        <span>${hasBulk ? `Sil (${smChecked.size})` : (target?.folder === trashPath ? "Kalıcı Sil" : "Sil")}</span>
+        <span class="ol-rib-lbl">${hasBulk ? `Sil (${smChecked.size})` : (target?.folder === trashPath ? "Kalıcı" : "Sil")}</span>
       </button>
 
-      <button type="button" class="ol-rib-btn" id="smRibArchiveBtn" ${disabledAttr || !isCloud ? "disabled" : ""} title="Arşiv klasörüne taşı">
+      <button type="button" class="ol-rib-btn ol-rib-ico" id="smRibArchiveBtn" ${disabledAttr || !isCloud ? "disabled" : ""} title="Arşiv klasörüne taşı" aria-label="Arşiv">
         ${folderSvg("archive")}
-        <span>Arşiv</span>
+        <span class="ol-rib-lbl">Arşiv</span>
       </button>
 
-      <button type="button" class="ol-rib-btn" id="smRibSpamBtn" ${disabledAttr || !isCloud ? "disabled" : ""} title="Spam olarak bildir">
+      <button type="button" class="ol-rib-btn ol-rib-ico" id="smRibSpamBtn" ${disabledAttr || !isCloud ? "disabled" : ""} title="Spam olarak bildir" aria-label="Spam">
         ${folderSvg("\\Junk")}
-        <span class="hide-md">Spam</span>
+        <span class="ol-rib-lbl">Spam</span>
       </button>
 
-      <div class="ol-rib-sep hide-sm"></div>
+      <div class="ol-rib-sep"></div>
 
-      <button type="button" class="ol-rib-btn" id="smRibReadBtn" ${disabledAttr || !isCloud ? "disabled" : ""} title="Okundu / Okunmadı (U)">
+      <button type="button" class="ol-rib-btn ol-rib-ico" id="smRibReadBtn" ${disabledAttr || !isCloud ? "disabled" : ""} title="Okundu / Okunmadı (U)" aria-label="Okundu">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
-        <span class="hide-md">${hasBulk ? "Okundu" : (target?.seen ? "Okunmadı" : "Okundu")}</span>
+        <span class="ol-rib-lbl">${hasBulk ? "Okundu" : (target?.seen ? "Okunmadı" : "Okundu")}</span>
       </button>
 
-      <button type="button" class="ol-rib-btn ${target?.pinned ? "is-on" : ""}" id="smRibPinBtn" ${!target || !isCloud ? "disabled" : ""} title="Üste sabitle">
+      <button type="button" class="ol-rib-btn ol-rib-ico ${target?.pinned ? "is-on" : ""}" id="smRibPinBtn" ${!target || !isCloud ? "disabled" : ""} title="Üste sabitle" aria-label="Sabitle">
         ${folderSvg("pin")}
-        <span class="hide-md">${target?.pinned ? "Çöz" : "Sabitle"}</span>
+        <span class="ol-rib-lbl">${target?.pinned ? "Çöz" : "Sabitle"}</span>
       </button>
 
-      <button type="button" class="ol-rib-btn ${target?.flagged ? "is-on-warn" : ""}" id="smRibFlagBtn" ${!target || !isCloud ? "disabled" : ""} title="Bayrakla (S)">
+      <button type="button" class="ol-rib-btn ol-rib-ico ${target?.flagged ? "is-on-warn" : ""}" id="smRibFlagBtn" ${!target || !isCloud ? "disabled" : ""} title="Bayrakla (S)" aria-label="Bayrakla">
         ${folderSvg("flag")}
-        <span class="hide-md">${target?.flagged ? "Kaldır" : "Bayrakla"}</span>
+        <span class="ol-rib-lbl">${target?.flagged ? "Kaldır" : "Bayrakla"}</span>
       </button>
 
       <select class="ol-rib-select" id="smRibCatSel" ${!target || !isCloud ? "disabled" : ""} title="Kategori etiketi ekle / kaldır">
-        <option value="">Kategori ▾</option>
+        <option value="">Kategori</option>
         ${CATEGORIES.map((c) => `<option value="${c.id}">${(target?.categories || []).includes(c.id) ? "✓ " : ""}${c.label}</option>`).join("")}
       </select>
 
       <select class="ol-rib-select" id="smRibSnoozeSel" ${!target || !isCloud ? "disabled" : ""} title="İletiyi ertele (Snooze)">
-        <option value="">Ertele ▾</option>
+        <option value="">Ertele</option>
         <option value="2h">2 saat sonra</option>
         <option value="tomorrow">Yarın 09:00</option>
         <option value="monday">Gelecek Pzt 09:00</option>
@@ -500,21 +500,21 @@ function renderCommandRibbon(ctx, folders, active, trashPath) {
       </select>
 
       <select class="ol-rib-select" id="smRibMoveSel" ${disabledAttr || !isCloud ? "disabled" : ""} title="Klasöre taşı">
-        <option value="">Taşı ▾</option>
+        <option value="">Taşı</option>
         ${folders.map((f) => `<option value="${esc(f.path)}">${esc(f.name)}</option>`).join("")}
       </select>
 
       <div class="ol-rib-spacer"></div>
 
-      <button type="button" class="ol-rib-btn ${smThreadMode ? "is-on" : ""} hide-md" id="smThreadToggleBtn" title="Konuşma gruplamasını aç/kapat">
+      <button type="button" class="ol-rib-btn ol-rib-ico ${smThreadMode ? "is-on" : ""}" id="smThreadToggleBtn" title="Konuşma gruplamasını aç/kapat" aria-label="Konuşma">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        <span>Konuşma</span>
+        <span class="ol-rib-lbl">Konuşma</span>
       </button>
 
-      <select class="ol-rib-select hide-md" id="smLayoutSel" title="Görünüm düzeni">
+      <select class="ol-rib-select" id="smLayoutSel" title="Görünüm düzeni">
         <option value="side" ${smLayout === "side" ? "selected" : ""}>Sağ Bölme</option>
         <option value="bottom" ${smLayout === "bottom" ? "selected" : ""}>Alt Bölme</option>
-        <option value="list" ${smLayout === "list" ? "selected" : ""}>Sadece Liste</option>
+        <option value="list" ${smLayout === "list" ? "selected" : ""}>Liste</option>
       </select>
     </div>
   `;

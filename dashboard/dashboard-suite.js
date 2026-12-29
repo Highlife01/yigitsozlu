@@ -33,7 +33,7 @@ import {
   triggerAutoMailSyncOnce,
   renderSafirMailView,
   bindSafirMailEvents
-} from "./safirmail.js?v=20261229q";
+} from "./safirmail.js?v=20261229r";
 import {
   TM_STEPS,
   calcAppProgress,
