@@ -9,10 +9,15 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png?v=20261229k">
   <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png?v=20261229k">
   <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png?v=20261229k">
+  <link rel="manifest" href="/dashboard/manifest.webmanifest?v=20261229l">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Yiğitsözlü Panel">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/dashboard/dashboard.css?v=20261229k">
+  <link rel="stylesheet" href="/dashboard/dashboard.css?v=20261229l">
 </head>
 <body>
   <!-- Auth Gate -->
@@ -55,6 +60,7 @@
       </button>
       <p class="gate-note">Yalnızca yetkili süperadmin, yönetici ve editör hesapları bulut verilerine erişebilir. Yerel önizleme verileri yalnızca bu tarayıcıda tutulur.</p>
 
+      <button type="button" class="btn btn-outline btn-block gate-install-btn" data-pwa-install hidden>Uygulama Olarak Yükle</button>
       <div class="gate-foot">
         <a href="/">Ana sayfaya dön</a>
       </div>
@@ -184,6 +190,10 @@
       </nav>
 
       <div class="sb-foot">
+        <button type="button" class="sb-install-btn" data-pwa-install hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Uygulama Olarak Yükle
+        </button>
         <a href="/" class="sb-site-link">Canlı siteyi görüntüle</a>
         <a href="/blog-yonetimi.html" class="sb-site-link subtle">Klasik blog editörü</a>
         <div class="sb-user-row">
@@ -228,5 +238,6 @@
 
   <script src="/blog-data.js?v=20261229j"></script>
   <script type="module" src="/dashboard/dashboard-suite.js?v=20261229j"></script>
+  <script src="/pwa.js?v=20261229l" defer></script>
 </body>
 </html>

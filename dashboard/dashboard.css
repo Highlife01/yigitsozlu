@@ -240,6 +240,31 @@ a { color: inherit; }
 .sb-foot { padding: 14px 16px; border-top: 1px solid var(--petrol-line); display: grid; gap: 5px; font-size: 12px; }
 .sb-site-link { color: #fbb283; text-decoration: none; font-weight: 600; }
 .sb-site-link.subtle { color: #c4d3ea; font-weight: 500; }
+.sb-install-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 12px;
+  margin-bottom: 6px;
+  border: 1px solid rgba(255, 150, 54, 0.45);
+  border-radius: 10px;
+  background: rgba(255, 150, 54, 0.14);
+  color: #ffffff;
+  font: 600 12.5px/1 inherit;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.sb-install-btn:hover {
+  background: rgba(255, 150, 54, 0.24);
+  border-color: rgba(255, 150, 54, 0.72);
+}
+.sb-install-btn[hidden] { display: none !important; }
+.gate-install-btn {
+  margin-top: 8px;
+}
 .sb-site-link:hover { color: #fff; }
 .sb-user-row { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 6px; }
 .sb-user { color: #b8c2be; font-size: 11px; word-break: break-word; }
