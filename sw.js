@@ -1,7 +1,7 @@
 /* Yiğitsözlü Marka Patent — Service Worker (Network-first for app/HTML, SWR for images) */
 'use strict';
 
-const CACHE_NAME = 'yigitsozlu-pwa-v2';
+const CACHE_NAME = 'yigitsozlu-pwa-v3';
 const OFFLINE_URL = '/offline';
 const PRECACHE = [
   OFFLINE_URL,
