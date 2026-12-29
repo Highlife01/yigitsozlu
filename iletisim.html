@@ -151,11 +151,11 @@
           <div class="field-row">
             <div class="field">
               <label for="f-name">Ad soyad</label>
-              <input id="f-name" name="name" type="text" autocomplete="name" placeholder="Örn. Ahmet Yılmaz" required>
+              <input id="f-name" name="name" type="text" autocomplete="name" maxlength="120" placeholder="Örn. Ahmet Yılmaz" required>
             </div>
             <div class="field">
               <label for="f-contact">Telefon veya e-posta</label>
-              <input id="f-contact" name="contact" type="text" autocomplete="tel" placeholder="05xx xxx xx xx" required>
+              <input id="f-contact" name="contact" type="text" autocomplete="tel" maxlength="160" placeholder="05xx xxx xx xx" required>
             </div>
           </div>
 
@@ -173,13 +173,13 @@
             </div>
             <div class="field">
               <label for="f-city">Şehir (isteğe bağlı)</label>
-              <input id="f-city" name="city" type="text" autocomplete="address-level2" placeholder="Örn. Adana">
+              <input id="f-city" name="city" type="text" autocomplete="address-level2" maxlength="80" placeholder="Örn. Adana">
             </div>
           </div>
 
           <div class="field">
-            <label for="f-message">Kısa özet</label>
-            <textarea id="f-message" name="message" required placeholder="Başvuru numarası, marka adı veya uyuşmazlığın konusu"></textarea>
+            <label for="f-message">Kısa özet (en az 10 karakter)</label>
+            <textarea id="f-message" name="message" maxlength="3000" required placeholder="Başvuru numarası, marka adı veya uyuşmazlığın konusu"></textarea>
           </div>
 
           <div class="field-check">
@@ -259,7 +259,7 @@
   </a>
   <script src="./blog-data.js?v=20261229j" defer></script>
   <script src="./blog-store.js?v=20261229j" defer></script>
-  <script src="./app.js?v=20261229j" defer></script>
+  <script src="./app.js?v=20261229m" defer></script>
   <script src="/pwa.js?v=20261229l" defer></script>
 </body>
 </html>

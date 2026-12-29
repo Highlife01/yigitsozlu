@@ -16,6 +16,7 @@ import {
   collection,
   doc,
   getDoc,
+  getDocs,
   query,
   orderBy,
   limit,
@@ -196,6 +197,17 @@ function formatDate(iso) {
   if (!iso) return "—";
   const parts = String(iso).slice(0, 10).split("-");
   return parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : String(iso);
+}
+
+function formatDateTime(val, fallbackIso = "") {
+  const ms = toTimestampMs(val);
+  if (ms) {
+    return new Date(ms).toLocaleString("tr-TR", {
+      day: "2-digit", month: "2-digit", year: "numeric",
+      hour: "2-digit", minute: "2-digit"
+    });
+  }
+  return formatDate(fallbackIso);
 }
 
 function toTimestampMs(val) {
@@ -545,6 +557,8 @@ function updateSidebarBadges() {
   const urgent = urgentDeadlineCount();
   const activeTm = (state.applications || []).filter((a) => Number(a.currentStep || 1) < 6).length;
   const uEl = $("sbUnread"); if (uEl) { uEl.hidden = unread === 0; uEl.textContent = String(unread); }
+  const tbU = $("tbUnreadBadge"); if (tbU) { tbU.hidden = unread === 0; tbU.textContent = String(unread); }
+  const tbInbox = $("tbInboxBtn"); if (tbInbox) tbInbox.classList.toggle("has-unread", unread > 0);
   const tmEl = $("sbAppsCount"); if (tmEl) { tmEl.hidden = activeTm === 0; tmEl.textContent = String(activeTm); }
   const pEl = $("sbPortfolioCount"); if (pEl) { pEl.hidden = state.portfolio.length === 0; pEl.textContent = String(state.portfolio.length); }
   const sEl = $("sbUrgent"); if (sEl) { sEl.hidden = urgent === 0; sEl.textContent = String(urgent); }
@@ -559,6 +573,8 @@ function applyRoleBadges() {
   if (sbRole) { sbRole.textContent = label; sbRole.className = cls; }
   if (tbRole) { tbRole.textContent = label; tbRole.className = `${cls} hide-sm`; tbRole.hidden = mode !== "cloud"; }
 
+  const tbInbox = $("tbInboxBtn");
+  if (tbInbox) tbInbox.hidden = mode === "cloud" && currentRole === "editor";
   const adminOnlyViews = new Set(["applications", "appDetail", "inbox", "crm", "clients", "portfolio", "deadlines", "finance", "emails", "settings"]);
   document.querySelectorAll(".sb-btn").forEach((btn) => {
     const v = btn.dataset.view;
@@ -707,7 +723,7 @@ function renderOverview() {
         <button type="button" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.22);color:#fff;" id="heroAddLead">+ Talep</button>
         <button type="button" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.22);color:#fff;" id="heroAddPf">+ Dosya</button>
         <button type="button" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.22);color:#fff;" id="heroAddQuote">+ Teklif</button>
-        ${isSuperAdminRole() ? `<button type="button" class="btn btn-outline btn-sm" style="background:rgba(242,190,45,0.16);border-color:rgba(242,190,45,0.45);color:#c2410c;" data-go="access">Yetki Paneli</button>` : ""}
+        ${isSuperAdminRole() ? `<button type="button" class="btn btn-outline btn-sm" style="background:rgba(255,150,54,0.18);border-color:rgba(255,150,54,0.52);color:#ffedd5;" data-go="access">Yetki Paneli</button>` : ""}
       </div>
     </div>
 
@@ -729,6 +745,46 @@ function renderOverview() {
       <div class="card kpi gold" data-go="deadlines"><div class="kpi-label">Kritik Süreler (≤ ${state.settings.urgentDays} Gün)</div><div class="kpi-val">${urgentCount}</div><span class="kpi-delta warn">Bülten, itiraz ve yenileme</span></div>
       <div class="card kpi teal" data-go="inbox"><div class="kpi-label">Açık Talepler</div><div class="kpi-val">${openLeads.length}</div><span class="kpi-delta">${state.leads.filter((l) => l.unread).length} okunmamış</span></div>
       <div class="card kpi green" data-go="finance"><div class="kpi-label">Bekleyen Tahsilat (KDV Dahil)</div><div class="kpi-val">${money(pendingFees).replace(",00", "")}</div><span class="kpi-delta">${state.quotes.length} teklif kaydı</span></div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-head">
+        <h3>Gelen İletişim Mesajları ${state.leads.filter((l) => l.unread).length ? `<span class="pill pill-red" style="margin-left:6px;">${state.leads.filter((l) => l.unread).length} okunmamış</span>` : ""}</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${mode === "cloud" ? `<button type="button" class="btn btn-outline btn-sm" id="refreshInboxBtn">Yenile</button>` : ""}
+          <button type="button" class="btn btn-gold btn-sm" data-go="inbox">Gelen Kutusu →</button>
+        </div>
+      </div>
+      ${mode !== "cloud" ? `<div class="sync-note" style="margin:12px 18px 0;">Canlı iletişim formundan (<code>/iletisim</code>) gönderilen mesajlar yalnızca Firebase hesabınızla giriş yaptığınızda (<strong>Anlık Senkron</strong>) bu ekranda görünür.</div>` : ""}
+      <div class="msg-feed">
+        ${state.leads.slice(0, 5).map((l) => {
+          const wa = phoneClean(l.contact);
+          const isPh = wa.length >= 10 && !String(l.contact || "").includes("@");
+          return `<div class="msg-row ${l.unread ? "is-unread" : ""}">
+            <div class="msg-row-main">
+              <div class="msg-row-head">
+                <strong>${escapeHtml(l.fullName)}</strong>
+                <span class="mono" style="font-size:11px;color:var(--muted);">${escapeHtml(l.ref || "")}</span>
+                ${l.unread ? `<span class="pill pill-red">Yeni</span>` : ""}
+                ${l.source === "web_form" ? `<span class="pill pill-teal">Web Formu</span>` : `<span class="pill pill-muted">Panel</span>`}
+                <span class="pill ${statusMeta(l.status).badge}">${escapeHtml(statusMeta(l.status).label)}</span>
+              </div>
+              <div class="msg-row-meta">
+                <span class="mono">${escapeHtml(l.contact)}</span>
+                <span>${escapeHtml(TOPIC_LABELS[l.topic] || l.topic)}</span>
+                <span>${escapeHtml(l.city || "—")}</span>
+                <span class="mono">${escapeHtml(formatDateTime(l.serverTime, l.createdAt))}</span>
+              </div>
+              <p class="msg-snippet">${escapeHtml(l.message)}</p>
+            </div>
+            <div class="msg-row-actions">
+              ${l.unread ? `<button type="button" class="btn btn-outline btn-sm" data-mark-read-lead="${escapeHtml(l.id)}">Okundu</button>` : ""}
+              ${isPh ? `<a class="btn btn-teal btn-sm" href="https://wa.me/${encodeURIComponent(wa)}?text=${encodeURIComponent(`Merhaba ${l.fullName}, Av. Oğuz Yiğitsözlü bürosundan ${l.ref || ""} nolu başvurunuz hakkında ulaşıyoruz.`)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}
+              <button type="button" class="btn btn-dark btn-sm" data-open-lead="${escapeHtml(l.id)}">Aç</button>
+            </div>
+          </div>`;
+        }).join("") || `<div class="empty">Henüz iletişim formundan gelen mesaj yok. <strong>/iletisim</strong> formundan gönderilen tüm talepler anlık olarak buraya ve Gelen Kutusu’na düşer.</div>`}
+      </div>
     </div>
 
     <div class="card" style="margin-bottom:18px;">
@@ -825,12 +881,14 @@ function renderInbox() {
 
   return `
     ${demoBannerHtml()}
+    ${mode !== "cloud" ? `<div class="sync-note"><strong>Not:</strong> Şu an <strong>Yerel Önizleme</strong> modundasınız. Canlı iletişim formundan (<code>/iletisim</code>) gelen mesajları görmek için çıkış yapıp Firebase hesabınızla giriş yapın.</div>` : ""}
     <div class="page-head">
       <div><h1>Gelen Kutusu</h1><p>Canlı web formu başvuruları, SLA süresi, WhatsApp yanıtı ve tek tıkla dosyaya dönüştürme.</p></div>
       <div class="head-actions">
         <button type="button" class="r-pill ${inboxFilter === "active" ? "active" : ""}" data-inbox-filter="active">Tümü (${state.leads.length})</button>
         <button type="button" class="r-pill ${inboxFilter === "unread" ? "active" : ""}" data-inbox-filter="unread">Okunmamış (${state.leads.filter((l) => l.unread).length})</button>
         <button type="button" class="r-pill ${inboxFilter === "urgent" ? "active" : ""}" data-inbox-filter="urgent">Acil (${state.leads.filter((l) => l.priority === "urgent").length})</button>
+        ${mode === "cloud" ? `<button type="button" class="btn btn-outline btn-sm" id="refreshInboxBtn">Yenile</button>` : ""}
         <button type="button" class="btn btn-gold btn-sm" id="addLeadInView">+ Başvuru</button>
       </div>
     </div>
@@ -855,7 +913,7 @@ function renderInbox() {
       <div class="card card-pad">
         ${active ? `
           <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;">
-            <div><div style="display:flex;gap:8px;align-items:center;"><span class="mono" style="font-size:11.5px;color:var(--muted);">${escapeHtml(active.ref)}</span><span class="pill ${slaInfo(active.createdAt).cls}">${slaInfo(active.createdAt).text}</span></div><h2 style="font-size:21px;margin-top:4px;color:var(--petrol);">${escapeHtml(active.fullName)}</h2></div>
+            <div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span class="mono" style="font-size:11.5px;color:var(--muted);">${escapeHtml(active.ref)}</span><span class="pill ${slaInfo(active.createdAt).cls}">${slaInfo(active.createdAt).text}</span>${active.source === "web_form" ? `<span class="pill pill-teal">Web Formu</span>` : `<span class="pill pill-muted">Panel</span>`}<span class="mono" style="font-size:11px;color:var(--muted);">${escapeHtml(formatDateTime(active.serverTime, active.createdAt))}</span></div><h2 style="font-size:21px;margin-top:4px;color:var(--petrol);">${escapeHtml(active.fullName)}</h2></div>
             <div style="display:flex;gap:7px;flex-wrap:wrap;">
               ${isPhone ? `<a class="btn btn-teal btn-sm" href="https://wa.me/${encodeURIComponent(waNum)}?text=${encodeURIComponent(`Merhaba ${active.fullName}, Av. Oğuz Yiğitsözlü bürosundan ${active.ref} nolu başvurunuz hakkında ulaşıyoruz.`)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}
               ${isPhone ? `<a class="btn btn-outline btn-sm" href="tel:+${encodeURIComponent(waNum)}">Ara</a>` : ""}
@@ -1955,7 +2013,23 @@ function bindEvents(root) {
     if (item?.unread) { item.unread = false; if (mode === "cloud") updateDoc(doc(db, "submissions", item.id), { unread: false }).catch(() => {}); persist(); }
     render();
   }));
-  root.querySelectorAll("[data-open-lead]").forEach((el) => el.addEventListener("click", () => { selectedLeadId = el.dataset.openLead; go("inbox"); }));
+  on("refreshInboxBtn", refreshSubmissions);
+  root.querySelectorAll("[data-mark-read-lead]").forEach((btn) => btn.addEventListener("click", () => {
+    const item = state.leads.find((l) => l.id === btn.dataset.markReadLead); if (!item) return;
+    item.unread = false;
+    if (mode === "cloud") updateDoc(doc(db, "submissions", item.id), { unread: false }).catch(() => {});
+    persist(); render(); toast("Okundu olarak işaretlendi.");
+  }));
+  root.querySelectorAll("[data-open-lead]").forEach((el) => el.addEventListener("click", () => {
+    selectedLeadId = el.dataset.openLead;
+    const item = state.leads.find((l) => l.id === selectedLeadId);
+    if (item?.unread) {
+      item.unread = false;
+      if (mode === "cloud") updateDoc(doc(db, "submissions", item.id), { unread: false }).catch(() => {});
+      persist();
+    }
+    go("inbox");
+  }));
   root.querySelectorAll("[data-status-lead]").forEach((sel) => sel.addEventListener("change", () => {
     const item = state.leads.find((l) => l.id === sel.dataset.statusLead); if (!item) return;
     item.status = sel.value; if (mode === "cloud") updateDoc(doc(db, "submissions", item.id), { status: sel.value }).catch(() => {});
@@ -1985,7 +2059,10 @@ function bindEvents(root) {
   }));
   root.querySelectorAll("[data-compose-for]").forEach((btn) => btn.addEventListener("click", () => openEmailModal(state.leads.find((l) => l.id === btn.dataset.composeFor), state.templates[0])));
   root.querySelectorAll("[data-delete-lead]").forEach((btn) => btn.addEventListener("click", () => {
-    const id = btn.dataset.deleteLead; if (mode === "cloud") deleteDoc(doc(db, "submissions", id)).catch(() => {});
+    const id = btn.dataset.deleteLead;
+    const item = state.leads.find((l) => l.id === id);
+    if (!window.confirm(`“${item?.fullName || "Bu başvuru"}” kaydı silinsin mi?`)) return;
+    if (mode === "cloud") deleteDoc(doc(db, "submissions", id)).catch(() => {});
     state.leads = state.leads.filter((l) => l.id !== id); if (selectedLeadId === id) selectedLeadId = state.leads[0]?.id || null;
     logAudit("Başvuru silindi."); persist(); render(); toast("Silindi.");
   }));
@@ -2261,6 +2338,23 @@ function showApp(userMode, user = null, role = "local") {
   render();
 }
 
+async function refreshSubmissions() {
+  if (mode !== "cloud" || !isAdminRole()) return;
+  try {
+    const snap = await getDocs(collection(db, "submissions"));
+    const docs = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+    docs.sort((a, b) => toTimestampMs(b.serverTime || b.createdAt) - toTimestampMs(a.serverTime || a.createdAt));
+    seenSubmissions = new Set(docs.map((d) => d.id));
+    submissionsLoadedOnce = true;
+    state.leads = docs;
+    state.isSampleSeeded = false;
+    scheduleSnapshotRender();
+    toast(`${docs.length} mesaj senkronize edildi.`);
+  } catch (err) {
+    toast(`Mesajlar yenilenemedi (${err?.code || "hata"}).`, true);
+  }
+}
+
 function startCloudListeners() {
   clearSubs();
   const canAdmin = isAdminRole();
@@ -2276,8 +2370,8 @@ function startCloudListeners() {
           const fresh = docs.filter((d) => !seenSubmissions.has(d.id) && d.unread);
           if (fresh.length) {
             if (state.settings.soundEnabled) playChime();
-            toast(`Yeni başvuru: ${fresh[0].fullName}`);
-            notifyDesktop("Yeni Başvuru — Yiğitsözlü Panel", `${fresh[0].fullName} (${fresh[0].ref || "Web"})`);
+            toast(`Yeni mesaj: ${fresh[0].fullName}`);
+            notifyDesktop("Yeni İletişim Mesajı — Yiğitsözlü Panel", `${fresh[0].fullName} (${fresh[0].ref || "Web"})`);
           }
         }
         seenSubmissions = new Set(docs.map((d) => d.id));
@@ -2286,7 +2380,7 @@ function startCloudListeners() {
         state.leads = docs;
         state.isSampleSeeded = false;
         scheduleSnapshotRender();
-      }, () => toast("Başvuru verisi izinleri kontrol edilmelidir.", true)));
+      }, (err) => toast(`Başvuru mesajları yüklenemedi (${err?.code || "izin hatası"}).`, true)));
 
       unsubs.push(onSnapshot(collection(db, "applications"), (snap) => {
         state.applications = snap.docs.map((d) => ({ ...d.data(), id: d.id }))
@@ -2438,6 +2532,7 @@ $("logoutBtn").addEventListener("click", async () => {
 document.querySelectorAll(".sb-btn").forEach((btn) => btn.addEventListener("click", () => go(btn.dataset.view)));
 $("menuToggle").addEventListener("click", () => { $("sidebar").classList.toggle("open"); $("sbBackdrop").classList.toggle("open"); });
 $("sbBackdrop").addEventListener("click", () => { $("sidebar").classList.remove("open"); $("sbBackdrop").classList.remove("open"); });
+$("tbInboxBtn").addEventListener("click", () => go("inbox"));
 $("globalSearchBtn").addEventListener("click", openSearchPalette);
 $("quickPrintBtn").addEventListener("click", openA4Report);
 $("quickNewLeadBtn").addEventListener("click", openNewLeadModal);

@@ -597,6 +597,45 @@ td.td-actions { width: 1%; white-space: nowrap; }
 .inbox-item:hover { background: var(--surface-2); }
 .inbox-item.active { background: var(--teal-soft); border-left: 3px solid var(--teal); }
 .inbox-item.unread strong { color: var(--petrol); }
+
+/* Topbar live inbox button & Overview incoming messages card */
+.tb-inbox-btn { position: relative; }
+.tb-inbox-btn.has-unread { border-color: rgba(194, 65, 12, 0.45); background: #fff7f2; color: #9a3412; }
+.tb-inbox-btn.has-unread:hover { background: #ffedd5; border-color: #c2410c; }
+.tb-unread-badge {
+  min-width: 19px; height: 19px; padding: 0 5px;
+  border-radius: 999px; background: #c2410c; color: #fff;
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+  display: inline-grid; place-items: center; line-height: 1;
+}
+.tb-unread-badge[hidden] { display: none !important; }
+.msg-feed { display: grid; }
+.msg-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px;
+  padding: 13px 18px; border-bottom: 1px solid var(--border);
+  align-items: start; transition: background-color 120ms;
+}
+.msg-row:last-child { border-bottom: 0; }
+.msg-row:hover { background: var(--surface-2); }
+.msg-row.is-unread { background: #fffaf5; border-left: 3px solid #c2410c; padding-left: 15px; }
+.msg-row-main { min-width: 0; display: grid; gap: 4px; }
+.msg-row-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.msg-row-head strong { font-size: 13.5px; color: var(--petrol); }
+.msg-row-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.msg-snippet {
+  font-size: 12.5px; color: var(--ink-2); line-height: 1.48;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.msg-row-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; align-items: center; }
+.sync-note {
+  padding: 10px 14px; border-radius: 10px; margin-bottom: 12px;
+  background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412;
+  font-size: 12.5px; line-height: 1.5;
+}
+@media (max-width: 720px) {
+  .msg-row { grid-template-columns: minmax(0, 1fr); }
+  .msg-row-actions { justify-content: flex-start; }
+}
 .inbox-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
 .meta-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
 .meta-box span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }

@@ -881,7 +881,10 @@
               })
             }
           );
-          if (!res.ok) throw new Error('Firestore error');
+          if (!res.ok) {
+            console.warn('Form submit failed:', res.status);
+            throw new Error(`Firestore HTTP ${res.status}`);
+          }
           help.textContent = `Talebiniz alındı (Ref: ${refCode}). Menfaat çatışması kontrolü sonrasında sizinle iletişime geçilecektir.`;
           const oldRef = form.querySelector('.enquiry__ref-box');
           if (oldRef) oldRef.remove();

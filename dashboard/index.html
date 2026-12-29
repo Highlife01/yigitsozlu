@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/dashboard/dashboard.css?v=20261229l">
+  <link rel="stylesheet" href="/dashboard/dashboard.css?v=20261229m">
 </head>
 <body>
   <!-- Auth Gate -->
@@ -214,6 +214,11 @@
           <span id="tbRole" class="role-badge role-local hide-sm" hidden>Yerel</span>
         </div>
         <div class="tb-right">
+          <button id="tbInboxBtn" class="btn btn-outline btn-sm tb-inbox-btn" type="button" title="Gelen İletişim Mesajları">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+            <span class="hide-md">Mesajlar</span>
+            <span id="tbUnreadBadge" class="tb-unread-badge" hidden>0</span>
+          </button>
           <button id="globalSearchBtn" class="btn btn-outline btn-sm" type="button" title="Komut Paleti ve Arama (Ctrl+K)">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             <span class="hide-sm">Ara</span>
@@ -237,7 +242,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="/blog-data.js?v=20261229j"></script>
-  <script type="module" src="/dashboard/dashboard-suite.js?v=20261229j"></script>
+  <script type="module" src="/dashboard/dashboard-suite.js?v=20261229n"></script>
   <script src="/pwa.js?v=20261229l" defer></script>
 </body>
 </html>
