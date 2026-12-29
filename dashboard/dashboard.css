@@ -324,7 +324,9 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: lef
 th { background: var(--surface-2); color: var(--ink-2); font-size: 11.5px; font-weight: 700; padding: 11px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
 td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 tr:hover td { background: #f7fafa; }
-.row-actions { display: flex; gap: 6px; flex-wrap: nowrap; }
+.row-actions { display: flex; gap: 6px; flex-wrap: nowrap; align-items: center; }
+.nowrap { white-space: nowrap; }
+td.td-actions { width: 1%; white-space: nowrap; }
 
 /* Inbox Split */
 .inbox-grid { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 16px; align-items: start; }
