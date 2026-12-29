@@ -2006,9 +2006,14 @@ a.office-address__val:hover {
   margin-top: var(--space-2xl);
   border-radius: var(--radius-xl);
   background: var(--color-surface);
+  color: var(--color-ink);
   border: 1px solid var(--color-border-strong);
   overflow: hidden;
   box-shadow: var(--shadow-sm);
+}
+
+.compare-head h3 {
+  color: var(--color-ink);
 }
 
 .compare-head {
@@ -2060,6 +2065,10 @@ a.office-address__val:hover {
   font-weight: 700;
   color: var(--color-ink);
   white-space: nowrap;
+}
+
+.compare-table tbody td {
+  color: var(--color-ink-2);
 }
 
 .compare-table tbody tr:last-child th,
@@ -2379,12 +2388,6 @@ a.office-address__val:hover {
   color: var(--color-ink);
 }
 
-.contact-card--dark dd,
-.contact-card--dark dd a,
-.contact-card--dark .num-mono {
-  color: #ffffff;
-}
-
 .contact-card dd a {
   text-decoration: none;
   color: var(--color-ink);
@@ -2392,6 +2395,12 @@ a.office-address__val:hover {
 
 .contact-card dd a:hover {
   color: var(--color-teal);
+}
+
+.contact-card--dark dd,
+.contact-card--dark dd a,
+.contact-card--dark .num-mono {
+  color: #ffffff;
 }
 
 .contact-card--dark dd a:hover {

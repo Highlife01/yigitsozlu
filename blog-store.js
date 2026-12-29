@@ -35,7 +35,7 @@
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '')
-      .slice(0, 80) || 'yeni-yazi';
+      .slice(0, 80);
   };
 
   const estimateReadTime = (content) => {
@@ -55,7 +55,7 @@
 
   const normalizePost = (raw) => ({
     id: String(raw.id || `post-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`),
-    slug: slugify(raw.slug || raw.title),
+    slug: slugify(raw.slug || raw.title) || 'yeni-yazi',
     title: String(raw.title || 'Başlıksız Yazı').trim(),
     category: String(raw.category || 'Marka Tescili').trim(),
     excerpt: String(raw.excerpt || '').trim(),
@@ -120,7 +120,7 @@
   };
 
   const ensureUniqueSlug = (posts, desiredSlug, excludeId) => {
-    const base = slugify(desiredSlug);
+    const base = slugify(desiredSlug) || 'yeni-yazi';
     let candidate = base;
     let i = 2;
     while (posts.some((p) => p.slug === candidate && p.id !== excludeId)) {
