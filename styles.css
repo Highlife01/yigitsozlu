@@ -2874,6 +2874,7 @@ a.office-address__val:hover {
 }
 
 .empty-state {
+  grid-column: 1 / -1;
   padding: 56px 24px;
   text-align: center;
   border-radius: var(--radius-xl);
