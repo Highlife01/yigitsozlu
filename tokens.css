@@ -22,91 +22,91 @@
   --text-xl: 1.375rem;
   --text-2xl: 1.75rem;
   --text-3xl: 2.25rem;
-  --text-display: clamp(2.4rem, 4.4vw + 0.75rem, 4.25rem);
-  --text-section: clamp(1.9rem, 2.3vw + 0.85rem, 2.95rem);
-  --text-title: clamp(1.2rem, 0.7vw + 0.85rem, 1.55rem);
-  --text-lead: clamp(1.025rem, 0.35vw + 0.9rem, 1.2rem);
+  --text-display: clamp(2.55rem, 4.4vw + 0.85rem, 4.35rem);
+  --text-section: clamp(2rem, 2.3vw + 0.9rem, 3rem);
+  --text-title: clamp(1.22rem, 0.7vw + 0.9rem, 1.55rem);
+  --text-lead: clamp(1.02rem, 0.35vw + 0.9rem, 1.18rem);
 
-  /* Fonts (complete Turkish latin-ext coverage) */
-  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  /* Editorial pairing: optical serif display + calm humanist sans + restrained tabular mono */
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
   --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Motion */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Calm, deliberate motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-micro: 140ms;
+  --dur-micro: 150ms;
   --dur-short: 240ms;
   --dur-med: 380ms;
-  --dur-long: 600ms;
+  --dur-long: 580ms;
 
-  /* Palette: Deep Petrol Slate + Executive Gold + Crisp Alabaster (matched to reference PDF) */
-  --color-bg: #f4f7f7;
-  --color-surface: #ffffff;
-  --color-surface-2: #eaf0f0;
-  --color-surface-3: #dce5e5;
+  /* Palette: Warm Ivory Architectural Paper + Deep Forest-Petrol + Burnished Brass */
+  --color-bg: #f6f3ed;
+  --color-surface: #fffdf9;
+  --color-surface-2: #ede8df;
+  --color-surface-3: #e0d9cc;
 
-  --color-obsidian: #0a2a33;
-  --color-obsidian-2: #0f3d48;
-  --color-obsidian-3: #15515e;
-  --color-obsidian-gradient: linear-gradient(135deg, #07222b 0%, #0d3b46 50%, #145460 100%);
-  --color-obsidian-border: rgba(145, 224, 218, 0.16);
-  --color-obsidian-border-strong: rgba(242, 190, 45, 0.34);
-  --color-obsidian-ink: #f4fbfb;
-  --color-obsidian-muted: #b8d6da;
+  --color-obsidian: #11272b;
+  --color-obsidian-2: #173439;
+  --color-obsidian-3: #1e4348;
+  --color-obsidian-gradient: linear-gradient(155deg, #102428 0%, #153136 58%, #1a3b40 100%);
+  --color-obsidian-border: rgba(235, 224, 198, 0.14);
+  --color-obsidian-border-strong: rgba(214, 178, 101, 0.34);
+  --color-obsidian-ink: #f6f2e9;
+  --color-obsidian-muted: #c2cbc7;
 
-  --color-ink: #0d2128;
-  --color-ink-2: #314850;
-  --color-muted: #516a72;
-  --color-border: rgba(11, 38, 46, 0.09);
-  --color-border-strong: rgba(11, 38, 46, 0.16);
+  --color-ink: #162326;
+  --color-ink-2: #344447;
+  --color-muted: #5b6769;
+  --color-border: rgba(22, 35, 38, 0.10);
+  --color-border-strong: rgba(22, 35, 38, 0.17);
 
-  /* Executive Gold primary accent (dark petrol text on gold for strong WCAG contrast) */
-  --color-accent: #efb419;
-  --color-accent-hover: #dfa40b;
-  --color-accent-text: #8c5e00;
-  --color-accent-soft: #fef8e6;
-  --color-accent-border: rgba(217, 155, 14, 0.38);
-  --color-accent-dark: #f2be2d;
-  --color-accent-dark-soft: rgba(242, 190, 45, 0.16);
-  --color-accent-ink: #0b262e;
+  /* Burnished Brass accent (restrained luxury, never neon yellow) */
+  --color-accent: #c59b43;
+  --color-accent-hover: #b08732;
+  --color-accent-text: #7d5c18;
+  --color-accent-soft: #f5eee0;
+  --color-accent-border: rgba(185, 141, 59, 0.36);
+  --color-accent-dark: #d9b86c;
+  --color-accent-dark-soft: rgba(217, 184, 108, 0.14);
+  --color-accent-ink: #112428;
 
-  /* Harmonious secondary Deep Teal accent */
-  --color-teal: #0f6e68;
-  --color-teal-soft: #e6f4f2;
-  --color-teal-border: rgba(15, 110, 104, 0.24);
+  /* Deep Botanical Sage secondary accent */
+  --color-teal: #1d5551;
+  --color-teal-soft: #e8f0ee;
+  --color-teal-border: rgba(29, 85, 81, 0.24);
 
   /* Restrained semantic status tokens */
-  --color-status-ok: #0f766e;
-  --color-status-ok-soft: #e7f6f3;
-  --color-status-warn: #9a6000;
-  --color-status-warn-soft: #fef7e2;
-  --color-error: #b82a2a;
-  --color-error-soft: #fef2f2;
-  --color-status-neutral: #475b61;
-  --color-status-neutral-soft: #eef2f3;
-  --color-focus: #0f6e68;
+  --color-status-ok: #1d5c50;
+  --color-status-ok-soft: #e6f0ed;
+  --color-status-warn: #8c5d12;
+  --color-status-warn-soft: #f7efe0;
+  --color-error: #9f2a2a;
+  --color-error-soft: #f8eaea;
+  --color-status-neutral: #4f5d5e;
+  --color-status-neutral-soft: #eceae4;
+  --color-focus: #1d5551;
 
-  /* Radii */
-  --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 26px;
+  /* Crisp architectural radii (refined, not puffy) */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
   --radius-pill: 9999px;
 
-  /* Elevation */
-  --shadow-xs: 0 1px 2px rgba(11, 38, 46, 0.04);
-  --shadow-sm: 0 2px 10px rgba(11, 38, 46, 0.05), 0 1px 2px rgba(11, 38, 46, 0.03);
-  --shadow-md: 0 12px 32px -8px rgba(11, 38, 46, 0.10), 0 2px 6px rgba(11, 38, 46, 0.03);
-  --shadow-lg: 0 26px 64px -18px rgba(11, 38, 46, 0.24), 0 4px 12px rgba(11, 38, 46, 0.06);
+  /* Quiet paper-lift elevation */
+  --shadow-xs: 0 1px 2px rgba(17, 39, 43, 0.04);
+  --shadow-sm: 0 2px 8px rgba(17, 39, 43, 0.05), 0 1px 2px rgba(17, 39, 43, 0.03);
+  --shadow-md: 0 12px 28px -12px rgba(17, 39, 43, 0.12), 0 2px 6px rgba(17, 39, 43, 0.04);
+  --shadow-lg: 0 22px 48px -20px rgba(17, 39, 43, 0.20), 0 4px 12px rgba(17, 39, 43, 0.05);
 
   /* Layout */
-  --container: 1280px;
+  --container: 1240px;
   --gutter: 32px;
   --header-h: 72px;
-  --section-gap: 96px;
-  --section-gap-sm: 64px;
+  --section-gap: 92px;
+  --section-gap-sm: 60px;
 
   /* Z-index layers */
   --z-base: 1;
@@ -119,16 +119,16 @@
 @media (max-width: 64rem) {
   :root {
     --gutter: 24px;
-    --section-gap: 76px;
-    --section-gap-sm: 52px;
+    --section-gap: 72px;
+    --section-gap-sm: 48px;
   }
 }
 
 @media (max-width: 40rem) {
   :root {
     --gutter: 16px;
-    --section-gap: 60px;
-    --section-gap-sm: 44px;
+    --section-gap: 56px;
+    --section-gap-sm: 40px;
     --header-h: 64px;
   }
 }

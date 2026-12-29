@@ -28,7 +28,7 @@ body {
 }
 
 ::selection {
-  background: rgba(29, 78, 216, 0.16);
+  background: rgba(197, 155, 67, 0.24);
   color: var(--color-ink);
 }
 
@@ -46,10 +46,11 @@ a {
 h1, h2, h3, h4 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
+  font-optical-sizing: auto;
   font-synthesis: none;
-  letter-spacing: -0.03em;
-  line-height: 1.08;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
   text-wrap: balance;
   overflow-wrap: break-word;
   min-width: 0;
@@ -57,20 +58,23 @@ h1, h2, h3, h4 {
 
 h1 {
   font-size: var(--text-display);
-  line-height: 1.03;
-  letter-spacing: -0.038em;
+  line-height: 1.04;
+  letter-spacing: -0.024em;
+  font-weight: 500;
 }
 
 h2 {
   font-size: var(--text-section);
-  line-height: 1.08;
-  letter-spacing: -0.032em;
+  line-height: 1.10;
+  letter-spacing: -0.02em;
+  font-weight: 500;
 }
 
 h3 {
   font-size: var(--text-title);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  line-height: 1.24;
+  letter-spacing: -0.012em;
+  font-weight: 600;
 }
 
 p {
